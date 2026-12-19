@@ -2,25 +2,33 @@
 
 {% block title %}Вход · Поэтика{% endblock %}
 {% block content %}
-<section class="panel auth-panel">
-    <p class="eyebrow">Рады видеть вас снова</p>
-    <h1>Войти в Поэтику</h1>
-    <form method="post" class="account-form">
-        {% csrf_token %}
-        {{ form.non_field_errors }}
-        <div class="field">
-            {{ form.username.label_tag }}
-            {{ form.username }}
-            {{ form.username.errors }}
+<main class="screen screen--auth is-active" id="screen-login" data-screen="login">
+  <div class="logo"><span class="logo__mark" aria-hidden="true">П</span><span class="logo__name">Поэтика</span></div>
+  <div class="auth-head">
+    <h1 class="title">С возвращением</h1>
+    <p class="subtitle">Войдите, чтобы продолжить писать</p>
+  </div>
+  <div class="card">
+    <form method="post" class="stack" id="form-login">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="field">
+        <label class="field__label" for="{{ form.username.id_for_label }}">Логин</label>
+        <div class="field__box">
+          <span class="field__prefix" aria-hidden="true">@</span>
+          {{ form.username }}
         </div>
-        <div class="field">
-            {{ form.password.label_tag }}
-            {{ form.password }}
-            {{ form.password.errors }}
-        </div>
-        <input type="hidden" name="next" value="{{ next }}">
-        <button class="button" type="submit">Войти</button>
+        {% for error in form.username.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        <label class="field__label" for="{{ form.password.id_for_label }}">Пароль</label>
+        <div class="field__box" data-password>{{ form.password }}</div>
+        {% for error in form.password.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      <label class="check">{{ form.remember }} <span>Запомнить меня</span></label>
+      <button class="btn btn--primary" type="submit">Войти</button>
     </form>
-    <p class="form-footer">Впервые здесь? <a href="{% url 'accounts:register' %}">Создать аккаунт</a></p>
-</section>
+    <p class="switch">Нет аккаунта? <a class="link" href="{% url 'accounts:register' %}">Зарегистрироваться</a></p>
+  </div>
+</main>
 {% endblock %}

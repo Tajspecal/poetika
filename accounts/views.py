@@ -1,12 +1,15 @@
 from django.contrib import messages
-from django.contrib.auth import get_user_model, login, logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
+from django.urls import reverse
+
+from .decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import LoginView
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import LoginForm, ProfileForm, RegistrationForm
+from .forms import AccountDeleteForm, LoginForm, ProfileForm, RegistrationForm
 from .models import Follow, Profile
 
 User = get_user_model()
@@ -16,6 +19,20 @@ class AccountLoginView(LoginView):
     template_name = "accounts/login.html"
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def dispatch(self, request, *args, **kwargs):
+        if "next" in request.GET:
+            return redirect("accounts:login")
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_success_url(self):
+        return reverse("accounts:my-profile")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        if not form.cleaned_data.get("remember"):
+            self.request.session.set_expiry(0)
+        return response
 
 
 def register(request):
@@ -42,6 +59,11 @@ def my_profile(request):
     return profile_detail(request, request.user)
 
 
+@login_required
+def settings_view(request):
+    return render(request, "accounts/settings.html", {"active_nav": "profile"})
+
+
 def public_profile(request, username):
     user = get_object_or_404(User, username=username)
     return profile_detail(request, user)
@@ -54,6 +76,7 @@ def profile_detail(request, user):
         request.user.is_authenticated
         and Follow.objects.filter(follower=request.user, following=user).exists()
     )
+    posts = user.posts.all()
     return render(
         request,
         "accounts/profile.html",
@@ -61,8 +84,12 @@ def profile_detail(request, user):
             "profile": profile,
             "is_own_profile": is_own_profile,
             "is_following": is_following,
+            "display_name": user.first_name or user.username,
+            "posts": posts,
+            "posts_count": posts.count(),
             "followers_count": user.followers.count(),
             "following_count": user.following.count(),
+            "active_nav": "profile",
         },
     )
 
@@ -73,13 +100,90 @@ def edit_profile(request):
     if request.method == "POST":
         form = ProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
-            form.save()
+            profile = form.save(commit=False)
+            if request.POST.get("avatar-clear") and not request.FILES.get("avatar"):
+                if profile.avatar:
+                    profile.avatar.delete(save=False)
+                profile.avatar = ""
+            profile.save()
+            profile.user.save(update_fields=["first_name"])
             messages.success(request, "Профиль обновлён.")
             return redirect("accounts:my-profile")
     else:
         form = ProfileForm(instance=profile)
 
-    return render(request, "accounts/edit_profile.html", {"form": form})
+    return render(
+        request,
+        "accounts/edit_profile.html",
+        {
+            "form": form,
+            "password_form": PasswordChangeForm(request.user),
+            "delete_form": AccountDeleteForm(request.user),
+            "profile": profile,
+            "avatar_colors": Profile.AVATAR_COLORS,
+            "active_nav": "profile",
+            "clear_avatar": bool(request.POST.get("avatar-clear")),
+        },
+    )
+
+
+@login_required
+def change_password(request):
+    if request.method != "POST":
+        return redirect("accounts:edit-profile")
+
+    form = PasswordChangeForm(request.user, request.POST)
+    for field in form.fields.values():
+        field.widget.attrs["class"] = "input input--password"
+    if form.is_valid():
+        user = form.save()
+        update_session_auth_hash(request, user)
+        messages.success(request, "Пароль изменён.")
+        return redirect("accounts:edit-profile")
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    profile_form = ProfileForm(instance=profile)
+    delete_form = AccountDeleteForm(request.user)
+    return render(
+        request,
+        "accounts/edit_profile.html",
+        {
+            "form": profile_form,
+            "password_form": form,
+            "delete_form": delete_form,
+            "profile": profile,
+            "avatar_colors": Profile.AVATAR_COLORS,
+            "active_nav": "profile",
+            "open_password_form": True,
+        },
+        status=400,
+    )
+
+
+@login_required
+@require_POST
+def delete_account(request):
+    form = AccountDeleteForm(request.user, request.POST)
+    if form.is_valid():
+        user = request.user
+        logout(request)
+        user.delete()
+        messages.success(request, "Аккаунт удалён.")
+        return redirect("accounts:login")
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    return render(
+        request,
+        "accounts/edit_profile.html",
+        {
+            "form": ProfileForm(instance=profile),
+            "delete_form": form,
+            "open_delete_modal": True,
+            "profile": profile,
+            "password_form": PasswordChangeForm(request.user),
+            "avatar_colors": Profile.AVATAR_COLORS,
+            "active_nav": "profile",
+        },
+        status=400,
+    )
 
 
 @login_required
@@ -115,7 +219,34 @@ def connections(request, username, kind):
     return render(
         request,
         "accounts/connections.html",
-        {"people": people, "title": title, "profile_user": user},
+        {
+            "people": people,
+            "title": title,
+            "profile_user": user,
+            "active_nav": "profile",
+        },
+    )
+
+
+@login_required
+def section(request, section_name):
+    if section_name == "create":
+        return redirect("posts:create")
+
+    titles = {
+        "feed": "Лента",
+        "search": "Поиск",
+        "chats": "Чаты",
+    }
+    title = titles.get(section_name)
+    if title is None:
+        if section_name == "create":
+            return redirect("posts:create")
+        return redirect("accounts:my-profile")
+    return render(
+        request,
+        "accounts/stub.html",
+        {"title": title, "active_nav": section_name},
     )
 
 

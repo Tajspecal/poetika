@@ -2,22 +2,23 @@
 
 {% block title %}{{ title }} · Поэтика{% endblock %}
 {% block content %}
-<section class="panel">
-    <p class="eyebrow">@{{ profile_user.username }}</p>
-    <h1>{{ title }}</h1>
+<main class="screen is-active" data-screen="connections">
+  <div class="logo logo--compact"><span class="logo__mark" aria-hidden="true">П</span><span class="logo__name">Поэтика</span></div>
+  <section class="card">
+    <p class="profile__handle">@{{ profile_user.username }}</p>
+    <h1 class="title title--sm">{{ title }}</h1>
     {% if people %}
-        <ul class="people-list">
-            {% for person in people %}
-                <li>
-                    <a href="{% url 'accounts:public-profile' person.username %}">
-                        <span class="avatar avatar-small avatar-placeholder" aria-hidden="true">{{ person.username|first|upper }}</span>
-                        <span>@{{ person.username }}</span>
-                    </a>
-                </li>
-            {% endfor %}
-        </ul>
+      <ul class="people-list">
+        {% for person in people %}
+          <li><a href="{% url 'accounts:public-profile' person.username %}">
+            <span class="avatar avatar--sm" aria-hidden="true">{{ person.first_name|default:person.username|first|upper }}</span>
+            <span><strong>{{ person.first_name|default:person.username }}</strong><small>@{{ person.username }}</small></span>
+          </a></li>
+        {% endfor %}
+      </ul>
     {% else %}
-        <p class="muted empty">Пока здесь никого нет.</p>
+      <div class="empty"><p class="empty__text">Пока здесь тихо</p></div>
     {% endif %}
-</section>
+  </section>
+</main>
 {% endblock %}

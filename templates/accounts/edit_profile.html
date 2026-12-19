@@ -1,21 +1,131 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}Настройки профиля · Поэтика{% endblock %}
+{% block title %}Редактировать профиль · Поэтика{% endblock %}
 {% block content %}
-<section class="panel auth-panel">
-    <p class="eyebrow">Личное пространство</p>
-    <h1>Редактировать профиль</h1>
-    <form method="post" enctype="multipart/form-data" class="account-form">
-        {% csrf_token %}
-        {{ form.non_field_errors }}
-        {% for field in form %}
-            <div class="field">
-                {{ field.label_tag }}
-                {{ field }}
-                {{ field.errors }}
-            </div>
+<main class="screen is-active" id="screen-edit" data-screen="edit">
+  <header class="settings-topbar">
+    <a class="text-btn text-btn--muted" href="{% url 'accounts:my-profile' %}">Назад</a>
+    <h1 class="title title--sm">Профиль</h1>
+    <span aria-hidden="true"></span>
+  </header>
+  <form class="card stack" id="form-edit" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h1 class="title title--sm">Редактировать профиль</h1>
+    <div class="preview">
+      <div class="avatar-edit-wrap">
+        {% if profile.avatar %}
+          <img class="avatar avatar--md" id="edit-avatar" src="{{ profile.avatar.url }}" data-original-src="{{ profile.avatar.url }}" alt="Текущий аватар">
+        {% else %}
+          <div class="avatar avatar--md" id="edit-avatar" style="background:var(--avatar-{{ profile.avatar_color }})" aria-hidden="true">{{ profile.user.first_name|default:profile.user.username|first|upper }}</div>
+        {% endif %}
+        {{ form.avatar }}
+        <button class="avatar-edit-button" type="button" id="avatar-edit-trigger" aria-label="Изменить фото профиля">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
+        </button>
+      </div>
+      <div class="preview__copy">
+        <p>Так вас увидят другие читатели</p>
+        {% if profile.avatar %}
+          <input type="checkbox" name="avatar-clear" id="avatar-clear_id" hidden aria-hidden="true"{% if clear_avatar %} checked{% endif %}>
+          <button class="avatar-remove-action" type="button" id="avatar-remove-trigger" aria-pressed="{% if clear_avatar %}true{% else %}false{% endif %}">{% if clear_avatar %}Вернуть фото{% else %}Удалить фото{% endif %}</button>
+        {% endif %}
+      </div>
+    </div>
+    <p class="error" id="avatar-upload-error" role="alert" hidden></p>
+    {% for error in form.avatar.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+    <div class="field">
+      <label class="field__label" for="{{ form.name.id_for_label }}">Имя</label>
+      {{ form.name }}
+      {% for error in form.name.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+    </div>
+    <div class="field">
+      <div class="field__row">
+        <label class="field__label" for="{{ form.bio.id_for_label }}">О себе</label>
+        <span class="counter" id="edit-bio-counter" aria-live="polite">{{ form.bio.value|length|default:0 }} / 160</span>
+      </div>
+      {{ form.bio }}
+      {% for error in form.bio.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+    </div>
+    <fieldset>
+      <legend class="field__label">Цвет аватара</legend>
+      <div class="swatches" id="edit-swatches">
+        {% for color, label in avatar_colors %}
+          <button class="swatch" type="button" data-color="{{ color }}" style="background:var(--avatar-{{ color }})" aria-label="{{ label }}" aria-pressed="{% if profile.avatar_color == color %}true{% else %}false{% endif %}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
         {% endfor %}
-        <button class="button" type="submit">Сохранить</button>
+      </div>
+      {{ form.avatar_color }}
+      {% for error in form.avatar_color.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+    </fieldset>
+    <div>
+      <button class="btn btn--primary" type="submit">Сохранить</button>
+      <a class="btn btn--secondary" href="{% url 'accounts:my-profile' %}">Отмена</a>
+    </div>
+  </form>
+
+  <section class="card stack" aria-labelledby="security-title">
+    <h2 class="title security-title" id="security-title">Безопасность</h2>
+    <div>
+      <button class="row-btn" type="button" id="pw-toggle" aria-expanded="{% if open_password_form %}true{% else %}false{% endif %}" aria-controls="form-password">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+        <span>Сменить пароль</span>
+        <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <form method="post" action="{% url 'accounts:change-password' %}" class="stack reveal password-form" id="form-password" {% if not open_password_form %}hidden{% endif %}>
+        {% csrf_token %}
+        {% for field in password_form %}
+          <div class="field">
+            <label class="field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            <div class="field__box" data-password>{{ field }}</div>
+            {% for error in field.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+        {% if password_form.non_field_errors %}<div class="error" role="alert">{{ password_form.non_field_errors }}</div>{% endif %}
+        <button class="btn btn--primary" type="submit" name="change_password">Обновить пароль</button>
+      </form>
+    </div>
+    <button class="row-btn row-btn--danger" type="button" id="delete-open">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <span>Удалить аккаунт</span>
+    </button>
+  </section>
+
+  <div class="modal" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" {% if not open_delete_modal %}hidden{% endif %}>
+    <form class="card stack modal__panel" id="form-delete" method="post" action="{% url 'accounts:delete-account' %}">
+      {% csrf_token %}
+      <h2 class="title title--sm" id="delete-title">Удалить аккаунт?</h2>
+      <p class="muted">Профиль и все ваши тексты исчезнут навсегда. Чтобы подтвердить, введите пароль.</p>
+      <div class="field">
+        <label class="field__label" for="{{ delete_form.password.id_for_label }}">Пароль</label>
+        <div class="field__box" data-password>{{ delete_form.password }}</div>
+        {% for error in delete_form.password.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+        {% if delete_form.non_field_errors %}<p class="error" role="alert">{{ delete_form.non_field_errors }}</p>{% endif %}
+      </div>
+      <div>
+        <button class="btn btn--danger" id="delete-submit" type="submit">Удалить навсегда</button>
+        <button class="btn btn--secondary" type="button" id="delete-cancel">Отмена</button>
+      </div>
     </form>
-</section>
+  </div>
+
+  <div class="modal avatar-cropper" id="avatar-crop-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-crop-title" hidden>
+    <section class="card stack modal__panel avatar-cropper__panel">
+      <h2 class="title title--sm" id="avatar-crop-title">Кадрировать фото</h2>
+      <p class="muted avatar-cropper__hint">Переместите фото и настройте масштаб</p>
+      <div class="avatar-cropper__viewport" id="avatar-crop-viewport" role="img" aria-label="Предпросмотр кадрирования">
+        <img class="avatar-cropper__image" id="avatar-crop-image" alt="" draggable="false">
+      </div>
+      <div class="field">
+        <label class="field__label" for="avatar-crop-zoom">Масштаб</label>
+        <input class="avatar-cropper__zoom" type="range" id="avatar-crop-zoom" min="1" max="3" step="0.01" value="1">
+      </div>
+      <p class="error" id="avatar-crop-error" role="alert" hidden></p>
+      <div class="avatar-cropper__actions">
+        <button class="btn btn--primary" type="button" id="avatar-crop-apply" disabled>Применить</button>
+        <button class="btn btn--secondary" type="button" id="avatar-crop-cancel">Отмена</button>
+      </div>
+    </section>
+  </div>
+</main>
 {% endblock %}

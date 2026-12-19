@@ -1,39 +1,75 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}{{ profile.user.username }} · Поэтика{% endblock %}
+{% block title %}{{ display_name }} · Поэтика{% endblock %}
 {% block content %}
-<section class="panel profile-panel">
-    <div class="profile-heading">
-        {% if profile.avatar %}
-            <img class="avatar" src="{{ profile.avatar.url }}" alt="Аватар {{ profile.user.username }}">
-        {% else %}
-            <span class="avatar avatar-placeholder" aria-hidden="true">{{ profile.user.username|first|upper }}</span>
-        {% endif %}
-        <div class="profile-info">
-            <p class="eyebrow">@{{ profile.user.username }}</p>
-            <h1>{{ profile.user.username }}</h1>
-            {% if profile.bio %}<p class="bio">{{ profile.bio|linebreaksbr }}</p>{% endif %}
-        </div>
-    </div>
-    <div class="stats">
-        <a href="{% url 'accounts:connections' profile.user.username 'followers' %}">
-            <strong>{{ followers_count }}</strong><span>подписчиков</span>
-        </a>
-        <a href="{% url 'accounts:connections' profile.user.username 'following' %}">
-            <strong>{{ following_count }}</strong><span>подписок</span>
-        </a>
-    </div>
+<main class="screen is-active" id="screen-profile" data-screen="profile">
+  <div class="profile-topbar">
+    <div class="logo logo--compact"><span class="logo__mark" aria-hidden="true">П</span><span class="logo__name">Поэтика</span></div>
     {% if is_own_profile %}
-        <a class="button button-link" href="{% url 'accounts:edit-profile' %}">Редактировать профиль</a>
-    {% elif request.user.is_authenticated %}
-        <form method="post" action="{% url 'accounts:toggle-follow' profile.user.username %}">
-            {% csrf_token %}
-            <button class="button" type="submit">
-                {% if is_following %}Отписаться{% else %}Подписаться{% endif %}
-            </button>
-        </form>
-    {% else %}
-        <a class="button button-link" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Войдите, чтобы подписаться</a>
+      <a class="settings-btn" href="{% url 'accounts:settings' %}" aria-label="Настройки" title="Настройки">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.15 1.09a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-1.99 0l-.91-.52a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.91.52a2 2 0 0 1 1 1.73v.51a2 2 0 0 1-1 1.73l-.91.52a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.91-.52a2 2 0 0 1 1.99 0l.43.25a2 2 0 0 1 1 1.73l.15 1.09a2 2 0 0 0 2 1.72h.44a2 2 0 0 0 2-1.72l.15-1.09a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 1.99 0l.91.52a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.91-.52a2 2 0 0 1-1-1.73v-.51a2 2 0 0 1 1-1.73l.91-.52a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.91.52a2 2 0 0 1-1.99 0l-.43-.25a2 2 0 0 1-1-1.73l-.15-1.09A2 2 0 0 0 12.22 2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      </a>
     {% endif %}
-</section>
+  </div>
+  <section class="card center" aria-label="Профиль">
+    {% if profile.avatar %}
+      <img class="avatar avatar--lg" src="{{ profile.avatar.url }}" alt="Аватар {{ display_name }}">
+    {% else %}
+      <div class="avatar avatar--lg" style="background:var(--avatar-{{ profile.avatar_color }})" aria-hidden="true">{{ display_name|first|upper }}</div>
+    {% endif %}
+    <h1 class="title title--sm profile__name">{{ display_name }}</h1>
+    <p class="profile__handle">@{{ profile.user.username }}</p>
+    <p class="profile__bio{% if not profile.bio %} muted{% endif %}">
+      {% if profile.bio %}{{ profile.bio|linebreaksbr }}{% else %}Расскажите о себе — добавьте пару строк в профиль.{% endif %}
+    </p>
+    <dl class="stats">
+      <div><dt>Публикации</dt><dd>{{ posts_count }}</dd></div>
+      <div><dt><a href="{% url 'accounts:connections' profile.user.username 'followers' %}">Подписчики</a></dt><dd>{{ followers_count }}</dd></div>
+      <div><dt><a href="{% url 'accounts:connections' profile.user.username 'following' %}">Подписки</a></dt><dd>{{ following_count }}</dd></div>
+    </dl>
+    <div class="profile-actions">
+      {% if is_own_profile %}
+        <a class="btn btn--primary" href="{% url 'accounts:edit-profile' %}">Редактировать профиль</a>
+      {% elif request.user.is_authenticated %}
+        <form method="post" action="{% url 'accounts:toggle-follow' profile.user.username %}">
+          {% csrf_token %}
+          <button class="btn btn--primary" type="submit">{% if is_following %}Отписаться{% else %}Подписаться{% endif %}</button>
+        </form>
+      {% else %}
+        <a class="btn btn--primary" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Войти, чтобы подписаться</a>
+      {% endif %}
+    </div>
+  </section>
+  <section class="card profile-posts" id="profile-posts" data-is-own-profile="{{ is_own_profile|yesno:'true,false' }}">
+    <div class="tabs profile-tabs" role="tablist" aria-label="Фильтр публикаций по формату">
+      <button class="tab" type="button" role="tab" id="profile-filter-all" data-profile-filter="all" aria-controls="tabpanel" aria-selected="true">Все</button>
+      <button class="tab" type="button" role="tab" id="profile-filter-poem" data-profile-filter="poem" aria-controls="tabpanel" aria-selected="false">Стихи</button>
+      <button class="tab" type="button" role="tab" id="profile-filter-song" data-profile-filter="song" aria-controls="tabpanel" aria-selected="false">Песни</button>
+      <button class="tab" type="button" role="tab" id="profile-filter-quote" data-profile-filter="quote" aria-controls="tabpanel" aria-selected="false">Цитаты</button>
+      <button class="tab" type="button" role="tab" id="profile-filter-prose" data-profile-filter="prose" aria-controls="tabpanel" aria-selected="false">Проза</button>
+    </div>
+    <div class="profile-posts__panel" role="tabpanel" id="tabpanel" aria-labelledby="profile-filter-all">
+      <div class="posts-grid" id="profile-post-grid"{% if not posts %} hidden{% endif %}>
+        {% for post in posts %}
+          <a class="post-tile theme-{{ post.theme }}" data-post-type="{{ post.post_type }}" href="{% url 'posts:detail' post.pk %}" aria-label="Открыть публикацию: {{ post.title|default:post.get_post_type_display }}">
+            <div>
+              <span class="format-badge badge-{{ post.post_type }}">{{ post.get_post_type_display }}</span>
+              {% if post.title %}<h2 class="post-tile__title">{{ post.title }}</h2>{% endif %}
+              <p class="post-tile__text">{{ post.text|truncatechars:150 }}</p>
+            </div>
+            <time class="post-tile__date">{{ post.created_at|date:"d b" }}</time>
+          </a>
+        {% endfor %}
+      </div>
+      <div class="empty" id="profile-empty"{% if posts %} hidden{% endif %}>
+        <div class="empty__icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg>
+        </div>
+        <p class="empty__text" id="profile-empty-title">{% if is_own_profile %}Здесь появятся ваши стихи{% else %}Пока нет публикаций{% endif %}</p>
+        <p class="empty__hint" id="profile-empty-description">{% if is_own_profile %}Создайте свою первую карточку со стихами, песней, цитатой или прозой.{% else %}Автор ещё не добавил публикации.{% endif %}</p>
+        {% if is_own_profile %}<a class="btn btn--primary empty__action" id="profile-empty-create" href="{% url 'posts:create' %}">Создать</a>{% endif %}
+      </div>
+    </div>
+  </section>
+</main>
 {% endblock %}

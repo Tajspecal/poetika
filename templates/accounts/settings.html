@@ -1,0 +1,39 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Настройки · Поэтика{% endblock %}
+{% block content %}
+<main class="screen is-active screen--settings" id="screen-settings" data-screen="settings">
+  <header class="settings-topbar">
+    <a class="text-btn text-btn--muted" href="{% url 'accounts:my-profile' %}">Назад</a>
+    <h1 class="title title--sm">Настройки</h1>
+    <span aria-hidden="true"></span>
+  </header>
+
+  <section class="card stack settings-card" aria-label="Настройки аккаунта">
+    <a class="row-btn settings-row" href="{% url 'accounts:edit-profile' %}#security-title">
+      <span class="settings-row__content">
+        <strong>Безопасность</strong>
+        <small>Сменить пароль и защитить аккаунт</small>
+      </span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+    </a>
+    <a class="row-btn row-btn--danger settings-row" href="{% url 'accounts:edit-profile' %}#delete-open">
+      <span class="settings-row__content">
+        <strong>Удалить аккаунт</strong>
+        <small>Удаление профиля и публикаций</small>
+      </span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+    </a>
+    <form method="post" action="{% url 'accounts:logout' %}" class="settings-logout">
+      {% csrf_token %}
+      <button class="row-btn" type="submit">
+        <span class="settings-row__content">
+          <strong>Выйти</strong>
+          <small>Завершить текущий сеанс</small>
+        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
+      </button>
+    </form>
+  </section>
+</main>
+{% endblock %}

@@ -1,19 +1,20 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.shortcuts import redirect
 from django.urls import include, path
-from django.views.generic import RedirectView
+
+def root(request):
+    if request.user.is_authenticated:
+        return redirect('accounts:my-profile')
+    return redirect('accounts:login')
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
-    path(
-        '',
-        RedirectView.as_view(
-            pattern_name='accounts:my-profile',
-            permanent=False,
-        ),
-    ),
+    path('posts/', include('posts.urls')),
+    path('', root, name='root'),
 ]
 
 if settings.DEBUG:

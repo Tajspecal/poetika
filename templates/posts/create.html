@@ -1,0 +1,235 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}{% if editing %}Редактировать публикацию{% else %}Новая публикация{% endif %} · Поэтика{% endblock %}
+{% block content %}
+<main class="editor-screen is-active" id="screen-create" data-screen="create">
+  <form method="post" id="post-create-form">
+    {% csrf_token %}
+    {{ form.theme }}{{ form.font }}{{ form.align }}{{ form.font_size }}
+
+    <section id="editor-step-1" class="editor-step">
+      <header class="editor-topbar">
+        {% if editing %}
+          <a class="text-btn text-btn--muted" href="{% url 'posts:detail' post.pk %}">Отмена</a>
+        {% else %}
+          <a class="text-btn text-btn--muted" href="{% url 'accounts:my-profile' %}">Отмена</a>
+        {% endif %}
+        <span class="editor-topbar-title">{% if editing %}Редактирование{% else %}Новая публикация{% endif %}</span>
+        <button class="btn btn--primary editor-next" type="button">Далее</button>
+      </header>
+
+      <div class="editor-stage">
+        <div class="editor-card theme-parchment" id="editor-card">
+          <div class="editor-card-tools">
+            <span class="format-badge badge-{{ form.instance.post_type }}" id="editor-format-badge">{{ form.instance.get_post_type_display }}</span>
+          </div>
+          <label class="sr-only" for="id_title">Заголовок публикации</label>
+          {{ form.title }}
+          <label class="sr-only" for="id_text">Текст публикации</label>
+          {{ form.text }}
+        </div>
+        {% for error in form.text.errors %}<p class="error editor-error" role="alert">{{ error }}</p>{% endfor %}
+        {% for error in form.post_type.errors %}<p class="error editor-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="editor-dock">
+        <div class="tool-panel" data-tool-panel="format">
+          <div class="tool-options-row" id="format-options">
+            <button type="button" class="tool-chip{% if form.post_type.value == 'poem' or not form.post_type.value %} active{% endif %}" data-post-type="poem">Стих</button>
+            <button type="button" class="tool-chip{% if form.post_type.value == 'song' %} active{% endif %}" data-post-type="song">Песня</button>
+            <button type="button" class="tool-chip{% if form.post_type.value == 'quote' %} active{% endif %}" data-post-type="quote">Цитата</button>
+            <button type="button" class="tool-chip{% if form.post_type.value == 'prose' %} active{% endif %}" data-post-type="prose">Проза</button>
+          </div>
+        </div>
+
+        <div class="tool-panel open" data-tool-panel="theme">
+          <div class="tool-options-row" id="theme-options">
+            <button type="button" class="theme-dot{% if form.theme.value == 'parchment' or not form.theme.value %} active{% endif %}" data-theme="parchment"><span class="theme-swatch theme-parchment"></span><span>Пергамент</span></button>
+            <button type="button" class="theme-dot{% if form.theme.value == 'night' %} active{% endif %}" data-theme="night"><span class="theme-swatch theme-night"></span><span>Ночь</span></button>
+            <button type="button" class="theme-dot{% if form.theme.value == 'sakura' %} active{% endif %}" data-theme="sakura"><span class="theme-swatch theme-sakura"></span><span>Сакура</span></button>
+            <button type="button" class="theme-dot{% if form.theme.value == 'emerald' %} active{% endif %}" data-theme="emerald"><span class="theme-swatch theme-emerald"></span><span>Изумруд</span></button>
+            <button type="button" class="theme-dot{% if form.theme.value == 'minimal' %} active{% endif %}" data-theme="minimal"><span class="theme-swatch theme-minimal"></span><span>Минимал</span></button>
+            <button type="button" class="theme-dot{% if form.theme.value == 'sunset' %} active{% endif %}" data-theme="sunset"><span class="theme-swatch theme-sunset"></span><span>Закат</span></button>
+            <button type="button" class="theme-dot{% if form.theme.value == 'graphite' %} active{% endif %}" data-theme="graphite"><span class="theme-swatch theme-graphite"></span><span>Графит</span></button>
+          </div>
+        </div>
+
+        <div class="tool-panel" data-tool-panel="font">
+          <div class="tool-options-row">
+            <button type="button" class="tool-chip font-cormorant{% if form.font.value == 'cormorant' or not form.font.value %} active{% endif %}" data-font="cormorant">Cormorant</button>
+            <button type="button" class="tool-chip font-playfair{% if form.font.value == 'playfair' %} active{% endif %}" data-font="playfair">Playfair</button>
+            <button type="button" class="tool-chip font-lora{% if form.font.value == 'lora' %} active{% endif %}" data-font="lora">Lora</button>
+            <button type="button" class="tool-chip font-marck{% if form.font.value == 'marck' %} active{% endif %}" data-font="marck">Marck</button>
+            <button type="button" class="tool-chip font-badscript{% if form.font.value == 'badscript' %} active{% endif %}" data-font="badscript">Bad Script</button>
+          </div>
+        </div>
+
+        <div class="tool-panel" data-tool-panel="align">
+          <div class="tool-options-row">
+            <button type="button" class="tool-chip{% if form.align.value == 'left' or not form.align.value %} active{% endif %}" data-align="left">Слева</button>
+            <button type="button" class="tool-chip{% if form.align.value == 'center' %} active{% endif %}" data-align="center">По центру</button>
+            <button type="button" class="tool-chip{% if form.align.value == 'right' %} active{% endif %}" data-align="right">Справа</button>
+          </div>
+        </div>
+
+        <div class="tool-panel" data-tool-panel="size">
+          <div class="size-slider-wrap">
+            <label for="font-size-range">Размер</label>
+            <input type="range" id="font-size-range" min="14" max="28" value="{{ form.font_size.value|default:'19' }}">
+            <span id="font-size-value">{{ form.font_size.value|default:'19' }} px</span>
+          </div>
+        </div>
+
+        <div class="editor-toolbar" role="tablist" aria-label="Инструменты оформления">
+          <button type="button" class="toolbar-tab" data-tool="format" aria-label="Формат"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h14"/></svg><span>Формат</span></button>
+          <button type="button" class="toolbar-tab active" data-tool="theme" aria-label="Фон"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18"/></svg><span>Фон</span></button>
+          <button type="button" class="toolbar-tab" data-tool="font" aria-label="Шрифт"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 10 5h4l5 14M7.5 14h9"/></svg><span>Шрифт</span></button>
+          <button type="button" class="toolbar-tab" data-tool="align" aria-label="Выравнивание"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M4 18h16"/></svg><span>Позиция</span></button>
+          <button type="button" class="toolbar-tab" data-tool="size" aria-label="Размер шрифта"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M7 14l5-9 5 9"/></svg><span>Размер</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="editor-step-2" class="editor-step" hidden>
+      <header class="editor-topbar">
+        <button class="text-btn text-btn--muted" id="details-back" type="button">Назад</button>
+        <span class="editor-topbar-title">Детали</span>
+        <span class="editor-topbar-spacer"></span>
+      </header>
+      <div class="editor-details-stage">
+        <div class="field-card">
+          <label class="field-label" for="id_title_detail">Заголовок</label>
+          <input class="field-input" id="id_title_detail" type="text" maxlength="60" value="{{ form.title.value|default_if_none:'' }}" placeholder="Например: Письмо в октябрь">
+          <p class="field-error" id="title-error" role="alert">Заголовок не должен быть длиннее 60 символов.</p>
+        </div>
+        <div class="field-card">
+          <label class="field-label" for="id_source">Источник или исполнитель</label>
+          {{ form.source }}
+        </div>
+        <div class="field-card">
+          <label class="field-label" for="id_tags">Хештеги <span>до 5 через пробел</span></label>
+          {{ form.tags }}
+        </div>
+        <button type="submit" class="btn btn--primary editor-submit">{% if editing %}Сохранить изменения{% else %}Опубликовать{% endif %}</button>
+      </div>
+    </section>
+
+    <div hidden>{{ form.post_type }}</div>
+  </form>
+</main>
+<script>
+(() => {
+  const form = document.getElementById('post-create-form');
+  if (!form) return;
+
+  const step1 = document.getElementById('editor-step-1');
+  const step2 = document.getElementById('editor-step-2');
+  const card = document.getElementById('editor-card');
+  const titleInput = document.getElementById('id_title');
+  const titleDetail = document.getElementById('id_title_detail');
+  const textInput = document.getElementById('id_text');
+  const postType = document.querySelector('[name="post_type"]');
+  const themeInput = document.querySelector('[name="theme"]');
+  const fontInput = document.querySelector('[name="font"]');
+  const alignInput = document.querySelector('[name="align"]');
+  const sizeInput = document.querySelector('[name="font_size"]');
+
+  const themeClasses = ['theme-parchment','theme-night','theme-sakura','theme-emerald','theme-minimal','theme-sunset','theme-graphite'];
+  const fontClasses = ['font-cormorant','font-playfair','font-lora','font-marck','font-badscript'];
+
+  function applyCard() {
+    themeClasses.forEach(name => card.classList.remove(name));
+    card.classList.add(`theme-${themeInput.value || 'parchment'}`);
+    fontClasses.forEach(name => {
+      titleInput.classList.remove(name);
+      textInput.classList.remove(name);
+    });
+    titleInput.classList.add(`font-${fontInput.value || 'cormorant'}`);
+    textInput.classList.add(`font-${fontInput.value || 'cormorant'}`);
+    titleInput.style.textAlign = alignInput.value || 'left';
+    textInput.style.textAlign = alignInput.value || 'left';
+    textInput.style.fontSize = `${sizeInput.value || 19}px`;
+  }
+
+  document.querySelectorAll('.toolbar-tab').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.toolbar-tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('[data-tool-panel]').forEach(panel => panel.classList.remove('open'));
+      button.classList.add('active');
+      document.querySelector(`[data-tool-panel="${button.dataset.tool}"]`).classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-post-type]').forEach(button => button.addEventListener('click', () => {
+    postType.value = button.dataset.postType;
+    document.querySelectorAll('[data-post-type]').forEach(item => item.classList.remove('active'));
+    button.classList.add('active');
+    const labels = {poem:'Стих',song:'Песня',quote:'Цитата',prose:'Проза'};
+    const badge = document.getElementById('editor-format-badge');
+    badge.textContent = labels[postType.value];
+    badge.className = `format-badge badge-${postType.value}`;
+  }));
+
+  document.querySelectorAll('[data-theme]').forEach(button => button.addEventListener('click', () => {
+    themeInput.value = button.dataset.theme;
+    document.querySelectorAll('[data-theme]').forEach(item => item.classList.remove('active'));
+    button.classList.add('active');
+    applyCard();
+  }));
+
+  document.querySelectorAll('[data-font]').forEach(button => button.addEventListener('click', () => {
+    fontInput.value = button.dataset.font;
+    document.querySelectorAll('[data-font]').forEach(item => item.classList.remove('active'));
+    button.classList.add('active');
+    applyCard();
+  }));
+
+  document.querySelectorAll('[data-align]').forEach(button => button.addEventListener('click', () => {
+    alignInput.value = button.dataset.align;
+    document.querySelectorAll('[data-align]').forEach(item => item.classList.remove('active'));
+    button.classList.add('active');
+    applyCard();
+  }));
+
+  const sizeRange = document.getElementById('font-size-range');
+  sizeRange.addEventListener('input', () => {
+    sizeInput.value = sizeRange.value;
+    document.getElementById('font-size-value').textContent = `${sizeRange.value} px`;
+    applyCard();
+  });
+
+  document.querySelector('.editor-next').addEventListener('click', () => {
+    if (!textInput.value.trim()) {
+      let error = step1.querySelector('.editor-text-error');
+      if (!error) {
+        error = document.createElement('p');
+        error.className = 'error editor-text-error';
+        error.textContent = 'Пожалуйста, напишите текст публикации.';
+        step1.querySelector('.editor-stage').appendChild(error);
+      }
+      textInput.focus();
+      return;
+    }
+    titleDetail.value = titleInput.value;
+    step1.hidden = true;
+    step2.hidden = false;
+  });
+
+  document.getElementById('details-back').addEventListener('click', () => {
+    titleInput.value = titleDetail.value;
+    step2.hidden = true;
+    step1.hidden = false;
+  });
+
+  titleDetail.addEventListener('input', () => {
+    titleInput.value = titleDetail.value;
+  });
+
+  form.addEventListener('submit', () => {
+    titleInput.value = titleDetail.value;
+  });
+
+  applyCard();
+})();
+</script>
+{% endblock %}

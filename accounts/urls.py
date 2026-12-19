@@ -9,7 +9,10 @@ urlpatterns = [
     path("register/", views.register, name="register"),
     path("logout/", views.logout_view, name="logout"),
     path("profile/", views.my_profile, name="my-profile"),
+    path("settings/", views.settings_view, name="settings"),
     path("profile/edit/", views.edit_profile, name="edit-profile"),
+    path("profile/password/", views.change_password, name="change-password"),
+    path("profile/delete/", views.delete_account, name="delete-account"),
     path("u/<str:username>/", views.public_profile, name="public-profile"),
     path(
         "u/<str:username>/follow/",
@@ -20,5 +23,10 @@ urlpatterns = [
         "u/<str:username>/<str:kind>/",
         views.connections,
         name="connections",
+    ),
+    path(
+        "section/<str:section_name>/",
+        views.section,
+        name="section",
     ),
 ]

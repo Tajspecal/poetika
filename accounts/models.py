@@ -3,6 +3,8 @@ from django.conf import settings
 
 
 class Profile(models.Model):
+    AVATAR_COLORS = [(number, f"Цвет {number}") for number in range(1, 7)]
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -10,6 +12,11 @@ class Profile(models.Model):
     )
     bio = models.TextField("О себе", blank=True, max_length=500)
     avatar = models.ImageField("Аватар", upload_to="avatars/", blank=True)
+    avatar_color = models.PositiveSmallIntegerField(
+        "Цвет аватара",
+        choices=AVATAR_COLORS,
+        default=1,
+    )
 
     def __str__(self):
         return f"Профиль {self.user.username}"

@@ -1,0 +1,78 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}{{ post.title|default:post.get_post_type_display }} · Поэтика{% endblock %}
+{% block content %}
+<main class="screen is-active screen--post-detail" id="screen-post-detail">
+  <header class="detail-brand">
+    <a class="logo logo--compact" href="{% if is_own_profile %}{% url 'accounts:my-profile' %}{% else %}{% url 'accounts:public-profile' post.author.username %}{% endif %}">
+      <span class="logo__mark" aria-hidden="true">П</span><span class="logo__name">Поэтика</span>
+    </a>
+    <span class="detail-help" aria-label="Справка" title="Поэтика">?</span>
+  </header>
+
+  <div class="detail-actions">
+    {% if is_own_profile %}
+      <a class="detail-action detail-back" href="{% url 'accounts:my-profile' %}">
+    {% else %}
+      <a class="detail-action detail-back" href="{% url 'accounts:public-profile' post.author.username %}">
+    {% endif %}
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+      Назад
+    </a>
+    {% if is_own_profile %}
+      <span class="detail-actions__spacer"></span>
+      <a class="detail-action detail-edit" href="{% url 'posts:edit' post.pk %}">Редактировать</a>
+      <form method="post" action="{% url 'posts:delete' post.pk %}" id="post-delete-form">
+        {% csrf_token %}
+        <button class="detail-delete" type="submit" aria-label="Удалить публикацию" title="Удалить публикацию">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>
+        </button>
+      </form>
+    {% endif %}
+  </div>
+
+  <article class="card detail-post-card">
+    <div class="detail-post-author">
+      <a class="post-detail__author-link" href="{% if is_own_profile %}{% url 'accounts:my-profile' %}{% else %}{% url 'accounts:public-profile' post.author.username %}{% endif %}">
+        {% if author_profile and author_profile.avatar %}
+          <img class="avatar avatar--sm" src="{{ author_profile.avatar.url }}" alt="">
+        {% else %}
+          <span class="avatar avatar--sm" style="background:var(--avatar-{% if author_profile %}{{ author_profile.avatar_color }}{% else %}1{% endif %})" aria-hidden="true">{{ display_name|first|upper }}</span>
+        {% endif %}
+        <span class="detail-post-author__meta">
+          <strong>{% if is_own_profile %}Вы{% else %}{{ display_name }}{% endif %}</strong>
+          <small>@{{ post.author.username }} · {{ post.created_at|date:"d b" }}</small>
+        </span>
+      </a>
+      <span class="format-badge badge-{{ post.post_type }}">{{ post.get_post_type_display }}</span>
+    </div>
+
+    <div class="post-detail__canvas theme-{{ post.theme }}">
+      {% if post.source %}<p class="post-detail__source font-{{ post.font }}">{{ post.source }}</p>{% endif %}
+      {% if post.title %}<h1 class="post-detail__title font-{{ post.font }}" style="text-align:{% if post.align == 'center' %}center{% elif post.align == 'right' %}right{% else %}left{% endif %}">{{ post.title }}</h1>{% endif %}
+      <p class="post-detail__text font-{{ post.font }}" style="text-align:{% if post.align == 'center' %}center{% elif post.align == 'right' %}right{% else %}left{% endif %};font-size:{{ post.font_size }}px">{{ post.text|linebreaksbr }}</p>
+    </div>
+
+    <div class="detail-post-actions" aria-label="Действия с публикацией">
+      <button type="button" disabled aria-label="Нравится (скоро)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"></path></svg>
+      </button>
+      <button type="button" disabled aria-label="Комментарии (скоро)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"></path></svg>
+      </button>
+      <button type="button" disabled aria-label="Поделиться (скоро)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg>
+      </button>
+      <button class="detail-post-actions__bookmark" type="button" disabled aria-label="Добавить в закладки (скоро)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"></path></svg>
+      </button>
+    </div>
+
+    {% if post.tag_list %}
+      <footer class="detail-post-tags">
+        {% for tag in post.tag_list %}<span>#{{ tag }}</span>{% endfor %}
+      </footer>
+    {% endif %}
+  </article>
+</main>
+{% endblock %}

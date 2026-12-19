@@ -1,0 +1,26 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Вход · Поэтика{% endblock %}
+{% block content %}
+<section class="panel auth-panel">
+    <p class="eyebrow">Рады видеть вас снова</p>
+    <h1>Войти в Поэтику</h1>
+    <form method="post" class="account-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="field">
+            {{ form.username.label_tag }}
+            {{ form.username }}
+            {{ form.username.errors }}
+        </div>
+        <div class="field">
+            {{ form.password.label_tag }}
+            {{ form.password }}
+            {{ form.password.errors }}
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="button" type="submit">Войти</button>
+    </form>
+    <p class="form-footer">Впервые здесь? <a href="{% url 'accounts:register' %}">Создать аккаунт</a></p>
+</section>
+{% endblock %}

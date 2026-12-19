@@ -1,0 +1,23 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}{{ title }} · Поэтика{% endblock %}
+{% block content %}
+<section class="panel">
+    <p class="eyebrow">@{{ profile_user.username }}</p>
+    <h1>{{ title }}</h1>
+    {% if people %}
+        <ul class="people-list">
+            {% for person in people %}
+                <li>
+                    <a href="{% url 'accounts:public-profile' person.username %}">
+                        <span class="avatar avatar-small avatar-placeholder" aria-hidden="true">{{ person.username|first|upper }}</span>
+                        <span>@{{ person.username }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted empty">Пока здесь никого нет.</p>
+    {% endif %}
+</section>
+{% endblock %}

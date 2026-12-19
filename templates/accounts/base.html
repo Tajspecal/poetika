@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14121A">
+    <title>{% block title %}Поэтика{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'accounts/accounts.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'accounts:my-profile' %}">Поэтика</a>
+        <nav class="navigation" aria-label="Основная навигация">
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'accounts:my-profile' %}">Профиль</a>
+                <a href="{% url 'accounts:edit-profile' %}">Настройки</a>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button class="nav-button" type="submit">Выйти</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">Войти</a>
+                <a href="{% url 'accounts:register' %}">Регистрация</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="page">
+        {% for message in messages %}
+            <div class="notice notice-{{ message.tags }}" role="status">{{ message }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

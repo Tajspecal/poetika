@@ -1,0 +1,39 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}{{ profile.user.username }} · Поэтика{% endblock %}
+{% block content %}
+<section class="panel profile-panel">
+    <div class="profile-heading">
+        {% if profile.avatar %}
+            <img class="avatar" src="{{ profile.avatar.url }}" alt="Аватар {{ profile.user.username }}">
+        {% else %}
+            <span class="avatar avatar-placeholder" aria-hidden="true">{{ profile.user.username|first|upper }}</span>
+        {% endif %}
+        <div class="profile-info">
+            <p class="eyebrow">@{{ profile.user.username }}</p>
+            <h1>{{ profile.user.username }}</h1>
+            {% if profile.bio %}<p class="bio">{{ profile.bio|linebreaksbr }}</p>{% endif %}
+        </div>
+    </div>
+    <div class="stats">
+        <a href="{% url 'accounts:connections' profile.user.username 'followers' %}">
+            <strong>{{ followers_count }}</strong><span>подписчиков</span>
+        </a>
+        <a href="{% url 'accounts:connections' profile.user.username 'following' %}">
+            <strong>{{ following_count }}</strong><span>подписок</span>
+        </a>
+    </div>
+    {% if is_own_profile %}
+        <a class="button button-link" href="{% url 'accounts:edit-profile' %}">Редактировать профиль</a>
+    {% elif request.user.is_authenticated %}
+        <form method="post" action="{% url 'accounts:toggle-follow' profile.user.username %}">
+            {% csrf_token %}
+            <button class="button" type="submit">
+                {% if is_following %}Отписаться{% else %}Подписаться{% endif %}
+            </button>
+        </form>
+    {% else %}
+        <a class="button button-link" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Войдите, чтобы подписаться</a>
+    {% endif %}
+</section>
+{% endblock %}

@@ -107,7 +107,7 @@ class Post(models.Model):
     font_size = models.PositiveSmallIntegerField(default=19)
     title_align = models.CharField(max_length=10, default="center")
     title_font_size = models.PositiveSmallIntegerField(default=23)
-    author_align = models.CharField(max_length=10, default="left")
+    author_align = models.CharField(max_length=10, default="right")
     author_font_size = models.PositiveSmallIntegerField(default=14)
     custom_background = models.JSONField("Пользовательский фон", blank=True, null=True)
     frame = models.CharField(

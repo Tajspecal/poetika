@@ -39,7 +39,7 @@ class PostProfileFlowTests(TestCase):
             text="Первая строка.\nВторая строка.",
         )
         self.assertEqual(post.title_align, "center")
-        self.assertEqual(post.author_align, "left")
+        self.assertEqual(post.author_align, "right")
 
         response = self.client.get(reverse("posts:detail", args=(post.pk,)))
 
@@ -120,9 +120,17 @@ class PostProfileFlowTests(TestCase):
         self.assertEqual(post.author_align, "left")
         self.assertEqual(post.title_font_size, 26)
         self.assertEqual(post.author_font_size, 14)
+        detail = self.client.get(reverse("posts:detail", args=(post.pk,)))
+        self.assertContains(detail, "text-align:left;font-size:14px")
 
     def test_create_saves_and_renders_author_and_editor_styles(self):
         self.client.force_login(self.user)
+        editor = self.client.get(reverse("posts:create"))
+        self.assertNotContains(editor, "data-align-target")
+        self.assertNotContains(editor, "data-size-target")
+        self.assertContains(editor, "posts/editor.js")
+        self.assertContains(editor, 'name="author_align" value="right"')
+
         response = self.client.post(
             reverse("posts:create"),
             {
@@ -135,8 +143,8 @@ class PostProfileFlowTests(TestCase):
                 "theme": "plum",
                 "font": "caveat",
                 "align": "right",
+                "author_align": "right",
                 "title_align": "center",
-                "author_align": "left",
                 "font_size": "24",
                 "title_font_size": "27",
                 "author_font_size": "16",
@@ -161,7 +169,7 @@ class PostProfileFlowTests(TestCase):
         self.assertEqual(post.align, "right")
         self.assertEqual(post.font_size, 24)
         self.assertEqual(post.title_align, "center")
-        self.assertEqual(post.author_align, "left")
+        self.assertEqual(post.author_align, "right")
         self.assertEqual(post.title_font_size, 27)
         self.assertEqual(post.author_font_size, 16)
 
@@ -171,7 +179,7 @@ class PostProfileFlowTests(TestCase):
         self.assertContains(detail, "font-caveat")
         self.assertContains(detail, "background:linear-gradient")
         self.assertContains(detail, "text-align:center;font-size:27px")
-        self.assertContains(detail, "text-align:left;font-size:16px")
+        self.assertContains(detail, "text-align:right;font-size:16px")
 
         profile = self.client.get(reverse("accounts:my-profile"))
         self.assertContains(profile, "А. Автор")
@@ -191,7 +199,7 @@ class PostProfileFlowTests(TestCase):
             "font": "cormorant",
             "align": "left",
             "title_align": "center",
-            "author_align": "left",
+            "author_align": "right",
             "font_size": "19",
             "title_font_size": "23",
             "author_font_size": "14",

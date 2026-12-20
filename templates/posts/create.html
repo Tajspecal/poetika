@@ -58,16 +58,19 @@
         </div>
 
         <div class="tool-panel" data-tool-panel="align">
-          <div class="control-target-row" id="alignTargets"></div>
-          <div class="tool-options-row" id="alignOptions"></div>
+          <span class="style-target-label" id="align-target-label">Заголовок</span>
+          <div class="tool-options-row" id="alignOptions">
+            <button type="button" class="tool-chip{% if form.title_align.value == 'left' %} active{% endif %}" data-align="left">Слева</button>
+            <button type="button" class="tool-chip{% if form.title_align.value == 'center' or not form.title_align.value %} active{% endif %}" data-align="center">По центру</button>
+            <button type="button" class="tool-chip{% if form.title_align.value == 'right' %} active{% endif %}" data-align="right">Справа</button>
+          </div>
         </div>
 
         <div class="tool-panel" data-tool-panel="size">
-          <div class="control-target-row" id="sizeTargets"></div>
           <div class="size-slider-wrap">
-            <label id="font-size-target-label" for="font-size-range">Текст</label>
-            <input type="range" id="font-size-range" min="14" max="28" value="{{ form.font_size.value|default:'19' }}">
-            <span id="font-size-value">{{ form.font_size.value|default:'19' }} px</span>
+            <label id="font-size-target-label" for="font-size-range">Заголовок</label>
+            <input type="range" id="font-size-range" min="14" max="28" value="{{ form.title_font_size.value|default:'23' }}">
+            <span id="font-size-value">{{ form.title_font_size.value|default:'23' }} px</span>
           </div>
         </div>
 
@@ -177,5 +180,5 @@
     <div hidden>{{ form.post_type }}</div>
   </form>
 </main>
-<script src="{% static 'posts/editor.js' %}" defer></script>
+<script src="{% static 'posts/editor.js' %}?v=20261220-2" defer></script>
 {% endblock %}

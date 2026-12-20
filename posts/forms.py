@@ -37,7 +37,7 @@ class PostForm(forms.ModelForm):
     )
     author_align = forms.ChoiceField(
         choices=ALIGN_CHOICES,
-        initial="left",
+        initial="right",
         widget=forms.HiddenInput(),
     )
     font_size = forms.IntegerField(

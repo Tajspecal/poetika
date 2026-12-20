@@ -1,3 +1,5 @@
+import json
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -36,6 +38,8 @@ class PostProfileFlowTests(TestCase):
             title="Ночной трамвай",
             text="Первая строка.\nВторая строка.",
         )
+        self.assertEqual(post.title_align, "center")
+        self.assertEqual(post.author_align, "left")
 
         response = self.client.get(reverse("posts:detail", args=(post.pk,)))
 
@@ -43,6 +47,7 @@ class PostProfileFlowTests(TestCase):
         self.assertContains(response, "Ночной трамвай")
         self.assertContains(response, "Первая строка.")
         self.assertContains(response, "Вторая строка.")
+        self.assertContains(response, "text-align:center;font-size:23px")
         self.assertContains(response, "@poet")
         self.assertContains(response, reverse("accounts:public-profile", args=("poet",)))
         self.assertNotContains(response, reverse("posts:edit", args=(post.pk,)))
@@ -82,7 +87,23 @@ class PostProfileFlowTests(TestCase):
                 "theme": "sakura",
                 "font": "lora",
                 "align": "center",
+                "title_align": "right",
+                "author_align": "left",
                 "font_size": "21",
+                "title_font_size": "26",
+                "author_font_size": "14",
+                "author_display": "Анна",
+                "custom_background": json.dumps(
+                    {
+                        "mode": "gradient",
+                        "c1": "#FDF9F1",
+                        "c2": "#E8D7B9",
+                        "angle": 145,
+                        "textColor": "#1C1F24",
+                    }
+                ),
+                "frame": "gold",
+                "frame_color": "#C8A252",
             },
         )
 
@@ -91,6 +112,113 @@ class PostProfileFlowTests(TestCase):
         self.assertEqual(post.title, "Обновлённый текст")
         self.assertEqual(post.text, "Новая версия")
         self.assertEqual(post.theme, "sakura")
+        self.assertEqual(post.author_display, "Анна")
+        self.assertEqual(post.custom_background["mode"], "gradient")
+        self.assertEqual(post.frame, "gold")
+        self.assertEqual(post.frame_color, "#C8A252")
+        self.assertEqual(post.title_align, "right")
+        self.assertEqual(post.author_align, "left")
+        self.assertEqual(post.title_font_size, 26)
+        self.assertEqual(post.author_font_size, 14)
+
+    def test_create_saves_and_renders_author_and_editor_styles(self):
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("posts:create"),
+            {
+                "post_type": "poem",
+                "title": "Свет",
+                "author_display": "А. Автор",
+                "text": "Строки о свете",
+                "source": "",
+                "tags": "",
+                "theme": "plum",
+                "font": "caveat",
+                "align": "right",
+                "title_align": "center",
+                "author_align": "left",
+                "font_size": "24",
+                "title_font_size": "27",
+                "author_font_size": "16",
+                "custom_background": json.dumps(
+                    {
+                        "mode": "gradient",
+                        "c1": "#FDF9F1",
+                        "c2": "#E8D7B9",
+                        "angle": 145,
+                        "textColor": "#1C1F24",
+                    }
+                ),
+                "frame": "double",
+                "frame_color": "#C8A252",
+            },
+        )
+
+        post = Post.objects.get(author=self.user)
+        self.assertRedirects(response, reverse("accounts:my-profile"))
+        self.assertEqual(post.author_display, "А. Автор")
+        self.assertEqual(post.font, "caveat")
+        self.assertEqual(post.align, "right")
+        self.assertEqual(post.font_size, 24)
+        self.assertEqual(post.title_align, "center")
+        self.assertEqual(post.author_align, "left")
+        self.assertEqual(post.title_font_size, 27)
+        self.assertEqual(post.author_font_size, 16)
+
+        detail = self.client.get(reverse("posts:detail", args=(post.pk,)))
+        self.assertContains(detail, "А. Автор")
+        self.assertContains(detail, "frame-double")
+        self.assertContains(detail, "font-caveat")
+        self.assertContains(detail, "background:linear-gradient")
+        self.assertContains(detail, "text-align:center;font-size:27px")
+        self.assertContains(detail, "text-align:left;font-size:16px")
+
+        profile = self.client.get(reverse("accounts:my-profile"))
+        self.assertContains(profile, "А. Автор")
+        self.assertContains(profile, "frame-double")
+        self.assertContains(profile, "font-caveat")
+
+    def test_editor_rejects_invalid_colors(self):
+        self.client.force_login(self.user)
+        payload = {
+            "post_type": "poem",
+            "title": "",
+            "author_display": "",
+            "text": "Текст публикации",
+            "source": "",
+            "tags": "",
+            "theme": "parchment",
+            "font": "cormorant",
+            "align": "left",
+            "title_align": "center",
+            "author_align": "left",
+            "font_size": "19",
+            "title_font_size": "23",
+            "author_font_size": "14",
+            "custom_background": "",
+            "frame": "none",
+            "frame_color": "red",
+        }
+
+        response = self.client.post(reverse("posts:create"), payload)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Post.objects.exists())
+        self.assertIn("frame_color", response.context["form"].errors)
+
+        payload["frame_color"] = "#1C1F24"
+        payload["custom_background"] = json.dumps(
+            {
+                "mode": "solid",
+                "c1": "red",
+                "textColor": "#1C1F24",
+            }
+        )
+        response = self.client.post(reverse("posts:create"), payload)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Post.objects.exists())
+        self.assertIn("custom_background", response.context["form"].errors)
 
     def test_only_owner_can_delete_a_publication(self):
         post = Post.objects.create(

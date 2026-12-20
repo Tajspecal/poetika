@@ -1,6 +1,7 @@
 {% extends "accounts/base.html" %}
 
 {% block title %}{{ display_name }} · Поэтика{% endblock %}
+{% block extra_head %}{% include "posts/editor_fonts.html" %}{% endblock %}
 {% block content %}
 <main class="screen is-active" id="screen-profile" data-screen="profile">
   <div class="profile-topbar">
@@ -51,13 +52,16 @@
     <div class="profile-posts__panel" role="tabpanel" id="tabpanel" aria-labelledby="profile-filter-all">
       <div class="posts-grid" id="profile-post-grid"{% if not posts %} hidden{% endif %}>
         {% for post in posts %}
-          <a class="post-tile theme-{{ post.theme }}" data-post-type="{{ post.post_type }}" href="{% url 'posts:detail' post.pk %}" aria-label="Открыть публикацию: {{ post.title|default:post.get_post_type_display }}">
+          <a class="post-tile theme-{{ post.theme }} frame-{{ post.frame }}" data-post-type="{{ post.post_type }}" href="{% url 'posts:detail' post.pk %}" aria-label="Открыть публикацию: {{ post.title|default:post.get_post_type_display }}" style="{{ post.editor_style }}">
             <div>
               <span class="format-badge badge-{{ post.post_type }}">{{ post.get_post_type_display }}</span>
-              {% if post.title %}<h2 class="post-tile__title">{{ post.title }}</h2>{% endif %}
-              <p class="post-tile__text">{{ post.text|truncatechars:150 }}</p>
+              {% if post.title %}<h2 class="post-tile__title font-{{ post.font }}" style="text-align:{{ post.title_align }};font-size:{{ post.title_font_size }}px">{{ post.title }}</h2>{% endif %}
+              <p class="post-tile__text font-{{ post.font }}" style="text-align:{{ post.align }};font-size:{{ post.font_size }}px">{{ post.text|truncatechars:150 }}</p>
             </div>
-            <time class="post-tile__date">{{ post.created_at|date:"d b" }}</time>
+            <div class="post-tile__footer">
+              <time class="post-tile__date">{{ post.created_at|date:"d b" }}</time>
+              {% if post.author_display %}<span class="post-tile__author font-{{ post.font }}" style="text-align:{{ post.author_align }};font-size:{{ post.author_font_size }}px">{{ post.author_display }}</span>{% endif %}
+            </div>
           </a>
         {% endfor %}
       </div>

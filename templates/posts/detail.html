@@ -1,6 +1,7 @@
 {% extends "accounts/base.html" %}
 
 {% block title %}{{ post.title|default:post.get_post_type_display }} · Поэтика{% endblock %}
+{% block extra_head %}{% include "posts/editor_fonts.html" %}{% endblock %}
 {% block content %}
 <main class="screen is-active screen--post-detail" id="screen-post-detail">
   <header class="detail-brand">
@@ -47,10 +48,11 @@
       <span class="format-badge badge-{{ post.post_type }}">{{ post.get_post_type_display }}</span>
     </div>
 
-    <div class="post-detail__canvas theme-{{ post.theme }}">
+    <div class="post-detail__canvas theme-{{ post.theme }} frame-{{ post.frame }}" style="{{ post.editor_style }}">
       {% if post.source %}<p class="post-detail__source font-{{ post.font }}">{{ post.source }}</p>{% endif %}
-      {% if post.title %}<h1 class="post-detail__title font-{{ post.font }}" style="text-align:{% if post.align == 'center' %}center{% elif post.align == 'right' %}right{% else %}left{% endif %}">{{ post.title }}</h1>{% endif %}
+      {% if post.title %}<h1 class="post-detail__title font-{{ post.font }}" style="text-align:{{ post.title_align }};font-size:{{ post.title_font_size }}px">{{ post.title }}</h1>{% endif %}
       <p class="post-detail__text font-{{ post.font }}" style="text-align:{% if post.align == 'center' %}center{% elif post.align == 'right' %}right{% else %}left{% endif %};font-size:{{ post.font_size }}px">{{ post.text|linebreaksbr }}</p>
+      {% if post.author_display %}<p class="post-detail__author font-{{ post.font }}" style="text-align:{{ post.author_align }};font-size:{{ post.author_font_size }}px">{{ post.author_display }}</p>{% endif %}
     </div>
 
     <div class="detail-post-actions" aria-label="Действия с публикацией">

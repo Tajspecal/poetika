@@ -107,11 +107,6 @@
     { id: 'yeseva', name: 'Yeseva One', category: 'Декоративные', family: "'Yeseva One', serif" },
   ];
   const fontMap = Object.fromEntries(fonts.map((item) => [item.id, item]));
-  const alignments = [
-    { id: 'left', label: 'Слева' },
-    { id: 'center', label: 'По центру' },
-    { id: 'right', label: 'Справа' },
-  ];
   let customBackground = null;
   if (customBackgroundInput.value) {
     try {
@@ -130,26 +125,25 @@
     font: fontInput.value || 'cormorant',
     align: alignInput.value || 'left',
     titleAlign: titleAlignInput.value || 'center',
-    authorAlign: authorAlignInput.value || 'left',
+    authorAlign: authorAlignInput.value || 'right',
     fontSize: Number(sizeInput.value || 19),
     titleFontSize: Number(titleSizeInput.value || 23),
     authorFontSize: Number(authorSizeInput.value || 14),
   };
   let backgroundCategory = 'Все';
   let fontCategory = 'Все';
-  let activeAlignTarget = 'body';
-  let activeSizeTarget = 'body';
+  let activeTextTarget = 'title';
   let customBackgroundOpen = Boolean(state.customBackground);
   let activeInlineTool = null;
   const recentBackgrounds = ['parchment', 'night', 'sakura', 'emerald', 'minimal', 'sunset', 'graphite', 'ivory', 'lavender', 'amber'];
   const recentFrames = ['none', 'thin', 'double', 'corners', 'classic', 'gold', 'dashed', 'passepartout', 'vintage', 'shadow'];
   const recentFonts = ['cormorant', 'playfair', 'lora', 'marck', 'badscript', 'caveat', 'ptserif', 'montserrat', 'lobster', 'yeseva'];
   const moreIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
-  const styleTargets = [
-    { id: 'title', label: 'Заголовок' },
-    { id: 'body', label: 'Текст' },
-    { id: 'author', label: 'Автор' },
-  ];
+  const textTargetLabels = {
+    title: 'Заголовок',
+    body: 'Текст',
+    author: 'Автор',
+  };
 
   function pushRecent(list, id) {
     const updated = [id, ...list.filter((value) => value !== id)].slice(0, 10);
@@ -197,31 +191,38 @@
     customBackgroundInput.value = state.customBackground
       ? JSON.stringify(state.customBackground)
       : '';
-    $('#font-size-value').textContent = `${getFontSize(activeSizeTarget)} px`;
+    $('#font-size-value').textContent = `${getFontSize(activeTextTarget)} px`;
   }
 
-  function getAlignment(target) {
-    if (target === 'title') return state.titleAlign;
-    if (target === 'author') return state.authorAlign;
+  function getAlignment() {
+    if (activeTextTarget === 'title') return state.titleAlign;
+    if (activeTextTarget === 'author') return state.authorAlign;
     return state.align;
   }
 
-  function setAlignment(target, value) {
-    if (target === 'title') state.titleAlign = value;
-    else if (target === 'author') state.authorAlign = value;
+  function setAlignment(value) {
+    if (activeTextTarget === 'title') state.titleAlign = value;
+    else if (activeTextTarget === 'author') state.authorAlign = value;
     else state.align = value;
   }
 
-  function getFontSize(target) {
-    if (target === 'title') return state.titleFontSize;
-    if (target === 'author') return state.authorFontSize;
+  function getFontSize() {
+    if (activeTextTarget === 'title') return state.titleFontSize;
+    if (activeTextTarget === 'author') return state.authorFontSize;
     return state.fontSize;
   }
 
-  function setFontSize(target, value) {
-    if (target === 'title') state.titleFontSize = value;
-    else if (target === 'author') state.authorFontSize = value;
+  function setFontSize(value) {
+    if (activeTextTarget === 'title') state.titleFontSize = value;
+    else if (activeTextTarget === 'author') state.authorFontSize = value;
     else state.fontSize = value;
+  }
+
+  function setActiveTextTarget(target) {
+    if (!textTargetLabels[target] || activeTextTarget === target) return;
+    activeTextTarget = target;
+    renderAlignOptions();
+    renderSizeControl();
   }
 
   function renderFormatPopover() {
@@ -499,51 +500,16 @@
 
   function renderAlignOptions() {
     const wrap = $('#alignOptions');
-    wrap.innerHTML = alignments.map((alignment) => `
-      <button type="button" class="tool-chip ${getAlignment(activeAlignTarget) === alignment.id ? 'active' : ''}" data-align="${alignment.id}">${alignment.label}</button>
-    `).join('');
+    $('#align-target-label').textContent = textTargetLabels[activeTextTarget];
     $$('[data-align]', wrap).forEach((button) => {
-      button.addEventListener('click', () => {
-        setAlignment(activeAlignTarget, button.dataset.align);
-        renderAlignOptions();
-        applyCard();
-      });
-    });
-  }
-
-  function renderAlignTargets() {
-    const wrap = $('#alignTargets');
-    wrap.innerHTML = styleTargets.map((target) => `
-      <button type="button" class="control-target ${activeAlignTarget === target.id ? 'active' : ''}" data-align-target="${target.id}">${target.label}</button>
-    `).join('');
-    $$('[data-align-target]', wrap).forEach((button) => {
-      button.addEventListener('click', () => {
-        activeAlignTarget = button.dataset.alignTarget;
-        renderAlignTargets();
-        renderAlignOptions();
-      });
-    });
-  }
-
-  function renderSizeTargets() {
-    const wrap = $('#sizeTargets');
-    wrap.innerHTML = styleTargets.map((target) => `
-      <button type="button" class="control-target ${activeSizeTarget === target.id ? 'active' : ''}" data-size-target="${target.id}">${target.label}</button>
-    `).join('');
-    $$('[data-size-target]', wrap).forEach((button) => {
-      button.addEventListener('click', () => {
-        activeSizeTarget = button.dataset.sizeTarget;
-        renderSizeTargets();
-        renderSizeControl();
-      });
+      button.classList.toggle('active', getAlignment() === button.dataset.align);
     });
   }
 
   function renderSizeControl() {
-    const target = styleTargets.find((item) => item.id === activeSizeTarget);
-    const value = getFontSize(activeSizeTarget);
+    const value = getFontSize();
     $('#font-size-range').value = value;
-    $('#font-size-target-label').textContent = target.label;
+    $('#font-size-target-label').textContent = textTargetLabels[activeTextTarget];
     $('#font-size-value').textContent = `${value} px`;
   }
 
@@ -609,8 +575,19 @@
   $$('.toolbar-tab').forEach((button) => {
     button.addEventListener('click', () => toggleInlinePanel(button.dataset.tool));
   });
+  $('#alignOptions').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-align]');
+    if (!button) return;
+    setAlignment(button.dataset.align);
+    renderAlignOptions();
+    applyCard();
+  });
+  titleInput.addEventListener('focus', () => setActiveTextTarget('title'));
+  titleDetail.addEventListener('focus', () => setActiveTextTarget('title'));
+  textInput.addEventListener('focus', () => setActiveTextTarget('body'));
+  authorInput.addEventListener('focus', () => setActiveTextTarget('author'));
   $('#font-size-range').addEventListener('input', (event) => {
-    setFontSize(activeSizeTarget, Number(event.target.value));
+    setFontSize(Number(event.target.value));
     renderSizeControl();
     applyCard();
   });
@@ -684,9 +661,7 @@
   renderQuickBackgrounds();
   renderQuickFrames();
   renderQuickFonts();
-  renderAlignTargets();
   renderAlignOptions();
-  renderSizeTargets();
   renderSizeControl();
   applyCard();
 })();

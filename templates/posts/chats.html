@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Поэтика — Чаты</title>
+  <title>Мисра — Чаты</title>
 
   <!-- Google Fonts: Inter + Playfair Display + Cyrillic literary fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1427,9 +1427,9 @@
            ============================================================ -->
       <section class="screen active" id="screenList" aria-label="Список диалогов">
         <header class="app-header">
-          <button type="button" class="logo" id="logoBtn" aria-label="Поэтика — Чаты">
-            <span class="logo-mark" aria-hidden="true">П</span>
-            <span class="logo-text">Поэтика</span>
+          <button type="button" class="logo" id="logoBtn" aria-label="Мисра — Чаты">
+            <span class="logo-mark" aria-hidden="true">М</span>
+            <span class="logo-text">Мисра</span>
           </button>
           <button type="button" class="header-action-btn" id="newChatBtn" aria-label="Новое сообщение" title="Новое сообщение">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
@@ -1567,7 +1567,7 @@
                 <span>Ссылка на пост</span>
                 <span style="font-weight:400; color:var(--ink-soft);">необязательно</span>
               </div>
-              <input type="text" id="myNoteLinkInput" class="sheet-input" placeholder="Например: poetika.app/p/p1" />
+              <input type="text" id="myNoteLinkInput" class="sheet-input" placeholder="Например: misra.app/p/p1" />
             </div>
             <div>
               <div class="sheet-field-label"><span>Или выберите публикацию</span></div>
@@ -1811,7 +1811,7 @@
             <p class="shared-post-snippet">${esc(post.snippet)}</p>
             <div class="shared-post-footer">
               <span>${esc(post.author)}</span>
-              <span>Поэтика</span>
+              <span>Мисра</span>
             </div>
           </div>
         ` : ''}
@@ -2313,7 +2313,7 @@
             <span class="format-badge ${m.sharedPost.badgeCls}">${esc(m.sharedPost.badge)}</span>
             <h3 class="shared-post-title">${esc(m.sharedPost.title)}</h3>
             <p class="shared-post-snippet">${esc(m.sharedPost.snippet)}</p>
-            <div class="shared-post-footer"><span>${esc(m.sharedPost.author)}</span><span>Поэтика</span></div>
+            <div class="shared-post-footer"><span>${esc(m.sharedPost.author)}</span><span>Мисра</span></div>
             ${bubbleMeta}
           </div>
         ` : `
@@ -2670,7 +2670,7 @@
         input.value = '';
       });
 
-      document.getElementById('logoBtn').addEventListener('click', () => showToast('Поэтика — Чаты'));
+      document.getElementById('logoBtn').addEventListener('click', () => showToast('Мисра — Чаты'));
       document.getElementById('newChatBtn').addEventListener('click', () => showToast('Выбор автора для нового чата'));
       document.getElementById('navCreateBtn').addEventListener('click', () => {
         window.location.href = "{% url 'posts:create' %}";

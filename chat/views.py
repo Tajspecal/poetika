@@ -146,7 +146,7 @@ def chats(request):
         })
     quick_posts = [{
         "id": f"p{post.pk}",
-        "url": f"poetika.app/p/{post.pk}",
+        "url": f"misra.app/p/{post.pk}",
         "badge": post.get_post_type_display(),
         "badgeCls": f"badge-{post.post_type}",
         "theme": f"theme-{post.theme}",
@@ -165,7 +165,7 @@ def chats(request):
     own_posts_json = json.dumps(own_posts, ensure_ascii=False)
     my_note = {
         "text": own_note.text if own_note else "",
-        "link": f"poetika.app/p/{own_note.post_id}" if own_note and own_note.post_id else "",
+        "link": f"misra.app/p/{own_note.post_id}" if own_note and own_note.post_id else "",
         "postId": f"p{own_note.post_id}" if own_note and own_note.post_id else None,
     }
     return render(

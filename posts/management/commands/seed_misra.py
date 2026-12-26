@@ -10,7 +10,7 @@ from posts.models import Post
 
 
 USERS = [
-    ("my_name", "Вы", "", "Собираю любимые стихи, песни, цитаты и короткую прозу в «Поэтике».", 1),
+    ("my_name", "Вы", "", "Собираю любимые стихи, песни, цитаты и короткую прозу в «Мисре».", 1),
     ("alina_poet", "Алина", "Ветрова", "Лирика больших городов, ночные трамваи и немного тишины.", 2),
     ("nort_sound", "Даня", "Норт", "Тексты песен, ночные куплеты и честный сторителлинг.", 3),
     ("madina_prose", "Мадина", "Сафарова", "Короткие рассказы, утренние наблюдения и цитаты из жизни.", 4),
@@ -32,7 +32,7 @@ POSTS = [
 
 
 class Command(BaseCommand):
-    help = "Безопасно наполняет Poetika тестовыми данными из интерфейсных прототипов."
+    help = "Безопасно наполняет Misra тестовыми данными из интерфейсных прототипов."
 
     def get_conversation(self, users):
         ids = {u.pk for u in users}
@@ -59,7 +59,7 @@ class Command(BaseCommand):
                 user.last_name = last_name
                 changed = True
             if created:
-                user.set_password("Poetika123!")
+                user.set_password("Misra123!")
             if changed or created:
                 user.save()
             Profile.objects.update_or_create(
@@ -163,4 +163,4 @@ class Command(BaseCommand):
                 note.expires_at = timezone.now() + timedelta(days=1)
                 note.save(update_fields=["text", "post", "expires_at"])
 
-        self.stdout.write(self.style.SUCCESS("Poetika: все тестовые данные перенесены в базу."))
+        self.stdout.write(self.style.SUCCESS("Misra: все тестовые данные перенесены в базу."))

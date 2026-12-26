@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Поэтика — Лента</title>
+  <title>Мисра — Лента</title>
 
   <!-- Google Fonts: Inter (интерфейс) + 5 книжных шрифтов с кириллицей -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1056,9 +1056,9 @@
 
       <!-- ШАПКА -->
       <header class="app-header">
-        <button type="button" class="logo" id="logoBtn" aria-label="Поэтика — перейти в ленту">
-          <span class="logo-mark" aria-hidden="true">П</span>
-          <span class="logo-text">Поэтика</span>
+        <button type="button" class="logo" id="logoBtn" aria-label="Мисра — перейти в ленту">
+          <span class="logo-mark" aria-hidden="true">М</span>
+          <span class="logo-text">Мисра</span>
         </button>
       </header>
 
@@ -1481,7 +1481,7 @@
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#1C1F24';
       ctx.font = '600 36px "Playfair Display", serif';
-      ctx.fillText('Поэтика', logoX + logoSize + 20, logoY + 12);
+      ctx.fillText('Мисра', logoX + logoSize + 20, logoY + 12);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#1C1F24';
@@ -1494,13 +1494,13 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = '#6E6A63';
       ctx.font = '500 22px "Inter", sans-serif';
-      ctx.fillText(`© ${author.name} · Все права защищены · Поэтика 2026`, W / 2, H - 46);
+      ctx.fillText(`© ${author.name} · Все права защищены · Мисра 2026`, W / 2, H - 46);
 
       /* Автоскачивание JPG */
       const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
       const a = document.createElement('a');
       a.href = dataUrl;
-      a.download = `poetika-${post.id}.jpg`;
+      a.download = `misra-${post.id}.jpg`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1563,7 +1563,7 @@
           if (result.is_following) state.followingIds.add(authorId);
           else state.followingIds.delete(authorId);
           author.followers = result.followers_count;
-          showToast(result.is_following ? `Вы подписались на ${author.name}` : `Вы отписались от ${author.name}`);
+          showToast(result.is_following ? `Вы подписались на ${author.name}` : `Вы отписаться от ${author.name}`);
           if (ui.screen === 'feed') renderFeed();
           if (ui.screen === 'profile') renderProfile();
           if (ui.screen === 'postDetail' && ui.activePostId) openPostDetail(ui.activePostId, true);
@@ -2090,7 +2090,7 @@
       document.getElementById('shareCopyLinkBtn').addEventListener('click', () => {
         const post = getPost(ui.sharePostId);
         if (!post) return;
-        copyTextFallback(`https://poetika.app/p/${post.id}`);
+        copyTextFallback(`https://misra.app/p/${post.id}`);
         const numericId = post.id.startsWith('db-') ? post.id.slice(3) : null;
         if (numericId) {
           const urlTemplate = "{% url 'posts:record-share' 0 %}";

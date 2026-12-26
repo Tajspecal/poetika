@@ -1,6 +1,6 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}{{ display_name }} · Поэтика{% endblock %}
+{% block title %}{{ display_name }} · Мисра{% endblock %}
 {% block extra_head %}{% include "posts/editor_fonts.html" %}{% endblock %}
 {% block content %}
 <main class="screen is-active" id="screen-profile" data-screen="profile">
@@ -10,7 +10,7 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
       </button>
     {% endif %}
-    <div class="logo logo--compact"><span class="logo__mark" aria-hidden="true">П</span><span class="logo__name">Поэтика</span></div>
+    <div class="logo logo--compact"><span class="logo__mark" aria-hidden="true">М</span><span class="logo__name">Мисра</span></div>
     {% if is_own_profile %}
       <a class="settings-btn" href="{% url 'accounts:settings' %}" aria-label="Настройки" title="Настройки">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.15 1.09a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-1.99 0l-.91-.52a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.91.52a2 2 0 0 1 1 1.73v.51a2 2 0 0 1-1 1.73l-.91.52a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.91-.52a2 2 0 0 1 1.99 0l.43.25a2 2 0 0 1 1 1.73l.15 1.09a2 2 0 0 0 2 1.72h.44a2 2 0 0 0 2-1.72l.15-1.09a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 1.99 0l.91.52a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.91-.52a2 2 0 0 1-1-1.73v-.51a2 2 0 0 1 1-1.73l.91-.52a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.91.52a2 2 0 0 1-1.99 0l-.43-.25a2 2 0 0 1-1-1.73l-.15-1.09A2 2 0 0 0 12.22 2z"></path><circle cx="12" cy="12" r="3"></circle></svg>

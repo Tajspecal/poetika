@@ -4,7 +4,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-70&5sc*cpp8snyumh*#+gb%o-5qfvw)*fcljw6#pq*k8*x-@pe'
 DEBUG = True
-ALLOWED_HOSTS = ['poetika.onrender.com', 'localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['misra.onrender.com', 'localhost', '127.0.0.1']
 
 
 INSTALLED_APPS = [
@@ -84,5 +84,5 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-CSRF_TRUSTED_ORIGINS = ['https://poetika.onrender.com']
+CSRF_TRUSTED_ORIGINS = ['https://misra.onrender.com']
 

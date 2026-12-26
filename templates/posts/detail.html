@@ -1,14 +1,14 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}{{ post.title|default:post.get_post_type_display }} · Поэтика{% endblock %}
+{% block title %}{{ post.title|default:post.get_post_type_display }} · Мисра{% endblock %}
 {% block extra_head %}{% include "posts/editor_fonts.html" %}{% endblock %}
 {% block content %}
 <main class="screen is-active screen--post-detail" id="screen-post-detail">
   <header class="detail-brand">
     <a class="logo logo--compact" href="{% if is_own_profile %}{% url 'accounts:my-profile' %}{% else %}{% url 'accounts:public-profile' post.author.username %}{% endif %}">
-      <span class="logo__mark" aria-hidden="true">П</span><span class="logo__name">Поэтика</span>
+      <span class="logo__mark" aria-hidden="true">М</span><span class="logo__name">Мисра</span>
     </a>
-    <span class="detail-help" aria-label="Справка" title="Поэтика">?</span>
+    <span class="detail-help" aria-label="Справка" title="Мисра">?</span>
   </header>
 
   <div class="detail-actions">

@@ -1,4 +1,4 @@
-# Generated for the Poetika chat schema.
+# Generated for the Misra chat schema.
 
 import django.db.models.deletion
 from django.conf import settings

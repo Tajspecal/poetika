@@ -12,14 +12,10 @@
   </header>
 
   <div class="detail-actions">
-    {% if is_own_profile %}
-      <a class="detail-action detail-back" href="{% url 'accounts:my-profile' %}">
-    {% else %}
-      <a class="detail-action detail-back" href="{% url 'accounts:public-profile' post.author.username %}">
-    {% endif %}
+    <button type="button" class="detail-action detail-back" id="detailBackButton" aria-label="Назад">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
       Назад
-    </a>
+    </button>
     {% if is_own_profile %}
       <span class="detail-actions__spacer"></span>
       <a class="detail-action detail-edit" href="{% url 'posts:edit' post.pk %}">Редактировать</a>
@@ -56,18 +52,40 @@
     </div>
 
     <div class="detail-post-actions" aria-label="Действия с публикацией">
-      <button type="button" disabled aria-label="Нравится (скоро)">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"></path></svg>
-      </button>
-      <button type="button" disabled aria-label="Комментарии (скоро)">
+      {% if request.user.is_authenticated %}
+        <form method="post" action="{% url 'posts:toggle-like' post.pk %}">
+          {% csrf_token %}
+          <button class="detail-post-actions__like{% if is_liked %} is-liked{% endif %}" type="submit" aria-label="{% if is_liked %}Убрать лайк{% else %}Нравится{% endif %}" title="{% if is_liked %}Убрать лайк{% else %}Нравится{% endif %}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="{% if is_liked %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"></path></svg>
+            {% if likes_count %}<span>{{ likes_count }}</span>{% endif %}
+          </button>
+        </form>
+      {% else %}
+        <a class="detail-post-actions__like" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" aria-label="Войти и поставить лайк">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"></path></svg>
+          {% if likes_count %}<span>{{ likes_count }}</span>{% endif %}
+        </a>
+      {% endif %}
+      <button type="button" id="detailCommentsButton" aria-label="Комментарии">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"></path></svg>
+        <span id="detailCommentsCount">{{ post.comments.count }}</span>
       </button>
-      <button type="button" disabled aria-label="Поделиться (скоро)">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg>
-      </button>
-      <button class="detail-post-actions__bookmark" type="button" disabled aria-label="Добавить в закладки (скоро)">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"></path></svg>
-      </button>
+      {% if request.user.is_authenticated %}
+        <button type="button" id="detailShareButton" aria-label="Поделиться">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg>
+          <span id="detailSharesCount">{{ shares_count }}</span>
+        </button>
+        <button class="detail-post-actions__bookmark{% if is_bookmarked %} is-active{% endif %}" id="detailBookmarkButton" type="button" aria-label="{% if is_bookmarked %}Удалить из закладок{% else %}Добавить в закладки{% endif %}" aria-pressed="{{ is_bookmarked|yesno:'true,false' }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="{% if is_bookmarked %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"></path></svg>
+        </button>
+      {% else %}
+        <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" aria-label="Войти и поделиться">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg>
+        </a>
+        <a class="detail-post-actions__bookmark" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" aria-label="Войти и добавить в закладки">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"></path></svg>
+        </a>
+      {% endif %}
     </div>
 
     {% if post.tag_list %}
@@ -76,5 +94,118 @@
       </footer>
     {% endif %}
   </article>
+
+  <section class="detail-comments" id="detailComments">
+    <h2>Комментарии <span id="detailCommentsHeadingCount">{{ post.comments.count }}</span></h2>
+    <div class="detail-comments__list" id="detailCommentsList">
+      {% for comment in post.comments.all %}
+        <article class="detail-comment">
+          <strong>{{ comment.author.first_name|default:comment.author.username }}</strong>
+          <time>{{ comment.created_at|date:"d.m.Y H:i" }}</time>
+          <p>{{ comment.text|linebreaksbr }}</p>
+        </article>
+      {% empty %}
+        <p class="detail-comments__empty" id="detailCommentsEmpty">Комментариев пока нет.</p>
+      {% endfor %}
+    </div>
+    {% if request.user.is_authenticated %}
+      <form class="detail-comment-form" id="detailCommentForm">
+        {% csrf_token %}
+        <input type="text" id="detailCommentInput" name="text" maxlength="2000" placeholder="Написать комментарий…" required>
+        <button type="submit">Отправить</button>
+      </form>
+    {% else %}
+      <p><a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Войдите, чтобы оставить комментарий</a></p>
+    {% endif %}
+  </section>
 </main>
+
+<script>
+  (() => {
+    const fallbackUrl = "{% if is_own_profile %}{% url 'accounts:my-profile' %}{% else %}{% url 'accounts:public-profile' post.author.username %}{% endif %}";
+    document.getElementById('detailBackButton')?.addEventListener('click', () => {
+      if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+        window.history.back();
+      } else {
+        window.location.href = fallbackUrl;
+      }
+    });
+
+    const csrfInput = document.querySelector('#detailCommentForm input[name="csrfmiddlewaretoken"]');
+    const csrfToken = csrfInput ? csrfInput.value : '';
+    const commentsSection = document.getElementById('detailComments');
+    const commentsInput = document.getElementById('detailCommentInput');
+
+    document.getElementById('detailCommentsButton')?.addEventListener('click', () => {
+      commentsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      commentsInput?.focus();
+    });
+
+    async function postJson(url, body) {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: body ? { 'X-CSRFToken': csrfToken } : { 'X-CSRFToken': csrfToken },
+        body,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Не удалось выполнить действие.');
+      return data;
+    }
+
+    const bookmarkButton = document.getElementById('detailBookmarkButton');
+    bookmarkButton?.addEventListener('click', async () => {
+      try {
+        const data = await postJson("{% url 'posts:toggle-bookmark' post.pk %}");
+        bookmarkButton.classList.toggle('is-active', data.bookmarked);
+        bookmarkButton.setAttribute('aria-pressed', data.bookmarked ? 'true' : 'false');
+        bookmarkButton.querySelector('svg').setAttribute('fill', data.bookmarked ? 'currentColor' : 'none');
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    document.getElementById('detailShareButton')?.addEventListener('click', async () => {
+      try {
+        const data = await postJson("{% url 'posts:record-share' post.pk %}");
+        document.getElementById('detailSharesCount').textContent = data.shares;
+        if (navigator.share) {
+          await navigator.share({ title: document.title, url: window.location.href });
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(window.location.href);
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') alert(error.message);
+      }
+    });
+
+    document.getElementById('detailCommentForm')?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const input = document.getElementById('detailCommentInput');
+      const body = new FormData(form);
+      try {
+        const data = await postJson("{% url 'posts:add-comment' post.pk %}", body);
+        const empty = document.getElementById('detailCommentsEmpty');
+        empty?.remove();
+        const article = document.createElement('article');
+        article.className = 'detail-comment';
+        const author = document.createElement('strong');
+        author.textContent = '{{ request.user.first_name|default:request.user.username|escapejs }}';
+        const time = document.createElement('time');
+        time.textContent = data.comment.time;
+        const text = document.createElement('p');
+        text.textContent = data.comment.text;
+        article.append(author, time, text);
+        document.getElementById('detailCommentsList').append(article);
+        const count = document.getElementById('detailCommentsList').querySelectorAll('.detail-comment').length;
+        document.getElementById('detailCommentsCount').textContent = count;
+        document.getElementById('detailCommentsHeadingCount').textContent = count;
+        input.value = '';
+        input.focus();
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+  })();
+</script>
 {% endblock %}

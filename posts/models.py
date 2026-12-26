@@ -118,6 +118,7 @@ class Post(models.Model):
     )
     frame_color = models.CharField("Цвет рамки", max_length=7, default="#1C1F24")
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at",)

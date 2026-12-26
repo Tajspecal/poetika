@@ -37,15 +37,12 @@ class Follow(models.Model):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(
-                fields=("follower", "following"),
-                name="unique_account_follow",
-            ),
             models.CheckConstraint(
                 condition=~models.Q(follower=models.F("following")),
                 name="prevent_self_follow",
             ),
         ]
+        unique_together = ("follower", "following")
         ordering = ("-created_at",)
 
     def __str__(self):

@@ -1,22 +1,266 @@
 from django.contrib import messages
+import json
+from django.contrib.auth import get_user_model
+from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import login_required
-from accounts.models import Profile
+from accounts.models import Follow, Profile
+from interactions.models import Comment, PostBookmark, PostLike, PostShare
 
 from .forms import PostForm
 from .models import Post
 
 
+@login_required
+def feed(request):
+    db_posts = []
+    db_authors = []
+    following_ids = set(
+        Follow.objects.filter(follower=request.user).values_list("following__username", flat=True)
+    ) if request.user.is_authenticated else set()
+    liked_post_ids = set(
+        PostLike.objects.filter(user=request.user).values_list("post_id", flat=True)
+    ) if request.user.is_authenticated else set()
+    bookmarked_post_ids = set(
+        PostBookmark.objects.filter(user=request.user).values_list("post_id", flat=True)
+    ) if request.user.is_authenticated else set()
+
+    if request.user.is_authenticated:
+        db_authors.append({
+            "id": request.user.username,
+            "name": request.user.first_name or request.user.username,
+            "username": request.user.username,
+            "initials": "".join(part[0] for part in (request.user.first_name or request.user.username).split()[:2]).upper(),
+            "bio": getattr(getattr(request.user, "profile", None), "bio", ""),
+            "gradient": "linear-gradient(135deg, #2D2926, #6C5A4B)",
+            "followers": request.user.followers.count(),
+            "following": request.user.following.count(),
+        })
+
+    gradients = {
+        1: "linear-gradient(135deg, #2D2926, #6C5A4B)",
+        2: "linear-gradient(135deg, #B56E85, #6E3E5B)",
+        3: "linear-gradient(135deg, #1D3557, #457B9D)",
+        4: "linear-gradient(135deg, #C89666, #8C5B39)",
+        5: "linear-gradient(135deg, #1B5E4B, #3C8D73)",
+        6: "linear-gradient(135deg, #6B7280, #374151)",
+    }
+    for user in get_user_model().objects.select_related("profile").all():
+        if request.user.is_authenticated and user.pk == request.user.pk:
+            continue
+        profile = getattr(user, "profile", None)
+        name = " ".join(part for part in (user.first_name, user.last_name) if part) or user.username
+        db_authors.append({
+            "id": user.username,
+            "name": name,
+            "username": user.username,
+            "initials": "".join(part[0] for part in name.split()[:2]).upper(),
+            "bio": profile.bio if profile else "",
+            "gradient": gradients.get(profile.avatar_color if profile else 1, gradients[1]),
+            "followers": user.followers.count(),
+            "following": user.following.count(),
+            "is_following": user.pk in following_ids,
+        })
+    for post in Post.objects.select_related("author").prefetch_related("comments__author", "likes", "shares", "bookmarks").all():
+        comments = []
+        for comment in post.comments.all():
+            comments.append({
+                "id": f"c{comment.pk}",
+                "authorId": comment.author.username,
+                "text": comment.text,
+                "time": comment.created_at.strftime("%d.%m.%Y"),
+                "likes": 0,
+            })
+        db_posts.append(
+            {
+                "id": f"db-{post.pk}",
+                "authorId": post.author.username,
+                "type": post.post_type,
+                "title": post.title,
+                "source": post.source,
+                "text": post.text,
+                "tags": post.tag_list,
+                "theme": post.theme,
+                "font": post.font,
+                "align": post.align,
+                "fontSize": post.font_size,
+                "date": post.created_at.strftime("%d.%m.%Y"),
+                "likes": post.likes.count(),
+                "shares": post.shares.count(),
+                "comments": comments,
+                "liked": post.pk in liked_post_ids,
+                "bookmarked": post.pk in bookmarked_post_ids,
+            }
+        )
+    db_posts_json = json.dumps(db_posts, ensure_ascii=False).replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
+    db_authors_json = json.dumps(db_authors, ensure_ascii=False).replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
+    db_state = json.dumps({
+        "currentUserId": request.user.username if request.user.is_authenticated else "",
+        "followingIds": sorted(following_ids),
+        "likedPostIds": [f"db-{pk}" for pk in liked_post_ids],
+        "bookmarkedPostIds": [f"db-{pk}" for pk in bookmarked_post_ids],
+    }, ensure_ascii=False)
+    return render(
+        request,
+        "posts/feed.html",
+        {
+            "active_nav": "feed",
+            "db_posts_json": db_posts_json,
+            "db_authors_json": db_authors_json,
+            "db_state_json": db_state,
+        },
+    )
+
+
+@login_required
+def search(request):
+    db_posts = []
+    db_authors = []
+    following_ids = set(Follow.objects.filter(follower=request.user).values_list("following_id", flat=True))
+    liked_post_ids = set(PostLike.objects.filter(user=request.user).values_list("post_id", flat=True))
+    bookmarked_post_ids = set(PostBookmark.objects.filter(user=request.user).values_list("post_id", flat=True))
+    for user in get_user_model().objects.select_related("profile").all():
+        profile = getattr(user, "profile", None)
+        gradients = {
+            1: "linear-gradient(135deg, #2D2926, #6C5A4B)",
+            2: "linear-gradient(135deg, #B56E85, #6E3E5B)",
+            3: "linear-gradient(135deg, #1D3557, #457B9D)",
+            4: "linear-gradient(135deg, #C89666, #8C5B39)",
+            5: "linear-gradient(135deg, #1B5E4B, #3C8D73)",
+            6: "linear-gradient(135deg, #6B7280, #374151)",
+        }
+        name = " ".join(part for part in (user.first_name, user.last_name) if part) or user.username
+        db_authors.append({
+            "id": user.username,
+            "name": name,
+            "username": user.username,
+            "initials": "".join(part[0] for part in name.split()[:2]).upper(),
+            "bio": profile.bio if profile else "",
+            "gradient": gradients.get(profile.avatar_color if profile else 1, gradients[1]),
+            "followers": user.followers.count(),
+            "following": user.following.count(),
+        })
+    for post in Post.objects.select_related("author").prefetch_related("comments__author", "likes", "shares", "bookmarks").all():
+        db_posts.append({
+            "id": f"db-{post.pk}",
+            "authorId": post.author.username,
+            "type": post.post_type,
+            "title": post.title,
+            "source": post.source,
+            "text": post.text,
+            "tags": post.tag_list,
+            "theme": post.theme,
+            "font": post.font,
+            "align": post.align,
+            "fontSize": post.font_size,
+            "date": post.created_at.strftime("%d.%m.%Y"),
+            "likes": post.likes.count(),
+            "shares": post.shares.count(),
+            "comments": [{
+                "id": f"c{comment.pk}",
+                "authorId": comment.author.username,
+                "text": comment.text,
+                "time": comment.created_at.strftime("%d.%m.%Y"),
+                "likes": 0,
+            } for comment in post.comments.all()],
+            "liked": post.pk in liked_post_ids,
+            "bookmarked": post.pk in bookmarked_post_ids,
+        })
+    dump = lambda value: json.dumps(value, ensure_ascii=False).replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
+    return render(request, "posts/search.html", {
+        "active_nav": "search",
+        "db_authors_json": dump(db_authors),
+        "db_posts_json": dump(db_posts),
+        "db_state_json": dump({
+            "currentUserId": request.user.username,
+            "followingIds": [get_user_model().objects.get(pk=pk).username for pk in following_ids],
+            "likedPostIds": [f"db-{pk}" for pk in liked_post_ids],
+            "bookmarkedPostIds": [f"db-{pk}" for pk in bookmarked_post_ids],
+        }),
+    })
+
+
+@login_required
+def search_api(request):
+    query = request.GET.get("q", "").strip()
+    post_type = request.GET.get("type", "").strip()
+    posts_qs = Post.objects.select_related("author")
+    if query:
+        posts_qs = posts_qs.filter(
+            Q(title__icontains=query)
+            | Q(text__icontains=query)
+            | Q(tags__icontains=query)
+        )
+    if post_type:
+        posts_qs = posts_qs.filter(post_type=post_type)
+
+    User = get_user_model()
+    profiles_qs = User.objects.select_related("profile").all()
+    if query:
+        profiles_qs = profiles_qs.filter(
+            Q(username__icontains=query)
+            | Q(first_name__icontains=query)
+            | Q(last_name__icontains=query)
+            | Q(profile__bio__icontains=query)
+        )
+
+    following_ids = set(
+        Follow.objects.filter(follower=request.user).values_list("following_id", flat=True)
+    )
+    posts = [
+        {
+            "id": post.pk,
+            "author": post.author.username,
+            "type": post.post_type,
+            "title": post.title,
+            "text": post.text,
+            "tags": post.tag_list,
+            "created_at": post.created_at.isoformat(),
+        }
+        for post in posts_qs[:50]
+    ]
+    profiles = [
+        {
+            "id": user.pk,
+            "username": user.username,
+            "name": user.first_name or user.username,
+            "bio": getattr(getattr(user, "profile", None), "bio", ""),
+            "is_following": user.pk in following_ids,
+        }
+        for user in profiles_qs[:50]
+    ]
+    return JsonResponse({"posts": posts, "profiles": profiles})
+
+
+@login_required
+def chats(request):
+    return render(request, "posts/chats.html", {"active_nav": "chats"})
+
+
 def post_detail(request, pk):
     post = get_object_or_404(
-        Post.objects.select_related("author"),
+        Post.objects.select_related("author").prefetch_related(
+            "likes",
+            "comments__author",
+            "shares",
+            "bookmarks",
+        ),
         pk=pk,
     )
     author_profile = Profile.objects.filter(user=post.author).first()
     is_own_profile = (
         request.user.is_authenticated and request.user.pk == post.author_id
+    )
+    is_liked = (
+        request.user.is_authenticated
+        and post.likes.filter(user=request.user).exists()
+    )
+    is_bookmarked = (
+        request.user.is_authenticated
+        and post.bookmarks.filter(user=request.user).exists()
     )
     return render(
         request,
@@ -26,9 +270,81 @@ def post_detail(request, pk):
             "author_profile": author_profile,
             "display_name": post.author.first_name or post.author.username,
             "is_own_profile": is_own_profile,
+            "is_liked": is_liked,
+            "likes_count": post.likes.count(),
+            "is_bookmarked": is_bookmarked,
+            "shares_count": post.shares.count(),
             "active_nav": "profile",
         },
     )
+
+
+@login_required
+@require_POST
+def toggle_post_like(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    like, created = PostLike.objects.get_or_create(post=post, user=request.user)
+    if not created:
+        like.delete()
+    return redirect("posts:detail", pk=post.pk)
+
+
+@login_required
+@require_POST
+def toggle_post_like_json(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    like, created = PostLike.objects.get_or_create(post=post, user=request.user)
+    if not created:
+        like.delete()
+    return JsonResponse({
+        "ok": True,
+        "liked": created,
+        "likes": post.likes.count(),
+    })
+
+
+@login_required
+@require_POST
+def toggle_post_bookmark(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    bookmark, created = PostBookmark.objects.get_or_create(post=post, user=request.user)
+    if not created:
+        bookmark.delete()
+    return JsonResponse({
+        "ok": True,
+        "bookmarked": created,
+    })
+
+
+@login_required
+@require_POST
+def record_post_share(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    PostShare.objects.create(post=post, user=request.user)
+    return JsonResponse({
+        "ok": True,
+        "shares": post.shares.count(),
+    })
+
+
+@login_required
+@require_POST
+def add_post_comment(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    text = request.POST.get("text", "").strip()
+    if not text:
+        return JsonResponse({"ok": False, "error": "Введите комментарий."}, status=400)
+    comment = Comment.objects.create(post=post, author=request.user, text=text)
+    return JsonResponse({
+        "ok": True,
+        "comment": {
+            "id": f"c{comment.pk}",
+            "authorId": comment.author.username,
+            "text": comment.text,
+            "time": "только что",
+            "likes": 0,
+        },
+    })
 
 
 @login_required

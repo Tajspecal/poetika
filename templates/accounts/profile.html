@@ -5,6 +5,11 @@
 {% block content %}
 <main class="screen is-active" id="screen-profile" data-screen="profile">
   <div class="profile-topbar">
+    {% if not is_own_profile %}
+      <button type="button" class="profile-back-btn" id="profileBackButton" aria-label="Назад">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+      </button>
+    {% endif %}
     <div class="logo logo--compact"><span class="logo__mark" aria-hidden="true">П</span><span class="logo__name">Поэтика</span></div>
     {% if is_own_profile %}
       <a class="settings-btn" href="{% url 'accounts:settings' %}" aria-label="Настройки" title="Настройки">
@@ -25,17 +30,28 @@
     </p>
     <dl class="stats">
       <div><dt>Публикации</dt><dd>{{ posts_count }}</dd></div>
-      <div><dt><a href="{% url 'accounts:connections' profile.user.username 'followers' %}">Подписчики</a></dt><dd>{{ followers_count }}</dd></div>
-      <div><dt><a href="{% url 'accounts:connections' profile.user.username 'following' %}">Подписки</a></dt><dd>{{ following_count }}</dd></div>
+      <div>
+        <a class="stats__link" href="{% url 'accounts:connections' profile.user.username 'followers' %}">
+          <dd>{{ followers_count }}</dd><dt>Подписчики</dt>
+        </a>
+      </div>
+      <div>
+        <a class="stats__link" href="{% url 'accounts:connections' profile.user.username 'following' %}">
+          <dd>{{ following_count }}</dd><dt>Подписки</dt>
+        </a>
+      </div>
     </dl>
     <div class="profile-actions">
       {% if is_own_profile %}
         <a class="btn btn--primary" href="{% url 'accounts:edit-profile' %}">Редактировать профиль</a>
       {% elif request.user.is_authenticated %}
-        <form method="post" action="{% url 'accounts:toggle-follow' profile.user.username %}">
-          {% csrf_token %}
-          <button class="btn btn--primary" type="submit">{% if is_following %}Отписаться{% else %}Подписаться{% endif %}</button>
-        </form>
+        <div class="profile-actions__buttons">
+          <form method="post" action="{% url 'accounts:toggle-follow' profile.user.username %}">
+            {% csrf_token %}
+            <button class="btn btn--primary" type="submit">{% if is_following %}Отписаться{% else %}Подписаться{% endif %}</button>
+          </form>
+          <a class="btn btn--secondary" href="{% url 'chat:chats' %}?username={{ profile.user.username|urlencode }}">Написать</a>
+        </div>
       {% else %}
         <a class="btn btn--primary" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Войти, чтобы подписаться</a>
       {% endif %}
@@ -75,5 +91,14 @@
       </div>
     </div>
   </section>
+  <script>
+    document.getElementById('profileBackButton')?.addEventListener('click', () => {
+      if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+        window.history.back();
+      } else {
+        window.location.href = "{% url 'posts:feed' %}";
+      }
+    });
+  </script>
 </main>
 {% endblock %}

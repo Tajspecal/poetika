@@ -63,52 +63,6 @@
       <a class="btn btn--secondary" href="{% url 'accounts:my-profile' %}">Отмена</a>
     </div>
   </form>
-
-  <section class="card stack" aria-labelledby="security-title">
-    <h2 class="title security-title" id="security-title">Безопасность</h2>
-    <div>
-      <button class="row-btn" type="button" id="pw-toggle" aria-expanded="{% if open_password_form %}true{% else %}false{% endif %}" aria-controls="form-password">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
-        <span>Сменить пароль</span>
-        <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <form method="post" action="{% url 'accounts:change-password' %}" class="stack reveal password-form" id="form-password" {% if not open_password_form %}hidden{% endif %}>
-        {% csrf_token %}
-        {% for field in password_form %}
-          <div class="field">
-            <label class="field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-            <div class="field__box" data-password>{{ field }}</div>
-            {% for error in field.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
-          </div>
-        {% endfor %}
-        {% if password_form.non_field_errors %}<div class="error" role="alert">{{ password_form.non_field_errors }}</div>{% endif %}
-        <button class="btn btn--primary" type="submit" name="change_password">Обновить пароль</button>
-      </form>
-    </div>
-    <button class="row-btn row-btn--danger" type="button" id="delete-open">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-      <span>Удалить аккаунт</span>
-    </button>
-  </section>
-
-  <div class="modal" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" {% if not open_delete_modal %}hidden{% endif %}>
-    <form class="card stack modal__panel" id="form-delete" method="post" action="{% url 'accounts:delete-account' %}">
-      {% csrf_token %}
-      <h2 class="title title--sm" id="delete-title">Удалить аккаунт?</h2>
-      <p class="muted">Профиль и все ваши тексты исчезнут навсегда. Чтобы подтвердить, введите пароль.</p>
-      <div class="field">
-        <label class="field__label" for="{{ delete_form.password.id_for_label }}">Пароль</label>
-        <div class="field__box" data-password>{{ delete_form.password }}</div>
-        {% for error in delete_form.password.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
-        {% if delete_form.non_field_errors %}<p class="error" role="alert">{{ delete_form.non_field_errors }}</p>{% endif %}
-      </div>
-      <div>
-        <button class="btn btn--danger" id="delete-submit" type="submit">Удалить навсегда</button>
-        <button class="btn btn--secondary" type="button" id="delete-cancel">Отмена</button>
-      </div>
-    </form>
-  </div>
-
   <div class="modal avatar-cropper" id="avatar-crop-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-crop-title" hidden>
     <section class="card stack modal__panel avatar-cropper__panel">
       <h2 class="title title--sm" id="avatar-crop-title">Кадрировать фото</h2>

@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Поэтика — Поиск</title>
+
+  <!-- Google Fonts: Inter (интерфейс) + 5 книжных шрифтов для карточек -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Marck+Script&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <script id="dbAuthorsData" type="application/json">{{ db_authors_json|safe }}</script>
+  <script id="dbPostsData" type="application/json">{{ db_posts_json|safe }}</script>
+  <script id="dbStateData" type="application/json">{{ db_state_json|safe }}</script>
+
+  <style>
+    /* ============================================================
+       ДИЗАЙН-ТОКЕНЫ («ТЁПЛЫЙ КНИЖНЫЙ МИНИМАЛИЗМ»)
+       ============================================================ */
+    :root {
+      --bg-desktop: #EAE4D9;
+      --bg-cream: #F6F3ED;
+      --bg-surface: #FFFFFF;
+      --ink: #1C1F24;
+      --ink-muted: #6E6A63;
+      --ink-soft: #9A948A;
+      --border: rgba(28, 31, 36, 0.08);
+      --border-strong: rgba(28, 31, 36, 0.16);
+      --radius-card: 28px;
+      --radius-tile: 22px;
+      --radius-pill: 9999px;
+      --shadow-soft: 0 8px 28px -12px rgba(28, 25, 23, 0.10), 0 2px 8px -2px rgba(28, 25, 23, 0.04);
+      --shadow-phone: 0 28px 60px -18px rgba(28, 25, 23, 0.22);
+      --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-logo: 'Playfair Display', serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-ui);
+      background: var(--bg-desktop);
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* Оболочка 390px по центру на ПК, 100% на телефоне */
+    .desktop-stage {
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      height: 100dvh;
+      background: var(--bg-cream);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 440px) {
+      .desktop-stage { padding: 16px; }
+      .app-shell {
+        height: min(844px, calc(100dvh - 32px));
+        border-radius: 38px;
+        box-shadow: var(--shadow-phone);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+      }
+    }
+
+    /* ============================================================
+       ШАПКА ПРИЛОЖЕНИЯ
+       ============================================================ */
+    .app-header {
+      flex-shrink: 0;
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(246, 243, 237, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      padding: 4px 6px 4px 0;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--ink);
+      color: #F6EFE2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-logo);
+      font-style: italic;
+      font-weight: 600;
+      font-size: 20px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-family: var(--font-logo);
+      font-weight: 600;
+      font-size: 21px;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    /* ============================================================
+       КНОПКИ (минимум 44px для удобства нажатия)
+       ============================================================ */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:hover { opacity: 0.92; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.14s ease;
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+    .btn-secondary:hover { background: #FAF9F6; }
+
+    .btn-follow {
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-follow.following {
+      background: var(--bg-surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-follow:active { transform: scale(0.96); }
+
+    /* ============================================================
+       ПРОКРУЧИВАЕМАЯ ОБЛАСТЬ ЭКРАНОВ
+       ============================================================ */
+    .app-viewport {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 16px 24px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .app-viewport::-webkit-scrollbar { display: none; }
+
+    .screen { display: none; }
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       ЭКРАН ПОИСКА
+       ============================================================ */
+    .search-bar-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      color: var(--ink-soft);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 92px 0 44px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-soft);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .search-input::placeholder { color: var(--ink-soft); }
+    .search-input:focus { border-color: var(--ink); }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: #F4F0E8;
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: none;
+    }
+    .search-clear-btn.visible { display: inline-flex; align-items: center; }
+
+    /* Горизонтальная полоса вкладок */
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tab-pill {
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-pill.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    /* Секции в поиске */
+    .section-block {
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 10px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-count {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    /* Популярные теги */
+    .tags-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-btn {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 2px 8px -4px rgba(28, 25, 23, 0.08);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .tag-btn:hover { background: #FAF8F4; }
+    .tag-btn:active { transform: scale(0.96); }
+
+    /* Карточка списка авторов */
+    .authors-list {
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .author-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .author-row:last-child { border-bottom: none; }
+
+    .author-row-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .author-meta { min-width: 0; }
+    .author-name {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .author-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    /* ============================================================
+       ТЕМЫ КАРТОЧЕК И ШРИФТЫ ТВОРЧЕСТВА
+       ============================================================ */
+    .theme-parchment {
+      background: linear-gradient(145deg, #FDF9F1 0%, #EFE2C9 100%);
+      color: #2C2219;
+      border: 1px solid #E3D3B5;
+    }
+    .theme-night {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.12) 1px, transparent 1.5px),
+        radial-gradient(circle at 78% 34%, rgba(255,255,255,0.08) 1px, transparent 1.5px),
+        linear-gradient(145deg, #1D203C 0%, #0F1124 100%);
+      background-size: 130px 130px, 160px 160px, 100% 100%;
+      color: #F4F1EA;
+      border: 1px solid #2D3254;
+    }
+    .theme-sakura {
+      background: linear-gradient(135deg, #FFF1F5 0%, #FCE0E9 55%, #F4CBD9 100%);
+      color: #3F1E2C;
+      border: 1px solid #ECC4D3;
+    }
+    .theme-emerald {
+      background: linear-gradient(145deg, #134037 0%, #09211D 100%);
+      color: #EAF6F2;
+      border: 1px solid #1E564B;
+    }
+    .theme-minimal {
+      background: #FFFFFF;
+      color: #1C1F24;
+      border: 1px solid #E5E7EB;
+    }
+    .theme-sunset {
+      background: linear-gradient(145deg, #FFEEE2 0%, #F7CBBF 55%, #E6B0BC 100%);
+      color: #3D2021;
+      border: 1px solid #E5B5AD;
+    }
+    .theme-graphite {
+      background: linear-gradient(145deg, #2E323A 0%, #1B1E23 100%);
+      color: #F3F4F6;
+      border: 1px solid #3F454F;
+    }
+
+    .font-cormorant { font-family: 'Cormorant Garamond', serif; }
+    .font-playfair  { font-family: 'Playfair Display', serif; }
+    .font-lora      { font-family: 'Lora', serif; }
+    .font-marck     { font-family: 'Marck Script', cursive; }
+    .font-badscript { font-family: 'Bad Script', cursive; }
+
+    /* Бейджи форматов */
+    .format-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-song  { background: #E3F2FD; color: #155E8A; }
+    .badge-poem  { background: #F5EFE2; color: #6B5335; }
+    .badge-quote { background: #FCE8EC; color: #8A304A; }
+    .badge-prose { background: #E6F4EC; color: #245C42; }
+
+    /* ============================================================
+       КАРТОЧКА ПУБЛИКАЦИИ (полная и плитка 4:5)
+       ============================================================ */
+    .post-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .post-card-header {
+      padding: 12px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .author-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+      min-height: 44px;
+    }
+
+    .post-canvas {
+      margin: 0 12px;
+      border-radius: 22px;
+      padding: 22px 18px;
+      cursor: pointer;
+    }
+
+    .post-canvas-source {
+      font-size: 12px;
+      font-style: italic;
+      opacity: 0.72;
+      margin-bottom: 8px;
+    }
+    .post-canvas-title {
+      margin: 0 0 10px;
+      font-weight: 600;
+      font-size: 21px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .post-canvas-text {
+      margin: 0;
+      white-space: pre-wrap;
+      line-height: 1.62;
+      word-break: break-word;
+    }
+
+    .post-card-footer {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: #F4F0E8;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-ui);
+    }
+
+    .post-card-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: center;
+      gap: 6px;
+      padding: 0 14px 14px;
+    }
+
+    .post-card-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 0 6px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .post-card-action svg { width: 20px; height: 20px; }
+    .post-card-action:active { transform: scale(0.96); }
+    .post-card-action.liked { color: #C84D58; }
+    .post-card-action.bookmarked { color: var(--ink); }
+    .post-card-action.bookmarked svg { fill: currentColor; }
+
+    /* Сетка плиток 4:5 (2 в ряд) */
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .post-tile {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-tile);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      transition: transform 0.14s ease;
+    }
+    .post-tile:active { transform: scale(0.98); }
+
+    .tile-title {
+      margin: 8px 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .tile-snippet {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      opacity: 0.88;
+      white-space: pre-wrap;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .tile-date {
+      font-size: 10px;
+      opacity: 0.65;
+      font-family: var(--font-ui);
+    }
+
+    /* ============================================================
+       ЭКРАН ПРОФИЛЯ
+       ============================================================ */
+    .detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .profile-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      padding: 20px 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .profile-avatar {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-family: var(--font-logo);
+      font-size: 26px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.35);
+    }
+
+    .profile-name {
+      margin: 0;
+      font-family: var(--font-logo);
+      font-size: 23px;
+      font-weight: 600;
+    }
+    .profile-handle {
+      margin: 2px 0 10px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .profile-bio {
+      margin: 0 auto 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #3D3934;
+      max-width: 280px;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .profile-stat {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      cursor: default;
+    }
+    .profile-stat.interactive {
+      cursor: pointer;
+    }
+    .profile-stat.interactive:active {
+      opacity: 0.65;
+    }
+    .stat-value {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .stat-label {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+    .relations-title {
+      margin: 14px 0 12px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      text-align: center;
+    }
+
+    /* ============================================================
+       ПУСТЫЕ СОСТОЯНИЯ И ЗАГЛУШКИ
+       ============================================================ */
+    .empty-box {
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      border: 1px dashed var(--border-strong);
+      padding: 34px 20px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: #F4F0E8;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .empty-title {
+      margin: 0 0 6px;
+      font-family: var(--font-logo);
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .empty-desc {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (5 кнопок)
+       ============================================================ */
+    .bottom-nav {
+      flex-shrink: 0;
+      height: 70px;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      z-index: 25;
+    }
+
+    .nav-item {
+      height: 52px;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 14px;
+      transition: color 0.15s ease;
+    }
+    .nav-item svg { width: 22px; height: 22px; }
+    .nav-item.active { color: var(--ink); font-weight: 600; }
+
+    .nav-create-btn {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto;
+      border-radius: 16px;
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 18px -6px rgba(28, 31, 36, 0.45);
+      transition: transform 0.15s ease;
+    }
+    .nav-create-btn:active { transform: scale(0.94); }
+    .nav-create-btn svg { width: 24px; height: 24px; }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 80;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop-stage">
+    <div class="app-shell">
+
+      <!-- ШАПКА -->
+      <header class="app-header">
+        <button class="logo" id="logoBtn" aria-label="Поэтика — перейти к поиску">
+          <span class="logo-mark" aria-hidden="true">П</span>
+          <span class="logo-text">Поэтика</span>
+        </button>
+      </header>
+
+      <!-- ОСНОВНАЯ ОБЛАСТЬ -->
+      <main class="app-viewport" id="appViewport">
+
+        <!-- ЭКРАН 1: ПОИСК -->
+        <section class="screen active" id="screenSearch">
+          <div class="search-bar-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            </span>
+            <label class="sr-only" for="searchInput">Поиск по публикациям и авторам</label>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Стихи, авторы, #теги..."
+              autocomplete="off"
+            />
+            <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Очистить поиск">Очистить</button>
+          </div>
+
+          <div class="tabs-bar" id="searchTabs" role="tablist" aria-label="Фильтр поиска"></div>
+          <div id="searchContent"></div>
+        </section>
+
+        <!-- ЭКРАН 2: ПРОФИЛЬ (свой или чужой) -->
+        <section class="screen" id="screenProfile">
+          <div class="detail-topbar">
+            <button type="button" class="btn-secondary" id="profileBackBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+              Назад
+            </button>
+          </div>
+          <div id="profileHeader"></div>
+          <div class="tabs-bar" id="profileTabs" role="tablist" aria-label="Фильтр публикаций профиля"></div>
+          <div id="profilePosts"></div>
+        </section>
+
+        <!-- ЭКРАН 3: ПОДПИСЧИКИ И ПОДПИСКИ -->
+        <section class="screen" id="screenRelations">
+          <div class="detail-topbar">
+            <button type="button" class="btn-secondary" id="relationsBackBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+              Назад
+            </button>
+          </div>
+          <h1 class="relations-title" id="relationsTitle"></h1>
+          <div class="tabs-bar" id="relationsTabs" role="tablist" aria-label="Подписчики и подписки"></div>
+          <div id="relationsContent"></div>
+        </section>
+
+        <!-- ЭКРАН 3: СТРАНИЦА ПУБЛИКАЦИИ -->
+        <section class="screen" id="screenPostDetail">
+          <div class="detail-topbar">
+            <button type="button" class="btn-secondary" id="postBackBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+              Назад
+            </button>
+          </div>
+          <div id="postDetailContainer"></div>
+        </section>
+
+        <!-- ЭКРАН 4: ЗАГЛУШКА -->
+        <section class="screen" id="screenPlaceholder">
+          <div class="empty-box" style="margin-top:24px;">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+            </div>
+            <h1 class="empty-title" id="placeholderTitle">Раздел появится позже</h1>
+            <p class="empty-desc">Сейчас вы можете искать авторов и публикации или просматривать профили.</p>
+            <button type="button" class="btn-primary" id="placeholderBackBtn">Вернуться к поиску</button>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (5 кнопок) -->
+      <nav class="bottom-nav" aria-label="Основная навигация">
+        <button type="button" class="nav-item" data-nav="feed" aria-label="Лента">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path></svg>
+          <span>Лента</span>
+        </button>
+        <button type="button" class="nav-item active" data-nav="search" aria-label="Поиск">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <span>Поиск</span>
+        </button>
+        <button type="button" class="nav-create-btn" id="navCreateBtn" aria-label="Создать публикацию">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+        </button>
+        <button type="button" class="nav-item" data-nav="chats" aria-label="Чаты">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"></path></svg>
+          <span>Чаты</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="profile" aria-label="Профиль">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
+          <span>Профиль</span>
+        </button>
+      </nav>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       СПРАВОЧНИКИ ФОРМАТОВ, ТЕМ И ШРИФТОВ
+       ============================================================ */
+    const FORMATS = [
+      { id: 'poem',  label: 'Стих',   tabLabel: 'Стихи',  badgeClass: 'badge-poem',  icon: '' },
+      { id: 'song',  label: 'Песня',  tabLabel: 'Песни',  badgeClass: 'badge-song',  icon: '♪ ' },
+      { id: 'quote', label: 'Цитата', tabLabel: 'Цитаты', badgeClass: 'badge-quote', icon: '' },
+      { id: 'prose', label: 'Проза',  tabLabel: 'Проза',  badgeClass: 'badge-prose', icon: '' }
+    ];
+    const FORMAT_MAP = Object.fromEntries(FORMATS.map(f => [f.id, f]));
+
+    const SEARCH_TABS = [
+      { id: 'all',     label: 'Все' },
+      { id: 'authors', label: 'Авторы' },
+      { id: 'poem',    label: 'Стихи' },
+      { id: 'song',    label: 'Песни' },
+      { id: 'quote',   label: 'Цитаты' },
+      { id: 'prose',   label: 'Проза' }
+    ];
+
+    const POPULAR_TAGS = ['осень', 'ночь', 'город', 'лирика', 'песня', 'утро', 'тишина', 'дорога'];
+
+    const THEME_MAP = {
+      parchment: 'theme-parchment',
+      night: 'theme-night',
+      sakura: 'theme-sakura',
+      emerald: 'theme-emerald',
+      minimal: 'theme-minimal',
+      sunset: 'theme-sunset',
+      graphite: 'theme-graphite'
+    };
+
+    const FONT_MAP = {
+      cormorant: 'font-cormorant',
+      playfair: 'font-playfair',
+      lora: 'font-lora',
+      marck: 'font-marck',
+      badscript: 'font-badscript'
+    };
+
+    /* ============================================================
+       ДАННЫЕ В ПАМЯТИ JS (без localStorage и sessionStorage)
+       ============================================================ */
+    const state = {
+      currentUserId: '', followingIds: new Set(), likedPostIds: new Set(), bookmarkedPostIds: new Set(),
+      authors: [], posts: []
+    };
+    const followUrlTemplate = "{% url 'accounts:toggle-follow-json' '__username__' %}";
+    function getCsrfToken() {
+      const match = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+      return match ? decodeURIComponent(match[1]) : '';
+    }
+    const dbAuthorsElement = document.getElementById('dbAuthorsData');
+    const dbPostsElement = document.getElementById('dbPostsData');
+    const dbStateElement = document.getElementById('dbStateData');
+    if (dbAuthorsElement) state.authors = JSON.parse(dbAuthorsElement.textContent || '[]');
+    if (dbPostsElement) state.posts = JSON.parse(dbPostsElement.textContent || '[]');
+    if (dbStateElement) { const dbState = JSON.parse(dbStateElement.textContent || '{}'); state.currentUserId=dbState.currentUserId||''; state.followingIds=new Set(dbState.followingIds||[]); state.likedPostIds=new Set(dbState.likedPostIds||[]); state.bookmarkedPostIds=new Set(dbState.bookmarkedPostIds||[]); }
+
+    const ui = {
+      screen: 'search',
+      prevScreen: 'search',
+      query: '',
+      searchTab: 'all',
+      profileAuthorId: 'me',
+      profileTab: 'all',
+      relationsAuthorId: 'me',
+      relationsTab: 'followers'
+    };
+
+    /* ============================================================
+       УТИЛИТЫ
+       ============================================================ */
+    const esc = (s) => String(s ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const getAuthor = (id) => state.authors.find(a => a.id === id);
+    const getPost = (id) => state.posts.find(p => p.id === id);
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function toggleFollow(authorId) {
+      const author = getAuthor(authorId);
+      if (!author || author.id === state.currentUserId) return;
+      fetch(followUrlTemplate.replace('__username__', encodeURIComponent(author.username)), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'X-CSRFToken': getCsrfToken(),
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      }).then(response => response.json()).then(result => {
+        if (!result.ok) throw new Error(result.error || 'Не удалось изменить подписку');
+        if (result.is_following) state.followingIds.add(authorId);
+        else state.followingIds.delete(authorId);
+        author.followers = result.followers_count;
+        showToast(result.is_following ? `Вы подписались на ${author.name}` : `Вы отписались от ${author.name}`);
+        if (ui.screen === 'search') renderSearchContent();
+        if (ui.screen === 'profile') renderProfile();
+        if (ui.screen === 'relations') renderRelations();
+      }).catch(error => showToast(error.message));
+    }
+
+    /* ============================================================
+       НАВИГАЦИЯ МЕЖДУ ЭКРАНАМИ
+       ============================================================ */
+    function switchScreen(name) {
+      ui.screen = name;
+      const map = {
+        search: 'screenSearch',
+        profile: 'screenProfile',
+        relations: 'screenRelations',
+        postDetail: 'screenPostDetail',
+        placeholder: 'screenPlaceholder'
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        document.getElementById(id).classList.toggle('active', k === name);
+      });
+      document.getElementById('appViewport').scrollTop = 0;
+    }
+
+    function setActiveNav(key) {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === key);
+      });
+    }
+
+    function openProfile(authorId) {
+      const author = getAuthor(authorId);
+      if (!author) return;
+      if (author.id === state.currentUserId) {
+        window.location.href = "{% url 'accounts:my-profile' %}";
+        return;
+      }
+      const profileUrlTemplate = "{% url 'accounts:public-profile' '__username__' %}";
+      window.location.href = profileUrlTemplate.replace('__username__', encodeURIComponent(author.username));
+    }
+
+    function openRelations(authorId, type) {
+      ui.relationsAuthorId = authorId;
+      ui.relationsTab = type;
+      renderRelations();
+      switchScreen('relations');
+    }
+
+    function renderRelations() {
+      const author = getAuthor(ui.relationsAuthorId) || getAuthor('me');
+      const tabs = [
+        { id: 'followers', label: 'Подписчики', count: author.followers },
+        { id: 'following', label: 'Подписки', count: author.following }
+      ];
+      document.getElementById('relationsTitle').textContent = author.name;
+
+      const tabsEl = document.getElementById('relationsTabs');
+      tabsEl.innerHTML = tabs.map(tab => `
+        <button type="button" class="tab-pill ${ui.relationsTab === tab.id ? 'active' : ''}" role="tab" aria-selected="${ui.relationsTab === tab.id}" data-relations-tab="${tab.id}">
+          ${esc(tab.label)} <span class="section-count">${tab.count}</span>
+        </button>
+      `).join('');
+      tabsEl.querySelectorAll('[data-relations-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.relationsTab = btn.dataset.relationsTab;
+          renderRelations();
+        });
+      });
+
+      const allIds = state.authors.map(item => item.id).filter(id => id !== author.id);
+      let ids;
+      if (ui.relationsTab === 'following') {
+        ids = author.id === state.currentUserId ? ['a1', 'a4'] : author.id === 'a1' ? ['a2', 'a3'] : author.id === 'a2' ? ['me', 'a1', 'a4'] : author.id === 'a3' ? ['a1', 'a4'] : ['me', 'a2'];
+      } else {
+        ids = author.id === state.currentUserId ? ['a1', 'a2', 'a3', 'a4'] : allIds;
+      }
+      ids = ids.filter(id => id !== author.id);
+
+      const content = document.getElementById('relationsContent');
+      content.innerHTML = `
+        <div class="authors-list">
+          ${ids.map(id => renderAuthorRow(getAuthor(id))).join('')}
+        </div>
+      `;
+      bindInteractive(content);
+    }
+
+    function openPostDetail(postId) {
+      const post = getPost(postId);
+      if (!post) return;
+      ui.prevScreen = ui.screen;
+      const container = document.getElementById('postDetailContainer');
+      container.innerHTML = renderPostCard(post, 'full');
+      bindInteractive(container);
+      switchScreen('postDetail');
+    }
+
+    /* ============================================================
+       РЕНДЕР КАРТОЧКИ И СТРОКИ АВТОРА
+       ============================================================ */
+    function renderAuthorRow(author) {
+      const isFollowing = state.followingIds.has(author.id);
+      const isMe = author.id === state.currentUserId;
+      return `
+        <div class="author-row">
+          <button type="button" class="author-row-main" data-open-author="${esc(author.id)}">
+            <span class="avatar" style="background:${author.gradient}">${esc(author.initials)}</span>
+            <span class="author-meta">
+              <span class="author-name">${esc(author.name)}</span>
+              <span class="author-sub">@${esc(author.username)}</span>
+            </span>
+          </button>
+          ${isMe ? '' : `
+            <button type="button" class="btn-follow ${isFollowing ? 'following' : ''}" data-follow="${esc(author.id)}">
+              ${isFollowing ? 'Вы подписаны' : 'Подписаться'}
+            </button>
+          `}
+        </div>
+      `;
+    }
+
+    function renderPostCard(post, mode = 'full') {
+      const author = getAuthor(post.authorId) || state.authors[0];
+      const fmt = FORMAT_MAP[post.type] || FORMATS[0];
+      const themeCls = THEME_MAP[post.theme] || 'theme-parchment';
+      const fontCls = FONT_MAP[post.font] || 'font-cormorant';
+
+      if (mode === 'tile') {
+        return `
+          <button type="button" class="post-tile ${themeCls}" data-open-post="${esc(post.id)}" aria-label="${esc(post.title || fmt.label)}">
+            <div>
+              <span class="format-badge ${fmt.badgeClass}">${fmt.icon}${esc(fmt.label)}</span>
+              ${post.title ? `<h3 class="tile-title ${fontCls}">${esc(post.title)}</h3>` : ''}
+              <p class="tile-snippet ${fontCls}">${esc(post.text)}</p>
+            </div>
+            <span class="tile-date">${esc(post.date)}</span>
+          </button>
+        `;
+      }
+
+      return `
+        <article class="post-card">
+          <div class="post-card-header">
+            <button type="button" class="author-link" data-open-author="${esc(author.id)}">
+              <span class="avatar" style="width:40px;height:40px;font-size:13px;background:${author.gradient}">${esc(author.initials)}</span>
+              <span class="author-meta">
+                <span class="author-name">${esc(author.name)}</span>
+                <span class="author-sub">@${esc(author.username)} · ${esc(post.date)}</span>
+              </span>
+            </button>
+            <span class="format-badge ${fmt.badgeClass}">${fmt.icon}${esc(fmt.label)}</span>
+          </div>
+          <div class="post-canvas ${themeCls}" style="text-align:${post.align};" data-open-post="${esc(post.id)}">
+            ${post.source ? `<div class="post-canvas-source">${esc(post.source)}</div>` : ''}
+            ${post.title ? `<h2 class="post-canvas-title ${fontCls}">${esc(post.title)}</h2>` : ''}
+            <p class="post-canvas-text ${fontCls}" style="font-size:${post.fontSize}px;">${esc(post.text)}</p>
+          </div>
+          ${post.tags.length ? `
+            <div class="post-card-footer">
+              ${post.tags.map(t => `<button type="button" class="tag-chip" data-pick-tag="${esc(t)}">#${esc(t)}</button>`).join('')}
+            </div>
+          ` : ''}
+          <div class="post-card-actions" aria-label="Действия с публикацией">
+            <button type="button" class="post-card-action ${state.likedPostIds.has(post.id) ? 'liked' : ''}" data-post-action="like" data-post-id="${esc(post.id)}" aria-label="Нравится">
+              <svg viewBox="0 0 24 24" fill="${state.likedPostIds.has(post.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>
+              <span>${state.likedPostIds.has(post.id) ? 129 : 128}</span>
+            </button>
+            <button type="button" class="post-card-action" data-post-action="comments" data-post-id="${esc(post.id)}" aria-label="Комментарии">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>
+              <span>${post.id === 'p3' ? 12 : 8}</span>
+            </button>
+            <button type="button" class="post-card-action" data-post-action="share" data-post-id="${esc(post.id)}" aria-label="Поделиться">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"/></svg>
+              <span>${post.id === 'p3' ? 14 : 6}</span>
+            </button>
+            <button type="button" class="post-card-action ${state.bookmarkedPostIds.has(post.id) ? 'bookmarked' : ''}" data-post-action="bookmark" data-post-id="${esc(post.id)}" aria-label="Закладка">
+              <svg viewBox="0 0 24 24" fill="${state.bookmarkedPostIds.has(post.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function bindInteractive(root) {
+      root.querySelectorAll('[data-open-author]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openProfile(el.dataset.openAuthor);
+        });
+      });
+      root.querySelectorAll('[data-open-post]').forEach(el => {
+        el.addEventListener('click', () => openPostDetail(el.dataset.openPost));
+      });
+      root.querySelectorAll('[data-follow]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFollow(el.dataset.follow);
+        });
+      });
+      root.querySelectorAll('[data-post-action]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const postId = el.dataset.postId;
+          const action = el.dataset.postAction;
+          if (action === 'like') {
+            state.likedPostIds.has(postId) ? state.likedPostIds.delete(postId) : state.likedPostIds.add(postId);
+          } else if (action === 'bookmark') {
+            const saved = state.bookmarkedPostIds.has(postId);
+            saved ? state.bookmarkedPostIds.delete(postId) : state.bookmarkedPostIds.add(postId);
+            showToast(saved ? 'Убрано из закладок' : 'Сохранено в закладки');
+          } else if (action === 'comments') {
+            showToast('Комментарии появятся позже');
+            return;
+          } else if (action === 'share') {
+            showToast('Меню «Поделиться» появится позже');
+            return;
+          }
+          if (ui.screen === 'postDetail') openPostDetail(postId);
+          else if (ui.screen === 'search') renderSearchContent();
+        });
+      });
+      root.querySelectorAll('[data-pick-tag]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setQuery('#' + el.dataset.pickTag);
+          if (ui.screen !== 'search') {
+            setActiveNav('search');
+            switchScreen('search');
+          }
+        });
+      });
+    }
+
+    /* ============================================================
+       РЕНДЕР ЭКРАНА «ПОИСК»
+       ============================================================ */
+    function renderSearchTabs() {
+      const wrap = document.getElementById('searchTabs');
+      wrap.innerHTML = SEARCH_TABS.map(t => `
+        <button type="button" class="tab-pill ${ui.searchTab === t.id ? 'active' : ''}" role="tab" aria-selected="${ui.searchTab === t.id}" data-stab="${t.id}">
+          ${esc(t.label)}
+        </button>
+      `).join('');
+      wrap.querySelectorAll('[data-stab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.searchTab = btn.dataset.stab;
+          renderSearchTabs();
+          renderSearchContent();
+        });
+      });
+    }
+
+    function setQuery(val) {
+      ui.query = val;
+      const input = document.getElementById('searchInput');
+      if (input.value !== val) input.value = val;
+      document.getElementById('searchClearBtn').classList.toggle('visible', val.trim().length > 0);
+      renderSearchContent();
+    }
+
+    function renderSearchContent() {
+      const raw = ui.query.trim();
+      const q = raw.toLowerCase().replace(/^#+/, '');
+      const content = document.getElementById('searchContent');
+
+      /* Если поле поиска пустое и вкладка «Все» — показываем теги и рекомендуемых авторов */
+      if (!q && ui.searchTab === 'all') {
+        const recommended = state.authors.filter(a => a.id !== state.currentUserId);
+        content.innerHTML = `
+          <div class="section-block">
+            <h2 class="section-title">Популярные теги</h2>
+            <div class="tags-cloud">
+              ${POPULAR_TAGS.map(t => `<button type="button" class="tag-btn" data-pick-tag="${esc(t)}">#${esc(t)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="section-block">
+            <h2 class="section-title">Рекомендуемые авторы</h2>
+            <div class="authors-list">
+              ${recommended.map(renderAuthorRow).join('')}
+            </div>
+          </div>
+        `;
+        bindInteractive(content);
+        return;
+      }
+
+      /* Фильтрация авторов */
+      const matchedAuthors = (ui.searchTab === 'all' || ui.searchTab === 'authors')
+        ? state.authors.filter(a => {
+            if (!q) return a.id !== state.currentUserId;
+            return (
+              a.name.toLowerCase().includes(q) ||
+              a.username.toLowerCase().includes(q) ||
+              a.bio.toLowerCase().includes(q)
+            );
+          })
+        : [];
+
+      /* Фильтрация публикаций */
+      const matchedPosts = ui.searchTab === 'authors'
+        ? []
+        : state.posts.filter(p => {
+            const typeOk = ui.searchTab === 'all' || p.type === ui.searchTab;
+            if (!typeOk) return false;
+            if (!q) return true;
+            return (
+              p.title.toLowerCase().includes(q) ||
+              p.text.toLowerCase().includes(q) ||
+              p.source.toLowerCase().includes(q) ||
+              p.tags.some(t => t.toLowerCase().includes(q))
+            );
+          });
+
+      if (matchedAuthors.length === 0 && matchedPosts.length === 0) {
+        content.innerHTML = `
+          <div class="empty-box" style="margin-top:16px;">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            </div>
+            <h2 class="empty-title">Ничего не найдено</h2>
+            <p class="empty-desc">По запросу «${esc(raw)}» пока нет авторов или публикаций. Попробуйте другое слово или тег.</p>
+            <button type="button" class="btn-primary" id="resetSearchBtn">Сбросить поиск</button>
+          </div>
+        `;
+        document.getElementById('resetSearchBtn').addEventListener('click', () => {
+          ui.searchTab = 'all';
+          renderSearchTabs();
+          setQuery('');
+        });
+        return;
+      }
+
+      let html = '';
+      if (matchedAuthors.length > 0) {
+        html += `
+          <div class="section-block">
+            <h2 class="section-title">
+              <span>Авторы</span>
+              <span class="section-count">${matchedAuthors.length}</span>
+            </h2>
+            <div class="authors-list">
+              ${matchedAuthors.map(renderAuthorRow).join('')}
+            </div>
+          </div>
+        `;
+      }
+      if (matchedPosts.length > 0) {
+        html += `
+          <div class="section-block">
+            <h2 class="section-title">
+              <span>Публикации</span>
+              <span class="section-count">${matchedPosts.length}</span>
+            </h2>
+            ${matchedPosts.map(p => renderPostCard(p, 'full')).join('')}
+          </div>
+        `;
+      }
+
+      content.innerHTML = html;
+      bindInteractive(content);
+    }
+
+    /* ============================================================
+       РЕНДЕР ЭКРАНА «ПРОФИЛЬ»
+       ============================================================ */
+    function renderProfile() {
+      const author = getAuthor(ui.profileAuthorId) || getAuthor('me');
+      const isMe = author.id === state.currentUserId;
+      const isFollowing = state.followingIds.has(author.id);
+      const authorPosts = state.posts.filter(p => p.authorId === author.id);
+
+      document.getElementById('profileHeader').innerHTML = `
+        <div class="profile-card">
+          <div class="profile-avatar" style="background:${author.gradient}">${esc(author.initials)}</div>
+          <h1 class="profile-name">${esc(author.name)}</h1>
+          <p class="profile-handle">@${esc(author.username)}</p>
+          <p class="profile-bio">${esc(author.bio)}</p>
+          <div class="profile-stats">
+            <div class="profile-stat"><span class="stat-value">${authorPosts.length}</span><span class="stat-label">публикаций</span></div>
+            <button type="button" class="profile-stat interactive" data-relations="followers"><span class="stat-value">${author.followers}</span><span class="stat-label">подписчиков</span></button>
+            <button type="button" class="profile-stat interactive" data-relations="following"><span class="stat-value">${author.following}</span><span class="stat-label">подписок</span></button>
+          </div>
+          ${isMe
+            ? `<button type="button" class="btn-secondary" style="width:100%;" id="profileStubEditBtn">Редактировать профиль</button>`
+            : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" class="btn-follow ${isFollowing ? 'following' : ''}" style="width:100%;min-height:44px;font-size:14px;" data-follow="${esc(author.id)}">${isFollowing ? 'Вы подписаны' : 'Подписаться'}</button>
+                <button type="button" class="btn-follow" style="width:100%;min-height:44px;font-size:14px;" data-message-author="${esc(author.username)}">Написать</button>
+              </div>`
+          }
+        </div>
+      `;
+
+      document.getElementById('profileStubEditBtn')?.addEventListener('click', () => showToast('Редактирование профиля появится позже'));
+      document.querySelector('[data-message-author]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.location.href = "{% url 'chat:chats' %}?username=" + encodeURIComponent(e.currentTarget.dataset.messageAuthor);
+      });
+      document.querySelectorAll('[data-relations]').forEach(btn => {
+        btn.addEventListener('click', () => openRelations(author.id, btn.dataset.relations));
+      });
+      bindInteractive(document.getElementById('profileHeader'));
+
+      const tabs = [{ id: 'all', label: 'Все' }, ...FORMATS.map(f => ({ id: f.id, label: f.tabLabel }))];
+      const tabsEl = document.getElementById('profileTabs');
+      tabsEl.innerHTML = tabs.map(t => `
+        <button type="button" class="tab-pill ${ui.profileTab === t.id ? 'active' : ''}" role="tab" aria-selected="${ui.profileTab === t.id}" data-ptab="${t.id}">
+          ${esc(t.label)}
+        </button>
+      `).join('');
+      tabsEl.querySelectorAll('[data-ptab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.profileTab = btn.dataset.ptab;
+          renderProfile();
+        });
+      });
+
+      const filtered = ui.profileTab === 'all' ? authorPosts : authorPosts.filter(p => p.type === ui.profileTab);
+      const postsEl = document.getElementById('profilePosts');
+      if (filtered.length === 0) {
+        postsEl.innerHTML = `
+          <div class="empty-box">
+            <h2 class="empty-title">Пока нет публикаций</h2>
+            <p class="empty-desc">В этой вкладке ещё нет записей.</p>
+          </div>
+        `;
+      } else {
+        postsEl.innerHTML = `<div class="posts-grid">${filtered.map(p => renderPostCard(p, 'tile')).join('')}</div>`;
+        bindInteractive(postsEl);
+      }
+    }
+
+    /* ============================================================
+       ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ
+       ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSearchTabs();
+      renderSearchContent();
+
+      const input = document.getElementById('searchInput');
+      input.addEventListener('input', () => setQuery(input.value));
+      document.getElementById('searchClearBtn').addEventListener('click', () => {
+        setQuery('');
+        input.focus();
+      });
+
+      document.getElementById('logoBtn').addEventListener('click', () => {
+        setActiveNav('search');
+        switchScreen('search');
+      });
+
+      document.getElementById('profileBackBtn').addEventListener('click', () => {
+        setActiveNav('search');
+        switchScreen('search');
+      });
+
+      document.getElementById('relationsBackBtn').addEventListener('click', () => {
+        switchScreen('profile');
+      });
+
+      document.getElementById('placeholderBackBtn').addEventListener('click', () => {
+        setActiveNav('search');
+        switchScreen('search');
+      });
+
+      document.getElementById('navCreateBtn').addEventListener('click', () => {
+        window.location.href = "{% url 'posts:create' %}";
+      });
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nav = btn.dataset.nav;
+          const urls = {
+            feed: "{% url 'posts:feed' %}",
+            search: "{% url 'posts:search' %}",
+            chats: "{% url 'chat:chats' %}",
+            profile: "{% url 'accounts:my-profile' %}"
+          };
+          if (urls[nav]) window.location.href = urls[nav];
+        });
+      });
+    });
+
+    function bindPostBackButton() {
+      document.getElementById('postBackBtn').addEventListener('click', () => {
+        const target = ui.prevScreen || 'search';
+        if (target === 'profile') {
+          setActiveNav(ui.profileAuthorId === state.currentUserId ? 'profile' : 'search');
+        } else {
+          setActiveNav('search');
+        }
+        switchScreen(target);
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindPostBackButton, { once: true });
+    } else {
+      bindPostBackButton();
+    }
+  </script>
+</body>
+</html>

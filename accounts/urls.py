@@ -20,6 +20,16 @@ urlpatterns = [
         name="toggle-follow",
     ),
     path(
+        "u/<str:username>/api/follow/",
+        views.toggle_follow_json,
+        name="toggle-follow-json",
+    ),
+    path(
+        "u/<str:username>/api/follower/<str:follower_username>/remove/",
+        views.remove_follower,
+        name="remove-follower",
+    ),
+    path(
         "u/<str:username>/<str:kind>/",
         views.connections,
         name="connections",

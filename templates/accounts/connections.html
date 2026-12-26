@@ -1,24 +1,127 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}{{ title }} · Поэтика{% endblock %}
+{% block title %}@{{ profile_user.username }} · Подписки · Поэтика{% endblock %}
 {% block content %}
-<main class="screen is-active" data-screen="connections">
-  <div class="logo logo--compact"><span class="logo__mark" aria-hidden="true">П</span><span class="logo__name">Поэтика</span></div>
-  <section class="card">
-    <p class="profile__handle">@{{ profile_user.username }}</p>
-    <h1 class="title title--sm">{{ title }}</h1>
-    {% if people %}
-      <ul class="people-list">
-        {% for person in people %}
-          <li><a href="{% url 'accounts:public-profile' person.username %}">
-            <span class="avatar avatar--sm" aria-hidden="true">{{ person.first_name|default:person.username|first|upper }}</span>
-            <span><strong>{{ person.first_name|default:person.username }}</strong><small>@{{ person.username }}</small></span>
-          </a></li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <div class="empty"><p class="empty__text">Пока здесь тихо</p></div>
-    {% endif %}
+<main class="screen is-active connections-screen" data-screen="connections" data-initial-tab="{{ initial_tab }}">
+  <header class="connections-header">
+    <a class="connections-back" href="{% url 'accounts:public-profile' profile_user.username %}" aria-label="Назад в профиль">@ Назад</a>
+    <strong>@{{ profile_user.username }}</strong>
+  </header>
+
+  <section class="connections-card">
+    <div class="connections-tabs" role="tablist" aria-label="Подписчики и подписки">
+      <button class="connections-tab" id="followers-tab" type="button" role="tab" aria-controls="followers-panel" data-tab="followers">
+        Подписчики <span>{{ followers_count }}</span>
+      </button>
+      <button class="connections-tab" id="following-tab" type="button" role="tab" aria-controls="following-panel" data-tab="following">
+        Подписки <span>{{ following_count }}</span>
+      </button>
+    </div>
+
+    <div class="connections-panel" id="followers-panel" role="tabpanel" aria-labelledby="followers-tab" data-panel="followers">
+      {% if followers %}
+        <ul class="connections-list">
+          {% for person in followers %}
+            {% if person.user.pk != request.user.pk %}
+            <li class="connection-row" data-name="{{ person.user.first_name|default:person.user.username|lower }}" data-username="{{ person.user.username|lower }}">
+              <a class="connection-person" href="{% url 'accounts:public-profile' person.user.username %}">
+                <span class="avatar avatar--sm connection-avatar" style="background:var(--avatar-{{ person.user.profile.avatar_color|default:'1' }})">{{ person.user.first_name|default:person.user.username|first|upper }}</span>
+                <span class="connection-user"><strong>{{ person.user.first_name|default:person.user.username }}</strong><small>@{{ person.user.username }}</small></span>
+              </a>
+              {% if is_own_profile %}
+                <div class="connection-actions">
+                  <button class="connection-action follow-action" type="button" data-username="{{ person.user.username }}" data-following="{{ person.is_following|yesno:'true,false' }}">{{ person.is_following|yesno:"Вы подписаны,Подписаться" }}</button>
+                  <button class="connection-remove" type="button" data-remove-url="{% url 'accounts:remove-follower' profile_user.username person.user.username %}" aria-label="Удалить подписчика @{{ person.user.username }}">×</button>
+                </div>
+              {% elif request.user.is_authenticated %}
+                <button class="connection-action follow-action" type="button" data-username="{{ person.user.username }}" data-following="{{ person.is_following|yesno:'true,false' }}">{{ person.is_following|yesno:"Вы подписаны,Подписаться" }}</button>
+              {% endif %}
+            </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <div class="connections-empty" data-empty="followers"{% if followers %} hidden{% endif %}>Пока нет подписчиков</div>
+    </div>
+
+    <div class="connections-panel" id="following-panel" role="tabpanel" aria-labelledby="following-tab" data-panel="following" hidden>
+      {% if following %}
+        <ul class="connections-list">
+          {% for person in following %}
+            {% if person.user.pk != request.user.pk %}
+            <li class="connection-row" data-name="{{ person.user.first_name|default:person.user.username|lower }}" data-username="{{ person.user.username|lower }}">
+              <a class="connection-person" href="{% url 'accounts:public-profile' person.user.username %}">
+                <span class="avatar avatar--sm connection-avatar" style="background:var(--avatar-{{ person.user.profile.avatar_color|default:'1' }})">{{ person.user.first_name|default:person.user.username|first|upper }}</span>
+                <span class="connection-user"><strong>{{ person.user.first_name|default:person.user.username }}</strong><small>@{{ person.user.username }}</small></span>
+              </a>
+              {% if request.user.is_authenticated %}
+                <button class="connection-action follow-action" type="button" data-username="{{ person.user.username }}" data-following="{{ person.is_following|yesno:'true,false' }}" data-own-following="{% if is_own_profile %}true{% else %}false{% endif %}">{% if is_own_profile %}{{ person.is_following|yesno:"Отписаться,Подписаться" }}{% else %}{{ person.is_following|yesno:"Вы подписаны,Подписаться" }}{% endif %}</button>
+              {% endif %}
+            </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <div class="connections-empty" data-empty="following"{% if following %} hidden{% endif %}>Нет подписок</div>
+    </div>
   </section>
 </main>
+
+<script>
+(() => {
+  const screen = document.querySelector('.connections-screen');
+  if (!screen) return;
+  const tabs = [...screen.querySelectorAll('.connections-tab')];
+  const panels = [...screen.querySelectorAll('.connections-panel')];
+
+  function activate(tabName, replaceUrl = true) {
+    tabs.forEach(tab => {
+      const active = tab.dataset.tab === tabName;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    panels.forEach(panel => { panel.hidden = panel.dataset.panel !== tabName; });
+    if (replaceUrl) history.replaceState({}, '', `/accounts/u/{{ profile_user.username }}/${tabName}/`);
+  }
+
+  tabs.forEach(tab => tab.addEventListener('click', () => activate(tab.dataset.tab)));
+  activate(screen.dataset.initialTab || 'followers', false);
+
+  const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+  function csrfToken() {
+    return csrfInput?.value || (document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] || '');
+  }
+
+  screen.addEventListener('click', async event => {
+    const removeButton = event.target.closest('[data-remove-url]');
+    if (removeButton) {
+      removeButton.disabled = true;
+      const response = await fetch(removeButton.dataset.removeUrl, {method: 'POST', headers: {'X-CSRFToken': csrfToken()}});
+      if (response.ok) removeButton.closest('.connection-row').remove();
+      else removeButton.disabled = false;
+      return;
+    }
+
+    const button = event.target.closest('.follow-action');
+    if (!button) return;
+    button.disabled = true;
+    const response = await fetch(`/accounts/u/${encodeURIComponent(button.dataset.username)}/api/follow/`, {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrfToken(), 'X-Requested-With': 'XMLHttpRequest'}
+    });
+    if (response.ok) {
+      const data = await response.json();
+      button.dataset.following = String(data.is_following);
+      const panel = button.closest('.connections-panel');
+      const ownFollowing = button.dataset.ownFollowing === 'true';
+      if (panel.dataset.panel === 'following' && ownFollowing) {
+        button.textContent = data.is_following ? 'Отписаться' : 'Подписаться';
+      } else {
+        button.textContent = data.is_following ? 'Вы подписаны' : 'Подписаться';
+      }
+    }
+    button.disabled = false;
+  });
+})();
+</script>
 {% endblock %}

@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Поэтика — Лента</title>
+
+  <!-- Google Fonts: Inter (интерфейс) + 5 книжных шрифтов с кириллицей -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Marck+Script&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <script id="dbPostsData" type="application/json">{{ db_posts_json|safe }}</script>
+  <script id="dbAuthorsData" type="application/json">{{ db_authors_json|safe }}</script>
+  <script id="dbStateData" type="application/json">{{ db_state_json|safe }}</script>
+  <style>
+    /* ============================================================
+       ДИЗАЙН-ТОКЕНЫ («ТЁПЛЫЙ КНИЖНЫЙ МИНИМАЛИЗМ»)
+       ============================================================ */
+    :root {
+      --bg-desktop: #EAE4D9;
+      --bg-cream: #F6F3ED;
+      --bg-surface: #FFFFFF;
+      --ink: #1C1F24;
+      --ink-muted: #6E6A63;
+      --ink-soft: #9A948A;
+      --border: rgba(28, 31, 36, 0.08);
+      --border-strong: rgba(28, 31, 36, 0.16);
+      --heart: #D1495B;
+      --radius-card: 28px;
+      --radius-tile: 22px;
+      --radius-pill: 9999px;
+      --shadow-soft: 0 8px 28px -12px rgba(28, 25, 23, 0.10), 0 2px 8px -2px rgba(28, 25, 23, 0.04);
+      --shadow-phone: 0 28px 60px -18px rgba(28, 25, 23, 0.22);
+      --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-logo: 'Playfair Display', serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-ui);
+      background: var(--bg-desktop);
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* Оболочка 390px по центру на ПК, 100% на телефоне */
+    .desktop-stage {
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      height: 100dvh;
+      background: var(--bg-cream);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 440px) {
+      .desktop-stage { padding: 16px; }
+      .app-shell {
+        height: min(844px, calc(100dvh - 32px));
+        border-radius: 38px;
+        box-shadow: var(--shadow-phone);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+      }
+    }
+
+    /* ============================================================
+       ШАПКА ПРИЛОЖЕНИЯ
+       ============================================================ */
+    .app-header {
+      flex-shrink: 0;
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(246, 243, 237, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      padding: 4px 6px 4px 0;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--ink);
+      color: #F6EFE2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-logo);
+      font-style: italic;
+      font-weight: 600;
+      font-size: 20px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-family: var(--font-logo);
+      font-weight: 600;
+      font-size: 21px;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    /* ============================================================
+       КНОПКИ (touch-friendly)
+       ============================================================ */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:hover { opacity: 0.92; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.14s ease;
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+    .btn-secondary:hover { background: #FAF9F6; }
+
+    .btn-follow {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn-follow.following {
+      background: var(--bg-surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-follow:active { transform: scale(0.96); }
+
+    .text-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: var(--radius-pill);
+    }
+
+    /* ============================================================
+       ПРОКРУЧИВАЕМАЯ ОБЛАСТЬ ЭКРАНОВ
+       ============================================================ */
+    .app-viewport {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 16px 24px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .app-viewport::-webkit-scrollbar { display: none; }
+
+    .screen { display: none; }
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       ПЕРЕКЛЮЧАТЕЛЬ ЛЕНТЫ И ФИЛЬТРЫ ФОРМАТОВ
+       ============================================================ */
+    .feed-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #ECE7DD;
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+
+    .feed-mode-btn {
+      min-height: 38px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .feed-mode-btn.active {
+      background: var(--bg-surface);
+      color: var(--ink);
+      box-shadow: 0 2px 8px -2px rgba(28, 25, 23, 0.12);
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tab-pill {
+      flex-shrink: 0;
+      min-height: 38px;
+      padding: 0 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .tab-pill.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    /* Баннер активного хештега */
+    .active-tag-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .active-tag-clear {
+      border: none;
+      background: #F4F0E8;
+      color: var(--ink);
+      min-height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* ============================================================
+       ТЕМЫ КАРТОЧЕК И ШРИФТЫ ТВОРЧЕСТВА
+       ============================================================ */
+    .theme-parchment {
+      background: linear-gradient(145deg, #FDF9F1 0%, #EFE2C9 100%);
+      color: #2C2219;
+      border: 1px solid #E3D3B5;
+    }
+    .theme-night {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.12) 1px, transparent 1.5px),
+        radial-gradient(circle at 78% 34%, rgba(255,255,255,0.08) 1px, transparent 1.5px),
+        linear-gradient(145deg, #1D203C 0%, #0F1124 100%);
+      background-size: 130px 130px, 160px 160px, 100% 100%;
+      color: #F4F1EA;
+      border: 1px solid #2D3254;
+    }
+    .theme-sakura {
+      background: linear-gradient(135deg, #FFF1F5 0%, #FCE0E9 55%, #F4CBD9 100%);
+      color: #3F1E2C;
+      border: 1px solid #ECC4D3;
+    }
+    .theme-emerald {
+      background: linear-gradient(145deg, #134037 0%, #09211D 100%);
+      color: #EAF6F2;
+      border: 1px solid #1E564B;
+    }
+    .theme-minimal {
+      background: #FFFFFF;
+      color: #1C1F24;
+      border: 1px solid #E5E7EB;
+    }
+    .theme-sunset {
+      background: linear-gradient(145deg, #FFEEE2 0%, #F7CBBF 55%, #E6B0BC 100%);
+      color: #3D2021;
+      border: 1px solid #E5B5AD;
+    }
+    .theme-graphite {
+      background: linear-gradient(145deg, #2E323A 0%, #1B1E23 100%);
+      color: #F3F4F6;
+      border: 1px solid #3F454F;
+    }
+
+    .font-cormorant { font-family: 'Cormorant Garamond', serif; }
+    .font-playfair  { font-family: 'Playfair Display', serif; }
+    .font-lora      { font-family: 'Lora', serif; }
+    .font-marck     { font-family: 'Marck Script', cursive; }
+    .font-badscript { font-family: 'Bad Script', cursive; }
+
+    /* Бейджи форматов */
+    .format-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .badge-song  { background: #E3F2FD; color: #155E8A; }
+    .badge-poem  { background: #F5EFE2; color: #6B5335; }
+    .badge-quote { background: #FCE8EC; color: #8A304A; }
+    .badge-prose { background: #E6F4EC; color: #245C42; }
+
+    /* ============================================================
+       ПЕРЕИСПОЛЬЗУЕМАЯ КАРТОЧКА ПУБЛИКАЦИИ
+       ============================================================ */
+    .post-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .post-card-header {
+      padding: 12px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .author-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+      min-height: 44px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .author-meta { min-width: 0; }
+    .author-name {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .author-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .post-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Защита текста от выделения и копирования */
+    .post-canvas {
+      margin: 0 12px;
+      border-radius: 22px;
+      padding: 22px 18px;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .post-canvas:active { transform: scale(0.99); }
+
+    .post-canvas-source {
+      font-size: 12px;
+      font-style: italic;
+      opacity: 0.72;
+      margin-bottom: 8px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .post-canvas-title {
+      margin: 0 0 10px;
+      font-weight: 600;
+      font-size: 22px;
+      line-height: 1.25;
+      word-break: break-word;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .post-canvas-text {
+      margin: 0;
+      white-space: pre-wrap;
+      line-height: 1.64;
+      word-break: break-word;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .post-card-footer {
+      padding: 6px 14px 14px;
+    }
+
+    .post-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .post-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: var(--radius-pill);
+      transition: background 0.14s ease, color 0.14s ease, transform 0.14s ease;
+    }
+    .action-btn:hover { background: #F4F0E8; }
+    .action-btn:active { transform: scale(0.92); }
+    .action-btn svg { width: 20px; height: 20px; }
+    .action-btn.liked { color: var(--heart); }
+    .action-btn.bookmarked { color: var(--ink); }
+
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: #F4F0E8;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-ui);
+    }
+    .tag-chip.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    /* Сетка плиток 4:5 (2 в ряд) */
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .post-tile {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-tile);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      transition: transform 0.14s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .post-tile:active { transform: scale(0.98); }
+
+    .tile-title {
+      margin: 8px 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .tile-snippet {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      opacity: 0.88;
+      white-space: pre-wrap;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .tile-date {
+      font-size: 10px;
+      opacity: 0.65;
+      font-family: var(--font-ui);
+    }
+
+    /* ============================================================
+       ПРОФИЛЬ И СТРАНИЦА ПУБЛИКАЦИИ
+       ============================================================ */
+    .detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .profile-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      padding: 20px 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .profile-avatar {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-family: var(--font-logo);
+      font-size: 26px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.35);
+    }
+
+    .profile-name {
+      margin: 0;
+      font-family: var(--font-logo);
+      font-size: 23px;
+      font-weight: 600;
+    }
+    .profile-handle {
+      margin: 2px 0 10px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .profile-bio {
+      margin: 0 auto 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #3D3934;
+      max-width: 280px;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .stat-value {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .stat-label {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    /* Встроенный блок комментариев на странице публикации */
+    .comments-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .comments-heading {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .comment-item {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .comment-item:last-child { border-bottom: none; }
+
+    .comment-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .comment-body { flex: 1; min-width: 0; }
+    .comment-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .comment-author { font-size: 13px; font-weight: 600; }
+    .comment-time { font-size: 11px; color: var(--ink-soft); }
+    .comment-text {
+      margin: 0 0 6px;
+      font-size: 13px;
+      line-height: 1.48;
+      color: #2B2825;
+      word-break: break-word;
+    }
+    .comment-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .comment-act-btn {
+      border: none;
+      background: none;
+      padding: 0;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .comment-act-btn.liked { color: var(--heart); }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .comment-input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: #FAF8F4;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .comment-send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       ВЫДВИЖНЫЕ ШТОРКИ (КОММЕНТАРИИ И ПЕРЕСЛАТЬ)
+       ============================================================ */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(28, 31, 36, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      z-index: 50;
+    }
+    .sheet-backdrop.open { display: flex; }
+
+    .bottom-sheet {
+      width: 100%;
+      max-height: 76%;
+      background: var(--bg-surface);
+      border-radius: 28px 28px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+
+    .sheet-head {
+      flex-shrink: 0;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sheet-title {
+      font-family: var(--font-logo);
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 16px 14px;
+    }
+
+    .sheet-footer {
+      flex-shrink: 0;
+      padding: 10px 14px 14px;
+      border-top: 1px solid var(--border);
+      background: #FCFBF8;
+    }
+
+    /* Сетка авторов в шторке «Переслать» */
+    .share-authors-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 6px 2px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .share-authors-row::-webkit-scrollbar { display: none; }
+
+    .share-author-btn {
+      flex-shrink: 0;
+      width: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      color: var(--ink);
+      text-align: center;
+    }
+    .share-author-btn .avatar {
+      width: 48px;
+      height: 48px;
+      font-size: 15px;
+    }
+    .share-author-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .share-actions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .share-action-item {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border-strong);
+      background: #FAF8F4;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+    .share-action-item:hover { background: #F1ECE3; }
+    .share-action-item:active { transform: scale(0.98); }
+    .share-action-item.primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .share-action-item.primary:hover { opacity: 0.92; background: var(--ink); }
+
+    /* ============================================================
+       ПУСТЫЕ СОСТОЯНИЯ И ЗАГЛУШКИ
+       ============================================================ */
+    .empty-box {
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      border: 1px dashed var(--border-strong);
+      padding: 34px 20px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: #F4F0E8;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .empty-title {
+      margin: 0 0 6px;
+      font-family: var(--font-logo);
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .empty-desc {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (5 кнопок)
+       ============================================================ */
+    .bottom-nav {
+      flex-shrink: 0;
+      height: 70px;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      z-index: 25;
+    }
+
+    .nav-item {
+      height: 52px;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 14px;
+      transition: color 0.15s ease;
+    }
+    .nav-item svg { width: 22px; height: 22px; }
+    .nav-item.active { color: var(--ink); font-weight: 600; }
+
+    .nav-create-btn {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto;
+      border-radius: 16px;
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 18px -6px rgba(28, 31, 36, 0.45);
+      transition: transform 0.15s ease;
+    }
+    .nav-create-btn:active { transform: scale(0.94); }
+    .nav-create-btn svg { width: 24px; height: 24px; }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 80;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop-stage">
+    <div class="app-shell">
+
+      <!-- ШАПКА -->
+      <header class="app-header">
+        <button type="button" class="logo" id="logoBtn" aria-label="Поэтика — перейти в ленту">
+          <span class="logo-mark" aria-hidden="true">П</span>
+          <span class="logo-text">Поэтика</span>
+        </button>
+      </header>
+
+      <!-- ОСНОВНАЯ ОБЛАСТЬ -->
+      <main class="app-viewport" id="appViewport">
+
+        <!-- ЭКРАН 1: ЛЕНТА -->
+        <section class="screen active" id="screenFeed">
+          <div class="feed-mode-switch" role="tablist" aria-label="Режим ленты">
+            <button type="button" class="feed-mode-btn active" data-feed-mode="forYou" role="tab" aria-selected="true">Для вас</button>
+            <button type="button" class="feed-mode-btn" data-feed-mode="following" role="tab" aria-selected="false">Подписки</button>
+          </div>
+          <div class="tabs-bar" id="feedFormatTabs" role="tablist" aria-label="Фильтр по формату"></div>
+          <div id="activeTagBanner"></div>
+          <div id="feedList"></div>
+        </section>
+
+        <!-- ЭКРАН 2: СТРАНИЦА ПУБЛИКАЦИИ -->
+        <section class="screen" id="screenPostDetail">
+          <div class="detail-topbar">
+            <button type="button" class="btn-secondary" id="postBackBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+              Назад
+            </button>
+          </div>
+          <div id="postDetailContainer"></div>
+          <div class="comments-card" id="inlineCommentsCard"></div>
+        </section>
+
+        <!-- ЭКРАН 3: ПРОФИЛЬ АВТОРА -->
+        <section class="screen" id="screenProfile">
+          <div class="detail-topbar">
+            <button type="button" class="btn-secondary" id="profileBackBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+              Назад
+            </button>
+          </div>
+          <div id="profileHeader"></div>
+          <div class="tabs-bar" id="profileTabs" role="tablist" aria-label="Фильтр публикаций профиля"></div>
+          <div id="profilePosts"></div>
+        </section>
+
+        <!-- ЭКРАН 4: ЗАГЛУШКА -->
+        <section class="screen" id="screenPlaceholder">
+          <div class="empty-box" style="margin-top:24px;">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+            </div>
+            <h1 class="empty-title" id="placeholderTitle">Раздел появится позже</h1>
+            <p class="empty-desc">Сейчас вы можете читать ленту, оставлять комментарии, сохранять карточки как JPG и открывать профили авторов.</p>
+            <button type="button" class="btn-primary" id="placeholderBackBtn">Вернуться в ленту</button>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ШТОРКА: КОММЕНТАРИИ -->
+      <div class="sheet-backdrop" id="commentsSheet" role="dialog" aria-modal="true" aria-label="Комментарии">
+        <div class="bottom-sheet">
+          <div class="sheet-head">
+            <span class="sheet-title" id="commentsSheetTitle">Комментарии</span>
+            <button type="button" class="text-btn" id="closeCommentsSheetBtn">Закрыть</button>
+          </div>
+          <div class="sheet-body" id="commentsSheetList"></div>
+          <div class="sheet-footer">
+            <form class="comment-form" id="commentsSheetForm" style="margin:0; padding:0; border:none;">
+              <input type="text" class="comment-input" id="commentsSheetInput" placeholder="Написать комментарий..." autocomplete="off" />
+              <button type="submit" class="comment-send-btn" aria-label="Отправить комментарий">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ШТОРКА: ПЕРЕСЛАТЬ (с сохранением как JPG, без копирования текста) -->
+      <div class="sheet-backdrop" id="shareSheet" role="dialog" aria-modal="true" aria-label="Переслать">
+        <div class="bottom-sheet">
+          <div class="sheet-head">
+            <span class="sheet-title">Переслать</span>
+            <button type="button" class="text-btn" id="closeShareSheetBtn">Закрыть</button>
+          </div>
+          <div class="sheet-body">
+            <div style="font-size:12px; font-weight:600; color:var(--ink-muted); margin-bottom:6px;">Отправить автору</div>
+            <div class="share-authors-row" id="shareAuthorsRow"></div>
+            <div class="share-actions-list">
+              <button type="button" class="share-action-item primary" id="shareSaveJpgBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Сохранить как JPG</span>
+              </button>
+              <button type="button" class="share-action-item" id="shareCopyLinkBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                <span>Скопировать ссылку</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (5 кнопок) -->
+      <nav class="bottom-nav" aria-label="Основная навигация">
+        <button type="button" class="nav-item active" data-nav="feed" aria-label="Лента">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path></svg>
+          <span>Лента</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="search" aria-label="Поиск">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <span>Поиск</span>
+        </button>
+        <button type="button" class="nav-create-btn" id="navCreateBtn" aria-label="Создать публикацию">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+        </button>
+        <button type="button" class="nav-item" data-nav="chats" aria-label="Чаты">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"></path></svg>
+          <span>Чаты</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="profile" aria-label="Профиль">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
+          <span>Профиль</span>
+        </button>
+      </nav>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       СПРАВОЧНИКИ ФОРМАТОВ, ТЕМ И ШРИФТОВ
+       ============================================================ */
+    const FORMATS = [
+      { id: 'poem',  label: 'Стих',   tabLabel: 'Стихи',  badgeClass: 'badge-poem',  icon: '' },
+      { id: 'song',  label: 'Песня',  tabLabel: 'Песни',  badgeClass: 'badge-song',  icon: '♪ ' },
+      { id: 'quote', label: 'Цитата', tabLabel: 'Цитаты', badgeClass: 'badge-quote', icon: '' },
+      { id: 'prose', label: 'Проза',  tabLabel: 'Проза',  badgeClass: 'badge-prose', icon: '' }
+    ];
+    const FORMAT_MAP = Object.fromEntries(FORMATS.map(f => [f.id, f]));
+
+    const THEME_MAP = {
+      parchment: 'theme-parchment',
+      night: 'theme-night',
+      sakura: 'theme-sakura',
+      emerald: 'theme-emerald',
+      minimal: 'theme-minimal',
+      sunset: 'theme-sunset',
+      graphite: 'theme-graphite'
+    };
+
+    const THEME_PALETTES = {
+      parchment: { c1: '#FDF9F1', c2: '#EFE2C9', text: '#2C2219', border: '#E3D3B5' },
+      night:     { c1: '#1D203C', c2: '#0F1124', text: '#F4F1EA', border: '#2D3254' },
+      sakura:    { c1: '#FFF1F5', c2: '#F4CBD9', text: '#3F1E2C', border: '#ECC4D3' },
+      emerald:   { c1: '#134037', c2: '#09211D', text: '#EAF6F2', border: '#1E564B' },
+      minimal:   { c1: '#FFFFFF', c2: '#FFFFFF', text: '#1C1F24', border: '#E5E7EB' },
+      sunset:    { c1: '#FFEEE2', c2: '#E6B0BC', text: '#3D2021', border: '#E5B5AD' },
+      graphite:  { c1: '#2E323A', c2: '#1B1E23', text: '#F3F4F6', border: '#3F454F' }
+    };
+
+    const FONT_MAP = {
+      cormorant: 'font-cormorant',
+      playfair: 'font-playfair',
+      lora: 'font-lora',
+      marck: 'font-marck',
+      badscript: 'font-badscript'
+    };
+
+    const FONT_FAMILIES = {
+      cormorant: '"Cormorant Garamond", serif',
+      playfair:  '"Playfair Display", serif',
+      lora:      '"Lora", serif',
+      marck:     '"Marck Script", cursive',
+      badscript: '"Bad Script", cursive'
+    };
+
+    /* ============================================================
+       ДАННЫЕ В ПАМЯТИ JS (без localStorage и sessionStorage)
+       ============================================================ */
+    const state = {
+      currentUserId: '', followingIds: new Set(), likedPostIds: new Set(), bookmarkedPostIds: new Set(), likedCommentIds: new Set(),
+      authors: [], posts: []
+    };
+
+    const dbPostsElement = document.getElementById('dbPostsData');
+    const dbAuthorsElement = document.getElementById('dbAuthorsData');
+    if (dbAuthorsElement) {
+      const dbAuthors = JSON.parse(dbAuthorsElement.textContent || '[]');
+      dbAuthors.forEach((author) => {
+        if (!state.authors.some((existing) => existing.id === author.id)) {
+          state.authors.push(author);
+        }
+      });
+    }
+    if (dbPostsElement) {
+      const dbPosts = JSON.parse(dbPostsElement.textContent || '[]');
+      if (dbPosts.length) state.posts = dbPosts;
+    }
+    const dbStateElement = document.getElementById('dbStateData');
+    if (dbStateElement) {
+      const dbState = JSON.parse(dbStateElement.textContent || '{}');
+      state.currentUserId = dbState.currentUserId || state.currentUserId;
+      state.followingIds = new Set(dbState.followingIds || []);
+      state.likedPostIds = new Set(dbState.likedPostIds || []);
+      state.bookmarkedPostIds = new Set(dbState.bookmarkedPostIds || []);
+    }
+
+    const ui = {
+      screen: 'feed',
+      prevScreen: 'feed',
+      feedMode: 'forYou',        // 'forYou' | 'following'
+      formatFilter: 'all',       // 'all' | 'poem' | 'song' | 'quote' | 'prose'
+      tagFilter: '',
+      activePostId: null,
+      commentsPostId: null,
+      sharePostId: null,
+      profileAuthorId: 'me',
+      profileTab: 'all'
+    };
+
+    /* ============================================================
+       УТИЛИТЫ
+       ============================================================ */
+    const esc = (s) => String(s ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const getAuthor = (id) => state.authors.find(a => a.id === id);
+    const getPost = (id) => state.posts.find(p => p.id === id);
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    /* ============================================================
+       ЭКСПОРТ КАРТОЧКИ В JPG (1080px, логотип + авторские права)
+       ============================================================ */
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const paragraphs = String(text || '').split('\n');
+      const lines = [];
+      paragraphs.forEach(p => {
+        if (!p.trim()) { lines.push(''); return; }
+        const words = p.split(/\s+/);
+        let current = '';
+        words.forEach(word => {
+          const test = current ? current + ' ' + word : word;
+          if (ctx.measureText(test).width > maxWidth && current) {
+            lines.push(current);
+            current = word;
+          } else {
+            current = test;
+          }
+        });
+        if (current) lines.push(current);
+      });
+      return lines;
+    }
+
+    function savePostAsJpg(postId) {
+      const post = getPost(postId);
+      if (!post) return;
+      const author = getAuthor(post.authorId) || state.authors[0];
+      const fmt = FORMAT_MAP[post.type] || FORMATS[0];
+      const pal = THEME_PALETTES[post.theme] || THEME_PALETTES.parchment;
+      const fontFam = FONT_FAMILIES[post.font] || FONT_FAMILIES.cormorant;
+
+      const W = 1080;
+      const PAD_OUTER = 72;
+      const PAD_INNER = 64;
+      const CONTENT_W = W - (PAD_OUTER + PAD_INNER) * 2;
+      const FOOTER_H = 190;
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+
+      const titleSize = 62;
+      const bodySize = Math.round((post.fontSize || 19) * 2.15);
+      const bodyLineH = Math.round(bodySize * 1.56);
+
+      ctx.font = `600 ${titleSize}px ${fontFam}`;
+      const titleLines = post.title ? wrapCanvasLines(ctx, post.title, CONTENT_W) : [];
+
+      ctx.font = `400 ${bodySize}px ${fontFam}`;
+      const bodyLines = wrapCanvasLines(ctx, post.text, CONTENT_W);
+
+      const badgeBlockH = 84;
+      const sourceBlockH = post.source ? 56 : 0;
+      const titleBlockH = titleLines.length ? titleLines.length * Math.round(titleSize * 1.24) + 32 : 0;
+      const bodyBlockH = bodyLines.length * bodyLineH;
+
+      const cardContentH = PAD_INNER + badgeBlockH + sourceBlockH + titleBlockH + bodyBlockH + PAD_INNER;
+      const H = Math.max(1080, PAD_OUTER + cardContentH + FOOTER_H + 36);
+
+      canvas.width = W;
+      canvas.height = H;
+
+      /* Кремовый фон всей карточки */
+      ctx.fillStyle = '#F6F3ED';
+      ctx.fillRect(0, 0, W, H);
+
+      /* Внутренняя карточка с темой публикации */
+      const cardX = PAD_OUTER;
+      const cardY = PAD_OUTER;
+      const cardW = W - PAD_OUTER * 2;
+      const cardH = H - PAD_OUTER - FOOTER_H - 18;
+
+      ctx.save();
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 52);
+      const grad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+      grad.addColorStop(0, pal.c1);
+      grad.addColorStop(1, pal.c2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = pal.border;
+      ctx.stroke();
+      ctx.restore();
+
+      /* Бейдж формата */
+      const badgeText = `${fmt.icon}${fmt.label}`;
+      ctx.font = '600 28px "Inter", sans-serif';
+      const badgeW = ctx.measureText(badgeText).width + 52;
+      const badgeH = 56;
+      const badgeX = cardX + PAD_INNER;
+      const badgeY = cardY + PAD_INNER;
+
+      ctx.save();
+      drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 28);
+      ctx.fillStyle = post.type === 'song' ? '#E3F2FD'
+        : post.type === 'quote' ? '#FCE8EC'
+        : post.type === 'prose' ? '#E6F4EC'
+        : '#F5EFE2';
+      ctx.fill();
+      ctx.fillStyle = post.type === 'song' ? '#155E8A'
+        : post.type === 'quote' ? '#8A304A'
+        : post.type === 'prose' ? '#245C42'
+        : '#6B5335';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, badgeX + badgeW / 2, badgeY + badgeH / 2 + 1);
+      ctx.restore();
+
+      /* Текст */
+      const align = post.align || 'left';
+      const textX = align === 'center' ? W / 2
+        : align === 'right' ? (cardX + cardW - PAD_INNER)
+        : (cardX + PAD_INNER);
+
+      ctx.fillStyle = pal.text;
+      ctx.textAlign = align;
+      ctx.textBaseline = 'top';
+
+      let curY = badgeY + badgeH + 46;
+
+      if (post.source) {
+        ctx.save();
+        ctx.globalAlpha = 0.72;
+        ctx.font = 'italic 400 30px "Inter", sans-serif';
+        ctx.fillText(post.source, textX, curY);
+        ctx.restore();
+        curY += sourceBlockH;
+      }
+
+      if (titleLines.length) {
+        ctx.font = `600 ${titleSize}px ${fontFam}`;
+        titleLines.forEach(line => {
+          ctx.fillText(line, textX, curY);
+          curY += Math.round(titleSize * 1.24);
+        });
+        curY += 28;
+      }
+
+      ctx.font = `400 ${bodySize}px ${fontFam}`;
+      bodyLines.forEach(line => {
+        ctx.fillText(line, textX, curY);
+        curY += bodyLineH;
+      });
+
+      /* Нижняя полоса: логотип, автор и авторские права */
+      const footerY = H - FOOTER_H;
+      const logoSize = 68;
+      const logoX = PAD_OUTER;
+      const logoY = footerY + 26;
+
+      ctx.save();
+      drawRoundRect(ctx, logoX, logoY, logoSize, logoSize, 20);
+      ctx.fillStyle = '#1C1F24';
+      ctx.fill();
+      ctx.fillStyle = '#F6EFE2';
+      ctx.font = 'italic 600 42px "Playfair Display", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('П', logoX + logoSize / 2, logoY + logoSize / 2 + 2);
+      ctx.restore();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#1C1F24';
+      ctx.font = '600 36px "Playfair Display", serif';
+      ctx.fillText('Поэтика', logoX + logoSize + 20, logoY + 12);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1C1F24';
+      ctx.font = '600 30px "Inter", sans-serif';
+      ctx.fillText(author.name, W - PAD_OUTER, logoY + 6);
+      ctx.fillStyle = '#6E6A63';
+      ctx.font = '400 24px "Inter", sans-serif';
+      ctx.fillText(`@${author.username}`, W - PAD_OUTER, logoY + 42);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6E6A63';
+      ctx.font = '500 22px "Inter", sans-serif';
+      ctx.fillText(`© ${author.name} · Все права защищены · Поэтика 2026`, W / 2, H - 46);
+
+      /* Автоскачивание JPG */
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `poetika-${post.id}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      post.shares = (post.shares || 0) + 1;
+      document.getElementById('shareSheet').classList.remove('open');
+      if (ui.screen === 'feed') renderFeed();
+      if (ui.screen === 'postDetail' && ui.activePostId) openPostDetail(ui.activePostId, true);
+      showToast('Карточка сохранена как JPG');
+    }
+
+    /* ============================================================
+       НАВИГАЦИЯ МЕЖДУ ЭКРАНАМИ
+       ============================================================ */
+    function switchScreen(name) {
+      ui.screen = name;
+      const map = {
+        feed: 'screenFeed',
+        postDetail: 'screenPostDetail',
+        profile: 'screenProfile',
+        placeholder: 'screenPlaceholder'
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        document.getElementById(id).classList.toggle('active', k === name);
+      });
+      document.getElementById('appViewport').scrollTop = 0;
+    }
+
+    function setActiveNav(key) {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === key);
+      });
+    }
+
+    function getCsrfToken() {
+      const match = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+      return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    async function postJson(url, body = {}) {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          'X-CSRFToken': getCsrfToken()
+        },
+        body: new URLSearchParams(body)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Не удалось сохранить действие.');
+      return result;
+    }
+
+    function toggleFollow(authorId) {
+      const author = getAuthor(authorId);
+      if (!author || author.id === state.currentUserId) return;
+      const urlTemplate = "{% url 'accounts:toggle-follow-json' '__username__' %}";
+      postJson(urlTemplate.replace('__username__', encodeURIComponent(author.username)))
+        .then(result => {
+          if (result.is_following) state.followingIds.add(authorId);
+          else state.followingIds.delete(authorId);
+          author.followers = result.followers_count;
+          showToast(result.is_following ? `Вы подписались на ${author.name}` : `Вы отписались от ${author.name}`);
+          if (ui.screen === 'feed') renderFeed();
+          if (ui.screen === 'profile') renderProfile();
+          if (ui.screen === 'postDetail' && ui.activePostId) openPostDetail(ui.activePostId, true);
+        })
+        .catch(error => showToast(error.message));
+    }
+
+    function toggleLike(postId) {
+      const post = getPost(postId);
+      if (!post) return;
+      const numericId = postId.startsWith('db-') ? postId.slice(3) : null;
+      if (!numericId) return;
+      const urlTemplate = "{% url 'posts:toggle-like-json' 0 %}";
+      postJson(urlTemplate.replace('/0/api/like/', `/${encodeURIComponent(numericId)}/api/like/`))
+        .then(result => {
+          if (result.liked) state.likedPostIds.add(postId);
+          else state.likedPostIds.delete(postId);
+          post.likes = result.likes;
+          if (ui.screen === 'feed') renderFeed();
+          if (ui.screen === 'postDetail' && ui.activePostId === postId) openPostDetail(postId, true);
+        })
+        .catch(error => showToast(error.message));
+    }
+
+    function toggleBookmark(postId) {
+      const numericId = postId.startsWith('db-') ? postId.slice(3) : null;
+      if (!numericId) return;
+      const urlTemplate = "{% url 'posts:toggle-bookmark' 0 %}";
+      postJson(urlTemplate.replace('/0/api/bookmark/', `/${encodeURIComponent(numericId)}/api/bookmark/`))
+        .then(result => {
+          if (result.bookmarked) state.bookmarkedPostIds.add(postId);
+          else state.bookmarkedPostIds.delete(postId);
+          showToast(result.bookmarked ? 'Сохранено в закладки' : 'Убрано из закладок');
+          if (ui.screen === 'feed') renderFeed();
+          if (ui.screen === 'postDetail' && ui.activePostId === postId) openPostDetail(postId, true);
+        })
+        .catch(error => showToast(error.message));
+    }
+
+    /* ============================================================
+       ПЕРЕИСПОЛЬЗУЕМАЯ КАРТОЧКА ПУБЛИКАЦИИ
+       В ленте НЕ показываем «Вы подписаны» — только бейдж формата.
+       Кнопка «Подписаться» видна лишь для новых авторов.
+       ============================================================ */
+    function renderPostCard(post, mode = 'full') {
+      const author = getAuthor(post.authorId) || state.authors[0];
+      const fmt = FORMAT_MAP[post.type] || FORMATS[0];
+      const themeCls = THEME_MAP[post.theme] || 'theme-parchment';
+      const fontCls = FONT_MAP[post.font] || 'font-cormorant';
+      const isLiked = state.likedPostIds.has(post.id);
+      const isBookmarked = state.bookmarkedPostIds.has(post.id);
+      const isFollowing = state.followingIds.has(author.id);
+      const isMe = author.id === state.currentUserId;
+
+      if (mode === 'tile') {
+        return `
+          <button type="button" class="post-tile ${themeCls}" data-open-post="${esc(post.id)}" aria-label="${esc(post.title || fmt.label)}">
+            <div>
+              <span class="format-badge ${fmt.badgeClass}">${fmt.icon}${esc(fmt.label)}</span>
+              ${post.title ? `<h3 class="tile-title ${fontCls}">${esc(post.title)}</h3>` : ''}
+              <p class="tile-snippet ${fontCls}">${esc(post.text)}</p>
+            </div>
+            <span class="tile-date">${esc(post.date)}</span>
+          </button>
+        `;
+      }
+
+      return `
+        <article class="post-card">
+          <div class="post-card-header">
+            <button type="button" class="author-link" data-open-author="${esc(author.id)}">
+              <span class="avatar" style="background:${author.gradient}">${esc(author.initials)}</span>
+              <span class="author-meta">
+                <span class="author-name">${esc(author.name)}</span>
+                <span class="author-sub">@${esc(author.username)} · ${esc(post.date)}</span>
+              </span>
+            </button>
+            <div class="post-header-right">
+              ${(!isMe && !isFollowing) ? `
+                <button type="button" class="btn-follow" data-follow="${esc(author.id)}">Подписаться</button>
+              ` : ''}
+              <span class="format-badge ${fmt.badgeClass}">${fmt.icon}${esc(fmt.label)}</span>
+            </div>
+          </div>
+
+          <div class="post-canvas ${themeCls}" style="text-align:${post.align};" data-open-post="${esc(post.id)}">
+            ${post.source ? `<div class="post-canvas-source">${esc(post.source)}</div>` : ''}
+            ${post.title ? `<h2 class="post-canvas-title ${fontCls}">${esc(post.title)}</h2>` : ''}
+            <p class="post-canvas-text ${fontCls}" style="font-size:${post.fontSize}px;">${esc(post.text)}</p>
+          </div>
+
+          <div class="post-card-footer">
+            <div class="post-actions">
+              <div class="post-actions-left">
+                <button type="button" class="action-btn ${isLiked ? 'liked' : ''}" data-like="${esc(post.id)}" aria-label="Нравится">
+                  <svg viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg>
+                  <span>${post.likes}</span>
+                </button>
+                <button type="button" class="action-btn" data-open-comments="${esc(post.id)}" aria-label="Комментарии">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>
+                  <span>${post.comments.length}</span>
+                </button>
+                <button type="button" class="action-btn" data-open-share="${esc(post.id)}" aria-label="Переслать">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Z"/></svg>
+                  <span>${post.shares}</span>
+                </button>
+              </div>
+              <button type="button" class="action-btn ${isBookmarked ? 'bookmarked' : ''}" data-bookmark="${esc(post.id)}" aria-label="Закладка">
+                <svg viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z"/></svg>
+              </button>
+            </div>
+            ${post.tags.length ? `
+              <div class="post-tags">
+                ${post.tags.map(t => `<button type="button" class="tag-chip ${ui.tagFilter === t ? 'active' : ''}" data-filter-tag="${esc(t)}">#${esc(t)}</button>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    function bindInteractive(root) {
+      root.querySelectorAll('[data-open-author]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openProfile(el.dataset.openAuthor);
+        });
+      });
+      root.querySelectorAll('[data-open-post]').forEach(el => {
+        el.addEventListener('click', () => openPostDetail(el.dataset.openPost));
+      });
+      root.querySelectorAll('[data-follow]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFollow(el.dataset.follow);
+        });
+      });
+      root.querySelectorAll('[data-like]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleLike(el.dataset.like);
+        });
+      });
+      root.querySelectorAll('[data-bookmark]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleBookmark(el.dataset.bookmark);
+        });
+      });
+      root.querySelectorAll('[data-open-comments]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCommentsSheet(el.dataset.openComments);
+        });
+      });
+      root.querySelectorAll('[data-open-share]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openShareSheet(el.dataset.openShare);
+        });
+      });
+      root.querySelectorAll('[data-filter-tag]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          ui.tagFilter = ui.tagFilter === el.dataset.filterTag ? '' : el.dataset.filterTag;
+          if (ui.screen !== 'feed') {
+            setActiveNav('feed');
+            switchScreen('feed');
+          }
+          renderFeed();
+        });
+      });
+    }
+
+    /* ============================================================
+       РЕНДЕР ЛЕНТЫ
+       ============================================================ */
+    function renderFeedFormatTabs() {
+      const tabs = [{ id: 'all', label: 'Все' }, ...FORMATS.map(f => ({ id: f.id, label: f.tabLabel }))];
+      const wrap = document.getElementById('feedFormatTabs');
+      wrap.innerHTML = tabs.map(t => `
+        <button type="button" class="tab-pill ${ui.formatFilter === t.id ? 'active' : ''}" role="tab" aria-selected="${ui.formatFilter === t.id}" data-ffmt="${t.id}">
+          ${esc(t.label)}
+        </button>
+      `).join('');
+      wrap.querySelectorAll('[data-ffmt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.formatFilter = btn.dataset.ffmt;
+          renderFeedFormatTabs();
+          renderFeed();
+        });
+      });
+    }
+
+    function renderFeed() {
+      document.querySelectorAll('[data-feed-mode]').forEach(btn => {
+        const active = btn.dataset.feedMode === ui.feedMode;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+
+      const banner = document.getElementById('activeTagBanner');
+      if (ui.tagFilter) {
+        banner.innerHTML = `
+          <div class="active-tag-banner">
+            <span>Фильтр по тегу: <strong>#${esc(ui.tagFilter)}</strong></span>
+            <button type="button" class="active-tag-clear" id="clearTagFilterBtn">Сбросить</button>
+          </div>
+        `;
+        document.getElementById('clearTagFilterBtn').addEventListener('click', () => {
+          ui.tagFilter = '';
+          renderFeed();
+        });
+      } else {
+        banner.innerHTML = '';
+      }
+
+      const filtered = state.posts.filter(p => {
+        const modeOk = ui.feedMode === 'forYou' || state.followingIds.has(p.authorId);
+        const fmtOk = ui.formatFilter === 'all' || p.type === ui.formatFilter;
+        const tagOk = !ui.tagFilter || p.tags.includes(ui.tagFilter);
+        return modeOk && fmtOk && tagOk;
+      });
+
+      const listEl = document.getElementById('feedList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-box" style="margin-top:16px;">
+            <h2 class="empty-title">${ui.feedMode === 'following' ? 'В подписках пока тихо' : 'Пока нет публикаций'}</h2>
+            <p class="empty-desc">${ui.feedMode === 'following' ? 'Перейдите во вкладку «Для вас», чтобы открыть новых авторов.' : 'Попробуйте сбросить фильтр по формату или тегу.'}</p>
+            <button type="button" class="btn-primary" id="emptyResetFeedBtn">${ui.feedMode === 'following' ? 'Смотреть «Для вас»' : 'Показать все'}</button>
+          </div>
+        `;
+        document.getElementById('emptyResetFeedBtn').addEventListener('click', () => {
+          ui.feedMode = 'forYou';
+          ui.formatFilter = 'all';
+          ui.tagFilter = '';
+          renderFeedFormatTabs();
+          renderFeed();
+        });
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(p => renderPostCard(p, 'full')).join('');
+      bindInteractive(listEl);
+    }
+
+    /* ============================================================
+       КОММЕНТАРИИ (ШТОРКА И ВСТРОЕННЫЙ БЛОК)
+       ============================================================ */
+    function renderCommentsHtml(post, inputId) {
+      if (!post.comments.length) {
+        return `<p style="margin:8px 0; font-size:13px; color:var(--ink-muted); text-align:center;">Пока нет комментариев. Станьте первым!</p>`;
+      }
+      return post.comments.map(c => {
+        const author = getAuthor(c.authorId) || state.authors[0];
+        const liked = state.likedCommentIds.has(c.id);
+        return `
+          <div class="comment-item">
+            <span class="comment-avatar" style="background:${author.gradient}">${esc(author.initials)}</span>
+            <div class="comment-body">
+              <div class="comment-meta">
+                <span class="comment-author">${esc(author.name)}</span>
+                <span class="comment-time">${esc(c.time)}</span>
+              </div>
+              <p class="comment-text">${esc(c.text)}</p>
+              <div class="comment-actions">
+                <button type="button" class="comment-act-btn ${liked ? 'liked' : ''}" data-like-comment="${esc(c.id)}" data-comment-post="${esc(post.id)}">
+                  <span>${liked ? '♥' : '♡'}</span>
+                  <span>${c.likes}</span>
+                </button>
+                <button type="button" class="comment-act-btn" data-reply-user="${esc(author.username)}" data-reply-target="${esc(inputId)}">Ответить</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function bindCommentActions(root, postId) {
+      root.querySelectorAll('[data-like-comment]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.likeComment;
+          const post = getPost(postId);
+          const comment = post?.comments.find(x => x.id === cid);
+          if (!comment) return;
+          if (state.likedCommentIds.has(cid)) {
+            state.likedCommentIds.delete(cid);
+            comment.likes = Math.max(0, comment.likes - 1);
+          } else {
+            state.likedCommentIds.add(cid);
+            comment.likes += 1;
+          }
+          if (document.getElementById('commentsSheet').classList.contains('open')) openCommentsSheet(postId);
+          if (ui.screen === 'postDetail' && ui.activePostId === postId) renderInlineComments(post);
+        });
+      });
+
+      root.querySelectorAll('[data-reply-user]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.dataset.replyTarget);
+          if (!input) return;
+          input.value = `@${btn.dataset.replyUser} `;
+          input.focus();
+        });
+      });
+    }
+
+    function addComment(postId, text) {
+      const clean = text.trim();
+      const post = getPost(postId);
+      if (!clean || !post) return;
+      const numericId = postId.startsWith('db-') ? postId.slice(3) : null;
+      if (!numericId) return;
+      const urlTemplate = "{% url 'posts:add-comment' 0 %}";
+      postJson(urlTemplate.replace('/0/api/comment/', `/${encodeURIComponent(numericId)}/api/comment/`), { text: clean })
+        .then(result => {
+          post.comments.push(result.comment);
+          if (ui.screen === 'feed') renderFeed();
+          if (ui.screen === 'postDetail' && ui.activePostId === postId) renderInlineComments(post);
+          if (document.getElementById('commentsSheet').classList.contains('open')) openCommentsSheet(postId);
+          showToast('Комментарий добавлен');
+        })
+        .catch(error => showToast(error.message));
+    }
+
+    function openCommentsSheet(postId) {
+      const post = getPost(postId);
+      if (!post) return;
+      ui.commentsPostId = postId;
+      document.getElementById('commentsSheetTitle').textContent = `Комментарии (${post.comments.length})`;
+      const list = document.getElementById('commentsSheetList');
+      list.innerHTML = renderCommentsHtml(post, 'commentsSheetInput');
+      bindCommentActions(list, postId);
+      document.getElementById('commentsSheet').classList.add('open');
+    }
+
+    function renderInlineComments(post) {
+      const card = document.getElementById('inlineCommentsCard');
+      card.innerHTML = `
+        <h3 class="comments-heading">Комментарии (${post.comments.length})</h3>
+        <div id="inlineCommentsList">${renderCommentsHtml(post, 'inlineCommentInput')}</div>
+        <form class="comment-form" id="inlineCommentForm">
+          <input type="text" class="comment-input" id="inlineCommentInput" placeholder="Написать комментарий..." autocomplete="off" />
+          <button type="submit" class="comment-send-btn" aria-label="Отправить комментарий">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+          </button>
+        </form>
+      `;
+      bindCommentActions(card, post.id);
+      document.getElementById('inlineCommentForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('inlineCommentInput');
+        addComment(post.id, input.value);
+        input.value = '';
+      });
+    }
+
+    /* ============================================================
+       ШТОРКА «ПЕРЕСЛАТЬ»
+       ============================================================ */
+    function openShareSheet(postId) {
+      const post = getPost(postId);
+      if (!post) return;
+      ui.sharePostId = postId;
+      const row = document.getElementById('shareAuthorsRow');
+      const others = state.authors.filter(a => a.id !== state.currentUserId);
+      row.innerHTML = others.map(a => `
+        <button type="button" class="share-author-btn" data-send-to="${esc(a.id)}">
+          <span class="avatar" style="background:${a.gradient}">${esc(a.initials)}</span>
+          <span class="share-author-name">${esc(a.name.split(' ')[0])}</span>
+        </button>
+      `).join('');
+      row.querySelectorAll('[data-send-to]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const recipient = getAuthor(btn.dataset.sendTo);
+          post.shares = (post.shares || 0) + 1;
+          document.getElementById('shareSheet').classList.remove('open');
+          if (ui.screen === 'feed') renderFeed();
+          if (ui.screen === 'postDetail' && ui.activePostId) openPostDetail(ui.activePostId, true);
+          showToast(`Отправлено ${recipient ? recipient.name : ''}`);
+        });
+      });
+      document.getElementById('shareSheet').classList.add('open');
+    }
+
+    /* ============================================================
+       СТРАНИЦА ПУБЛИКАЦИИ И ПРОФИЛЬ
+       ============================================================ */
+    function openPostDetail(postId, keepPrev = false) {
+      const post = getPost(postId);
+      if (!post) return;
+      if (!keepPrev && ui.screen !== 'postDetail') ui.prevScreen = ui.screen;
+      ui.activePostId = postId;
+
+      const container = document.getElementById('postDetailContainer');
+      container.innerHTML = renderPostCard(post, 'full');
+      bindInteractive(container);
+      renderInlineComments(post);
+      switchScreen('postDetail');
+    }
+
+    function openProfile(authorId) {
+      const author = getAuthor(authorId);
+      if (!author) return;
+      if (author.id === state.currentUserId) {
+        window.location.href = "{% url 'accounts:my-profile' %}";
+        return;
+      }
+      const profileUrlTemplate = "{% url 'accounts:public-profile' '__username__' %}";
+      window.location.href = profileUrlTemplate.replace('__username__', encodeURIComponent(author.username));
+    }
+
+    function renderProfile() {
+      const author = getAuthor(ui.profileAuthorId) || getAuthor('me');
+      const isMe = author.id === state.currentUserId;
+      const isFollowing = state.followingIds.has(author.id);
+      const authorPosts = state.posts.filter(p => p.authorId === author.id);
+
+      document.getElementById('profileHeader').innerHTML = `
+        <div class="profile-card">
+          <div class="profile-avatar" style="background:${author.gradient}">${esc(author.initials)}</div>
+          <h1 class="profile-name">${esc(author.name)}</h1>
+          <p class="profile-handle">@${esc(author.username)}</p>
+          <p class="profile-bio">${esc(author.bio)}</p>
+          <div class="profile-stats">
+            <div><span class="stat-value">${authorPosts.length}</span><span class="stat-label">публикаций</span></div>
+            <div><span class="stat-value">${author.followers}</span><span class="stat-label">подписчиков</span></div>
+            <div><span class="stat-value">${author.following}</span><span class="stat-label">подписок</span></div>
+          </div>
+          ${isMe
+            ? `<button type="button" class="btn-secondary" style="width:100%;" id="profileStubBtn">Редактировать профиль</button>`
+            : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" class="btn-follow ${isFollowing ? 'following' : ''}" style="width:100%;min-height:44px;font-size:14px;" data-follow="${esc(author.id)}">${isFollowing ? 'Вы подписаны' : 'Подписаться'}</button>
+                <button type="button" class="btn-follow" style="width:100%;min-height:44px;font-size:14px;" data-message-author="${esc(author.username)}">Написать</button>
+              </div>`
+          }
+        </div>
+      `;
+      document.getElementById('profileStubBtn')?.addEventListener('click', () => showToast('Редактирование профиля появится позже'));
+      document.querySelector('#profileHeader [data-message-author]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.location.href = "{% url 'chat:chats' %}?username=" + encodeURIComponent(e.currentTarget.dataset.messageAuthor);
+      });
+      bindInteractive(document.getElementById('profileHeader'));
+
+      const tabs = [{ id: 'all', label: 'Все' }, ...FORMATS.map(f => ({ id: f.id, label: f.tabLabel }))];
+      const tabsEl = document.getElementById('profileTabs');
+      tabsEl.innerHTML = tabs.map(t => `
+        <button type="button" class="tab-pill ${ui.profileTab === t.id ? 'active' : ''}" role="tab" aria-selected="${ui.profileTab === t.id}" data-ptab="${t.id}">
+          ${esc(t.label)}
+        </button>
+      `).join('');
+      tabsEl.querySelectorAll('[data-ptab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.profileTab = btn.dataset.ptab;
+          renderProfile();
+        });
+      });
+
+      const filtered = ui.profileTab === 'all' ? authorPosts : authorPosts.filter(p => p.type === ui.profileTab);
+      const postsEl = document.getElementById('profilePosts');
+      if (filtered.length === 0) {
+        postsEl.innerHTML = `
+          <div class="empty-box">
+            <h2 class="empty-title">Пока нет публикаций</h2>
+            <p class="empty-desc">В этой вкладке ещё нет записей.</p>
+          </div>
+        `;
+      } else {
+        postsEl.innerHTML = `<div class="posts-grid">${filtered.map(p => renderPostCard(p, 'tile')).join('')}</div>`;
+        bindInteractive(postsEl);
+      }
+    }
+
+    /* ============================================================
+       ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ
+       ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      renderFeedFormatTabs();
+      renderFeed();
+
+      document.querySelectorAll('[data-feed-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.feedMode = btn.dataset.feedMode;
+          renderFeed();
+        });
+      });
+
+      document.getElementById('logoBtn').addEventListener('click', () => {
+        history.pushState({}, '', "{% url 'posts:feed' %}");
+        setActiveNav('feed');
+        switchScreen('feed');
+      });
+      document.getElementById('profileBackBtn').addEventListener('click', () => {
+        history.pushState({}, '', "{% url 'posts:feed' %}");
+        setActiveNav('feed');
+        switchScreen('feed');
+      });
+      document.getElementById('placeholderBackBtn').addEventListener('click', () => {
+        setActiveNav('feed');
+        switchScreen('feed');
+      });
+
+      /* Шторки: закрытие */
+      document.getElementById('closeCommentsSheetBtn').addEventListener('click', () => document.getElementById('commentsSheet').classList.remove('open'));
+      document.getElementById('commentsSheet').addEventListener('click', (e) => {
+        if (e.target.id === 'commentsSheet') document.getElementById('commentsSheet').classList.remove('open');
+      });
+      document.getElementById('commentsSheetForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('commentsSheetInput');
+        if (ui.commentsPostId) addComment(ui.commentsPostId, input.value);
+        input.value = '';
+      });
+
+      document.getElementById('closeShareSheetBtn').addEventListener('click', () => document.getElementById('shareSheet').classList.remove('open'));
+      document.getElementById('shareSheet').addEventListener('click', (e) => {
+        if (e.target.id === 'shareSheet') document.getElementById('shareSheet').classList.remove('open');
+      });
+      document.getElementById('shareSaveJpgBtn').addEventListener('click', () => {
+        if (ui.sharePostId) savePostAsJpg(ui.sharePostId);
+      });
+      document.getElementById('shareCopyLinkBtn').addEventListener('click', () => {
+        const post = getPost(ui.sharePostId);
+        if (!post) return;
+        copyTextFallback(`https://poetika.app/p/${post.id}`);
+        const numericId = post.id.startsWith('db-') ? post.id.slice(3) : null;
+        if (numericId) {
+          const urlTemplate = "{% url 'posts:record-share' 0 %}";
+          postJson(urlTemplate.replace('/0/api/share/', `/${encodeURIComponent(numericId)}/api/share/`))
+            .then(result => {
+              post.shares = result.shares;
+              if (ui.screen === 'feed') renderFeed();
+              if (ui.screen === 'postDetail' && ui.activePostId) openPostDetail(ui.activePostId, true);
+            })
+            .catch(error => showToast(error.message));
+        }
+        document.getElementById('shareSheet').classList.remove('open');
+        showToast('Ссылка скопирована');
+      });
+
+      /* Защита от копирования, вырезания и контекстного меню на текстах публикаций */
+      const blockPostCopy = (e) => {
+        if (e.target.closest('.post-canvas, .post-tile')) {
+          e.preventDefault();
+          showToast('Копирование текста отключено');
+        }
+      };
+      document.addEventListener('copy', blockPostCopy);
+      document.addEventListener('cut', blockPostCopy);
+      document.addEventListener('contextmenu', blockPostCopy);
+
+      /* Нижняя навигация */
+      document.getElementById('navCreateBtn').addEventListener('click', () => {
+        window.location.href = "{% url 'posts:create' %}";
+      });
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nav = btn.dataset.nav;
+          const urls = {
+            feed: "{% url 'posts:feed' %}",
+            search: "{% url 'posts:search' %}",
+            chats: "{% url 'chat:chats' %}",
+            profile: "{% url 'accounts:my-profile' %}"
+          };
+          if (urls[nav]) window.location.href = urls[nav];
+        });
+      });
+
+    });
+
+    function bindPostBackButton() {
+      document.getElementById('postBackBtn').addEventListener('click', () => {
+        const target = ui.prevScreen || 'feed';
+        if (target === 'profile') {
+          setActiveNav(ui.profileAuthorId === state.currentUserId ? 'profile' : 'feed');
+        } else {
+          setActiveNav('feed');
+        }
+        switchScreen(target);
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindPostBackButton, { once: true });
+    } else {
+      bindPostBackButton();
+    }
+  </script>
+</body>
+</html>

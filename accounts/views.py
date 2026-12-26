@@ -6,6 +6,7 @@ from .decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import LoginView
 from django.db import transaction
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -61,7 +62,15 @@ def my_profile(request):
 
 @login_required
 def settings_view(request):
-    return render(request, "accounts/settings.html", {"active_nav": "profile"})
+    return render(
+        request,
+        "accounts/settings.html",
+        {
+            "active_nav": "profile",
+            "password_form": PasswordChangeForm(request.user),
+            "delete_form": AccountDeleteForm(request.user),
+        },
+    )
 
 
 def public_profile(request, username):
@@ -117,8 +126,6 @@ def edit_profile(request):
         "accounts/edit_profile.html",
         {
             "form": form,
-            "password_form": PasswordChangeForm(request.user),
-            "delete_form": AccountDeleteForm(request.user),
             "profile": profile,
             "avatar_colors": Profile.AVATAR_COLORS,
             "active_nav": "profile",
@@ -130,7 +137,7 @@ def edit_profile(request):
 @login_required
 def change_password(request):
     if request.method != "POST":
-        return redirect("accounts:edit-profile")
+        return redirect("accounts:settings")
 
     form = PasswordChangeForm(request.user, request.POST)
     for field in form.fields.values():
@@ -139,19 +146,13 @@ def change_password(request):
         user = form.save()
         update_session_auth_hash(request, user)
         messages.success(request, "Пароль изменён.")
-        return redirect("accounts:edit-profile")
-    profile, _ = Profile.objects.get_or_create(user=request.user)
-    profile_form = ProfileForm(instance=profile)
-    delete_form = AccountDeleteForm(request.user)
+        return redirect("accounts:settings")
     return render(
         request,
-        "accounts/edit_profile.html",
+        "accounts/settings.html",
         {
-            "form": profile_form,
             "password_form": form,
-            "delete_form": delete_form,
-            "profile": profile,
-            "avatar_colors": Profile.AVATAR_COLORS,
+            "delete_form": AccountDeleteForm(request.user),
             "active_nav": "profile",
             "open_password_form": True,
         },
@@ -169,17 +170,13 @@ def delete_account(request):
         user.delete()
         messages.success(request, "Аккаунт удалён.")
         return redirect("accounts:login")
-    profile, _ = Profile.objects.get_or_create(user=request.user)
     return render(
         request,
-        "accounts/edit_profile.html",
+        "accounts/settings.html",
         {
-            "form": ProfileForm(instance=profile),
             "delete_form": form,
             "open_delete_modal": True,
-            "profile": profile,
             "password_form": PasswordChangeForm(request.user),
-            "avatar_colors": Profile.AVATAR_COLORS,
             "active_nav": "profile",
         },
         status=400,
@@ -203,26 +200,79 @@ def toggle_follow(request, username):
     return redirect("accounts:public-profile", username=username)
 
 
+@login_required
+@require_POST
+def toggle_follow_json(request, username):
+    target = get_object_or_404(User, username=username)
+    if target.pk == request.user.pk:
+        return JsonResponse({"ok": False, "error": "Нельзя подписаться на собственный профиль."}, status=400)
+
+    follow_qs = Follow.objects.filter(follower=request.user, following=target)
+    if follow_qs.exists():
+        follow_qs.delete()
+        is_following = False
+    else:
+        Follow.objects.create(follower=request.user, following=target)
+        is_following = True
+    return JsonResponse({
+        "ok": True,
+        "is_following": is_following,
+        "followers_count": target.followers.count(),
+    })
+
+
+@login_required
+@require_POST
+def remove_follower(request, username, follower_username):
+    profile_user = get_object_or_404(User, username=username)
+    follower = get_object_or_404(User, username=follower_username)
+    if profile_user.pk != request.user.pk:
+        return JsonResponse({"ok": False, "error": "Недостаточно прав."}, status=403)
+
+    Follow.objects.filter(follower=follower, following=profile_user).delete()
+    return JsonResponse({"ok": True})
+
+
 def connections(request, username, kind):
     user = get_object_or_404(User, username=username)
-    if kind == "followers":
-        edges = Follow.objects.filter(following=user).select_related("follower")
-        people = [edge.follower for edge in edges]
-        title = "Подписчики"
-    elif kind == "following":
-        edges = Follow.objects.filter(follower=user).select_related("following")
-        people = [edge.following for edge in edges]
-        title = "Подписки"
-    else:
+    if kind not in {"followers", "following"}:
         return redirect("accounts:public-profile", username=username)
+
+    viewer = request.user if request.user.is_authenticated else None
+    is_own_profile = bool(viewer and viewer.pk == user.pk)
+
+    def items(edges, person_attr):
+        people = []
+        for edge in edges:
+            person = getattr(edge, person_attr)
+            is_following = bool(viewer and viewer.pk != person.pk and Follow.objects.filter(follower=viewer, following=person).exists())
+            people.append({"user": person, "is_following": is_following})
+        return people
+
+    followers = items(
+        Follow.objects.filter(following=user).select_related("follower", "follower__profile"),
+        "follower",
+    )
+    following = items(
+        Follow.objects.filter(follower=user).select_related("following", "following__profile"),
+        "following",
+    )
+
+    for person in following:
+        if is_own_profile:
+            person["is_following"] = True
 
     return render(
         request,
         "accounts/connections.html",
         {
-            "people": people,
-            "title": title,
             "profile_user": user,
+            "followers": followers,
+            "following": following,
+            "followers_count": len(followers),
+            "following_count": len(following),
+            "is_own_profile": is_own_profile,
+            "initial_tab": kind,
             "active_nav": "profile",
         },
     )

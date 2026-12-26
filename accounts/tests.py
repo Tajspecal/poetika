@@ -274,7 +274,7 @@ class AccountFlowTests(TestCase):
         self.assertContains(response, "Лента")
         self.assertContains(response, "Раздел появится на следующем шаге")
 
-    def test_edit_profile_page_renders_avatar_and_security_controls(self):
+    def test_edit_profile_page_renders_avatar_controls_without_security_controls(self):
         self.client.force_login(self.user)
         response = self.client.get(reverse("accounts:edit-profile"))
 
@@ -288,5 +288,13 @@ class AccountFlowTests(TestCase):
             response,
             f'class="text-btn text-btn--muted" href="{reverse("accounts:my-profile")}">Назад</a>',
         )
+        self.assertNotContains(response, "Сменить пароль")
+        self.assertNotContains(response, "Удалить аккаунт")
+
+    def test_settings_page_renders_security_controls(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("accounts:settings"))
+
+        self.assertContains(response, "Безопасность")
         self.assertContains(response, "Сменить пароль")
         self.assertContains(response, "Удалить аккаунт")

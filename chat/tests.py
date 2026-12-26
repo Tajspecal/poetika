@@ -1,3 +1,39 @@
-from django.test import TestCase
+import json
+from datetime import timedelta
 
-# Create your tests here.
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from accounts.models import Follow
+
+from .models import Note
+
+
+class NoteFeedTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.viewer = user_model.objects.create_user(username="viewer", password="password")
+        self.followed = user_model.objects.create_user(username="followed", password="password")
+        self.not_followed = user_model.objects.create_user(username="not-followed", password="password")
+        Follow.objects.create(follower=self.viewer, following=self.followed)
+
+        expires_at = timezone.now() + timedelta(hours=1)
+        Note.objects.create(author=self.followed, text="Следимая заметка", expires_at=expires_at)
+        Note.objects.create(author=self.not_followed, text="Чужая заметка", expires_at=expires_at)
+        self.client.force_login(self.viewer)
+
+    def test_chats_contains_notes_only_from_followed_users(self):
+        response = self.client.get(reverse("chat:chats"))
+
+        self.assertEqual(response.status_code, 200)
+        notes = json.loads(response.context["db_notes_json"])
+        self.assertEqual([note["author"]["username"] for note in notes], ["followed"])
+
+    def test_note_list_contains_notes_only_from_followed_users(self):
+        response = self.client.get(reverse("chat:note-list"))
+
+        self.assertEqual(response.status_code, 200)
+        notes = response.json()["notes"]
+        self.assertEqual([note["authorId"] for note in notes], [self.followed.pk])

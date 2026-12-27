@@ -1,5 +1,8 @@
-from django.contrib import messages
+import hashlib
 import json
+
+from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -11,10 +14,11 @@ from django.views.decorators.http import require_POST
 from accounts.decorators import login_required
 from accounts.models import Follow, Profile
 from chat.models import Conversation, Message
-from interactions.models import Comment, PostBookmark, PostLike, PostShare
+from interactions.models import Comment, PostBookmark, PostLike, PostReport, PostShare
 
 from .forms import PostForm
 from .models import Post
+from .transliteration import GeminiTransliterationError, transliterate_text
 
 
 def serialize_post(post, liked_post_ids=None, bookmarked_post_ids=None):
@@ -337,6 +341,29 @@ def toggle_post_bookmark(request, pk):
 
 @login_required
 @require_POST
+def report_post(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    if post.author_id == request.user.pk:
+        return JsonResponse({"ok": False, "error": "Нельзя пожаловаться на собственную публикацию."}, status=400)
+
+    reason = request.POST.get("reason", "")
+    if reason not in PostReport.Reason.values:
+        return JsonResponse({"ok": False, "error": "Выберите причину жалобы."}, status=400)
+
+    details = request.POST.get("details", "").strip()
+    if len(details) > 500:
+        return JsonResponse({"ok": False, "error": "Комментарий не должен превышать 500 символов."}, status=400)
+
+    _, created = PostReport.objects.get_or_create(
+        post=post,
+        reporter=request.user,
+        defaults={"reason": reason, "details": details},
+    )
+    return JsonResponse({"ok": True, "created": created})
+
+
+@login_required
+@require_POST
 def record_post_share(request, pk):
     post = get_object_or_404(Post, pk=pk)
     try:
@@ -417,6 +444,45 @@ def add_post_comment(request, pk):
             "likes": 0,
         },
     })
+
+
+@login_required
+@require_POST
+def transliterate_post(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    text_hash = hashlib.sha256(post.text.encode("utf-8")).hexdigest()
+    cache = post.transliterations if isinstance(post.transliterations, dict) else {}
+    cached_data = cache.get("data")
+    if (
+        cache.get("text_hash") == text_hash
+        and isinstance(cached_data, dict)
+        and all(
+            isinstance(cached_data.get(key), str) and cached_data[key]
+            for key in ("tg", "lat", "fa")
+        )
+    ):
+        return JsonResponse({"ok": True, "data": cached_data, "cached": True})
+
+    if not settings.GEMINI_API_KEY:
+        return JsonResponse(
+            {"ok": False, "error": "Транслитерация временно недоступна: не настроен GEMINI_API_KEY."},
+            status=503,
+        )
+
+    try:
+        data = transliterate_text(
+            post.text,
+            api_key=settings.GEMINI_API_KEY,
+            model=settings.GEMINI_MODEL,
+        )
+    except GeminiTransliterationError as error:
+        return JsonResponse(
+            {"ok": False, "error": f"Не удалось выполнить транслитерацию: {error}"},
+            status=502,
+        )
+    post.transliterations = {"text_hash": text_hash, "data": data}
+    post.save(update_fields=["transliterations"])
+    return JsonResponse({"ok": True, "data": data, "cached": False})
 
 
 @login_required

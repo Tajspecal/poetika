@@ -8,7 +8,9 @@
 
   {% include "posts/editor_fonts.html" %}
   <link rel="stylesheet" href="{% static 'accounts/post-fonts.css' %}?v=20261227-1" />
+  <link rel="stylesheet" href="{% static 'accounts/transliteration.css' %}?v=20261227-1" />
   <script src="{% static 'accounts/i18n.js' %}?v=20261227-3" defer></script>
+  <script src="{% static 'accounts/transliteration.js' %}?v=20261227-1" defer></script>
   <script id="dbAuthorsData" type="application/json">{{ db_authors_json|safe }}</script>
   <script id="dbPostsData" type="application/json">{{ db_posts_json|safe }}</script>
   <script id="dbStateData" type="application/json">{{ db_state_json|safe }}</script>
@@ -508,7 +510,7 @@
 
     .post-card-actions {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       align-items: center;
       gap: 6px;
       padding: 0 14px 14px;
@@ -960,6 +962,7 @@
       return match ? decodeURIComponent(match[1]) : '';
     }
 
+
     const dbAuthorsElement = document.getElementById('dbAuthorsData');
     const dbPostsElement = document.getElementById('dbPostsData');
     const dbStateElement = document.getElementById('dbStateData');
@@ -1167,7 +1170,15 @@
           <div class="post-canvas ${themeCls}" style="text-align:${post.align};" data-open-post="${esc(post.id)}">
             ${post.source ? `<div class="post-canvas-source">${esc(post.source)}</div>` : ''}
             ${post.title ? `<h2 class="post-canvas-title ${fontCls}">${esc(post.title)}</h2>` : ''}
-            <p class="post-canvas-text ${fontCls}" style="font-size:${post.fontSize}px;">${esc(post.text)}</p>
+            <p class="post-canvas-text ${fontCls}" data-transliteration-original style="font-size:${post.fontSize}px;">${esc(post.text)}</p>
+            <div class="transliteration-inline" data-transliteration-panel hidden>
+              <div class="transliteration-inline__tabs" role="tablist" aria-label="Алфавит">
+                <button type="button" data-transliteration-tab="tg" role="tab">Кириллица</button>
+                <button type="button" data-transliteration-tab="lat" role="tab">Latin</button>
+                <button type="button" data-transliteration-tab="fa" role="tab">فارسی</button>
+              </div>
+              <p class="transliteration-inline__text" data-transliteration-output aria-live="polite"></p>
+            </div>
           </div>
           ${post.tags.length ? `
             <div class="post-card-footer">
@@ -1186,6 +1197,10 @@
             <button type="button" class="post-card-action" data-post-action="share" data-post-id="${esc(post.id)}" aria-label="Поделиться">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"/></svg>
               <span>${post.id === 'p3' ? 14 : 6}</span>
+            </button>
+            <button type="button" class="post-card-action" data-transliterate="${esc(post.id)}" data-transliteration-url="{% url 'posts:transliterate' 0 %}" aria-label="Транслитерация" title="Транслитерация">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M12 4v16M8 20h8M7 8l-3 8M5 8l3 8M3.8 13h5.4M17 8l-3 8M15 13h5M16 8l3 8"/></svg>
+              <span data-transliteration-label>Транслитерация</span>
             </button>
             <button type="button" class="post-card-action ${state.bookmarkedPostIds.has(post.id) ? 'bookmarked' : ''}" data-post-action="bookmark" data-post-id="${esc(post.id)}" aria-label="Закладка">
               <svg viewBox="0 0 24 24" fill="${state.bookmarkedPostIds.has(post.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg>

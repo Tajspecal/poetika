@@ -8,7 +8,9 @@
 
   {% include "posts/editor_fonts.html" %}
   <link rel="stylesheet" href="{% static 'accounts/post-fonts.css' %}?v=20261227-1" />
+  <link rel="stylesheet" href="{% static 'accounts/transliteration.css' %}?v=20261227-1" />
   <script src="{% static 'accounts/i18n.js' %}?v=20261227-3" defer></script>
+  <script src="{% static 'accounts/transliteration.js' %}?v=20261227-1" defer></script>
 
   <script id="dbPostsData" type="application/json">{{ db_posts_json|safe }}</script>
   <script id="dbAuthorsData" type="application/json">{{ db_authors_json|safe }}</script>
@@ -408,6 +410,48 @@
       flex-shrink: 0;
     }
 
+    .post-menu { position: relative; }
+    .post-menu-toggle {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .post-menu-toggle:hover { background: #F4F0E8; }
+    .post-menu-toggle svg { width: 20px; height: 20px; }
+    .post-menu-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      z-index: 5;
+      min-width: 176px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-soft);
+    }
+    .post-menu-dropdown[hidden] { display: none; }
+    .post-menu-report {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--danger);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .post-menu-report:hover { background: #F4F0E8; }
+
     /* Защита текста от выделения и копирования */
     .post-canvas {
       margin: 0 12px;
@@ -806,6 +850,35 @@
       border-top: 1px solid var(--border);
       background: #FCFBF8;
     }
+    .report-reasons { display: grid; gap: 4px; }
+    .report-reason {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 7px 4px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .report-reason input { accent-color: var(--ink); }
+    .report-form {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .report-details {
+      width: 100%;
+      min-height: 84px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font: inherit;
+      resize: vertical;
+    }
+    .report-submit { width: 100%; }
 
     /* Сетка авторов в шторке «Переслать» */
     .share-authors-row {
@@ -1068,6 +1141,30 @@
 
       </div>
 
+      <div class="sheet-backdrop" id="reportSheet" role="dialog" aria-modal="true" aria-labelledby="reportSheetTitle">
+        <div class="bottom-sheet">
+          <div class="sheet-head">
+            <span class="sheet-title" id="reportSheetTitle">Пожаловаться</span>
+            <button type="button" class="text-btn" id="closeReportSheetBtn">Закрыть</button>
+          </div>
+          <form class="report-form" id="reportForm">
+            <div class="sheet-body">
+              <div class="report-reasons">
+                <label class="report-reason"><input type="radio" name="reason" value="spam" required> Спам</label>
+                <label class="report-reason"><input type="radio" name="reason" value="harassment"> Оскорбления или травля</label>
+                <label class="report-reason"><input type="radio" name="reason" value="inappropriate"> Неприемлемый контент</label>
+                <label class="report-reason"><input type="radio" name="reason" value="copyright"> Нарушение авторских прав</label>
+                <label class="report-reason"><input type="radio" name="reason" value="other"> Другое</label>
+              </div>
+              <textarea class="report-details" name="details" maxlength="500" placeholder="Комментарий (необязательно)"></textarea>
+            </div>
+            <div class="sheet-footer">
+              <button type="submit" class="btn-primary report-submit" id="reportSubmitBtn">Отправить жалобу</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
       <!-- ШТОРКА: ПЕРЕСЛАТЬ (с сохранением как JPG, без копирования текста) -->
       <div class="sheet-backdrop" id="shareSheet" role="dialog" aria-modal="true" aria-label="Переслать">
         <div class="bottom-sheet">
@@ -1209,6 +1306,7 @@
       activePostId: null,
       commentsPostId: null,
       sharePostId: null,
+      reportPostId: null,
       profileAuthorId: 'me',
       profileTab: 'all'
     };
@@ -1512,6 +1610,41 @@
         .catch(error => showToast(error.message));
     }
 
+    function openReportSheet(postId) {
+      ui.reportPostId = postId;
+      document.getElementById('reportForm').reset();
+      document.querySelectorAll('[data-post-menu-dropdown]').forEach(menu => {
+        menu.hidden = true;
+        menu.parentElement.querySelector('[data-post-menu]').setAttribute('aria-expanded', 'false');
+      });
+      document.getElementById('reportSheet').classList.add('open');
+    }
+
+    async function submitPostReport(reason, details) {
+      const postId = ui.reportPostId;
+      const numericId = postId && postId.startsWith('db-') ? postId.slice(3) : null;
+      if (!numericId) {
+        showToast('Не удалось отправить жалобу на эту публикацию.');
+        return;
+      }
+
+      const submitButton = document.getElementById('reportSubmitBtn');
+      submitButton.disabled = true;
+      try {
+        const urlTemplate = "{% url 'posts:report' 0 %}";
+        const result = await postJson(
+          urlTemplate.replace('/0/api/report/', `/${encodeURIComponent(numericId)}/api/report/`),
+          { reason, details }
+        );
+        document.getElementById('reportSheet').classList.remove('open');
+        showToast(result.created ? 'Жалоба отправлена. Спасибо!' : 'Вы уже жаловались на эту публикацию.');
+      } catch (error) {
+        showToast(error.message);
+      } finally {
+        submitButton.disabled = false;
+      }
+    }
+
     function toggleLike(postId) {
       const post = getPost(postId);
       if (!post) return;
@@ -1587,13 +1720,31 @@
                 <button type="button" class="btn-follow" data-follow="${esc(author.id)}">Подписаться</button>
               ` : ''}
               <span class="format-badge ${fmt.badgeClass}">${fmt.icon}${esc(fmt.label)}</span>
+              ${!isMe ? `
+                <div class="post-menu">
+                  <button type="button" class="post-menu-toggle" data-post-menu="${esc(post.id)}" aria-label="Дополнительные действия" aria-expanded="false" aria-haspopup="menu">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
+                  </button>
+                  <div class="post-menu-dropdown" data-post-menu-dropdown role="menu" hidden>
+                    <button type="button" class="post-menu-report" data-report-post="${esc(post.id)}" role="menuitem">Пожаловаться</button>
+                  </div>
+                </div>
+              ` : ''}
             </div>
           </div>
 
           <div class="post-canvas ${themeCls}" style="text-align:${post.align};">
             ${post.source ? `<div class="post-canvas-source">${esc(post.source)}</div>` : ''}
             ${post.title ? `<h2 class="post-canvas-title ${fontCls}">${esc(post.title)}</h2>` : ''}
-            <p class="post-canvas-text ${fontCls}" style="font-size:${post.fontSize}px;">${esc(post.text)}</p>
+            <p class="post-canvas-text ${fontCls}" data-transliteration-original style="font-size:${post.fontSize}px;">${esc(post.text)}</p>
+            <div class="transliteration-inline" data-transliteration-panel hidden>
+              <div class="transliteration-inline__tabs" role="tablist" aria-label="Алфавит">
+                <button type="button" data-transliteration-tab="tg" role="tab">Кириллица</button>
+                <button type="button" data-transliteration-tab="lat" role="tab">Latin</button>
+                <button type="button" data-transliteration-tab="fa" role="tab">فارسی</button>
+              </div>
+              <p class="transliteration-inline__text" data-transliteration-output aria-live="polite"></p>
+            </div>
           </div>
 
           <div class="post-card-footer">
@@ -1610,6 +1761,10 @@
                 <button type="button" class="action-btn" data-open-share="${esc(post.id)}" aria-label="Переслать">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Z"/></svg>
                   <span>${post.shares}</span>
+                </button>
+                <button type="button" class="action-btn" data-transliterate="${esc(post.id)}" data-transliteration-url="{% url 'posts:transliterate' 0 %}" aria-label="Транслитерация" title="Транслитерация">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M12 4v16M8 20h8M7 8l-3 8M5 8l3 8M3.8 13h5.4M17 8l-3 8M15 13h5M16 8l3 8"/></svg>
+                  <span data-transliteration-label>Транслитерация</span>
                 </button>
               </div>
               <button type="button" class="action-btn ${isBookmarked ? 'bookmarked' : ''}" data-bookmark="${esc(post.id)}" aria-label="Закладка">
@@ -1640,6 +1795,25 @@
         el.addEventListener('click', (e) => {
           e.stopPropagation();
           toggleFollow(el.dataset.follow);
+        });
+      });
+      root.querySelectorAll('[data-post-menu]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const dropdown = el.closest('.post-menu').querySelector('[data-post-menu-dropdown]');
+          const shouldOpen = dropdown.hidden;
+          root.querySelectorAll('[data-post-menu-dropdown]').forEach(menu => {
+            menu.hidden = true;
+            menu.parentElement.querySelector('[data-post-menu]').setAttribute('aria-expanded', 'false');
+          });
+          dropdown.hidden = !shouldOpen;
+          el.setAttribute('aria-expanded', String(shouldOpen));
+        });
+      });
+      root.querySelectorAll('[data-report-post]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openReportSheet(el.dataset.reportPost);
         });
       });
       root.querySelectorAll('[data-like]').forEach(el => {
@@ -2088,6 +2262,15 @@
       document.getElementById('closeShareSheetBtn').addEventListener('click', () => document.getElementById('shareSheet').classList.remove('open'));
       document.getElementById('shareSheet').addEventListener('click', (e) => {
         if (e.target.id === 'shareSheet') document.getElementById('shareSheet').classList.remove('open');
+      });
+      document.getElementById('closeReportSheetBtn').addEventListener('click', () => document.getElementById('reportSheet').classList.remove('open'));
+      document.getElementById('reportSheet').addEventListener('click', (e) => {
+        if (e.target.id === 'reportSheet') document.getElementById('reportSheet').classList.remove('open');
+      });
+      document.getElementById('reportForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        submitPostReport(formData.get('reason'), formData.get('details'));
       });
       document.getElementById('shareSaveJpgBtn').addEventListener('click', () => {
         if (ui.sharePostId) savePostAsJpg(ui.sharePostId);

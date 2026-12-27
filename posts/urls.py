@@ -18,6 +18,8 @@ urlpatterns = [
     path("<int:pk>/api/like/", views.toggle_post_like_json, name="toggle-like-json"),
     path("<int:pk>/api/bookmark/", views.toggle_post_bookmark, name="toggle-bookmark"),
     path("<int:pk>/api/share/", views.record_post_share, name="record-share"),
+    path("<int:pk>/api/report/", views.report_post, name="report"),
     path("<int:pk>/api/comment/", views.add_post_comment, name="add-comment"),
+    path("<int:pk>/api/transliterate/", views.transliterate_post, name="transliterate"),
     path("<int:pk>/", views.post_detail, name="detail"),
 ]

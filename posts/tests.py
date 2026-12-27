@@ -1,11 +1,12 @@
 import json
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from chat.models import Conversation, Message
-from interactions.models import PostShare
+from interactions.models import PostReport, PostShare
 
 from .models import Post
 
@@ -18,6 +19,69 @@ class PostProfileFlowTests(TestCase):
             username="poet",
             password="test-password",
         )
+
+    @override_settings(GEMINI_API_KEY="")
+    def test_transliteration_endpoint_reports_missing_api_configuration(self):
+        post = Post.objects.create(author=self.user, text="Шаҳри сабз")
+        self.client.force_login(self.user)
+
+        response = self.client.post(reverse("posts:transliterate", args=(post.pk,)))
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("GEMINI_API_KEY", response.json()["error"])
+
+    def test_post_detail_renders_inline_transliteration_controls(self):
+        post = Post.objects.create(author=self.user, text="Шаҳри сабз")
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("posts:detail", args=(post.pk,)))
+
+        self.assertContains(response, "data-transliteration-original")
+        self.assertContains(response, "data-transliteration-panel")
+        self.assertContains(response, "data-transliteration-label")
+        self.assertContains(response, 'data-transliteration-tab="fa"')
+
+    @override_settings(GEMINI_API_KEY="test-key", GEMINI_MODEL="test-model")
+    @patch("posts.views.transliterate_text")
+    def test_transliteration_endpoint_returns_transliterated_text(self, transliterate):
+        post = Post.objects.create(author=self.user, text="Шаҳри сабз")
+        self.client.force_login(self.user)
+        transliterate.return_value = {
+            "source": "tg",
+            "tg": "Шаҳри сабз",
+            "lat": "Šahri sabz",
+            "fa": "شهری سبز",
+            "unsure": [],
+        }
+
+        response = self.client.post(reverse("posts:transliterate", args=(post.pk,)))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["data"]["lat"], "Šahri sabz")
+        self.assertFalse(response.json()["cached"])
+        transliterate.assert_called_once_with(
+            post.text,
+            api_key="test-key",
+            model="test-model",
+        )
+
+        other_user = User.objects.create_user(username="reader", password="test-password")
+        self.client.force_login(other_user)
+        with override_settings(GEMINI_API_KEY=""):
+            cached_response = self.client.post(reverse("posts:transliterate", args=(post.pk,)))
+
+        self.assertEqual(cached_response.status_code, 200)
+        self.assertTrue(cached_response.json()["cached"])
+        self.assertEqual(cached_response.json()["data"]["lat"], "Šahri sabz")
+        transliterate.assert_called_once()
+
+        post.text = "Матни дигар"
+        post.save(update_fields=["text"])
+        with override_settings(GEMINI_API_KEY="test-key"):
+            updated_response = self.client.post(reverse("posts:transliterate", args=(post.pk,)))
+        self.assertEqual(updated_response.status_code, 200)
+        self.assertFalse(updated_response.json()["cached"])
+        self.assertEqual(transliterate.call_count, 2)
 
     def test_sharing_post_creates_message_and_renders_it_in_chat(self):
         recipient = User.objects.create_user(username="reader", password="test-password")
@@ -56,6 +120,56 @@ class PostProfileFlowTests(TestCase):
         )
         self.assertEqual(shared_message["sharedPost"]["title"], "Тестовая осень")
         self.assertEqual(shared_message["sharedPost"]["font"], "lora")
+
+    def test_user_can_report_a_post_only_once(self):
+        author = User.objects.create_user(username="author", password="test-password")
+        post = Post.objects.create(author=author, text="Публикация")
+        self.client.force_login(self.user)
+        url = reverse("posts:report", args=(post.pk,))
+
+        first_response = self.client.post(url, {"reason": PostReport.Reason.SPAM})
+        second_response = self.client.post(url, {"reason": PostReport.Reason.OTHER})
+
+        self.assertEqual(first_response.status_code, 200)
+        self.assertTrue(first_response.json()["created"])
+        self.assertEqual(second_response.status_code, 200)
+        self.assertFalse(second_response.json()["created"])
+        self.assertEqual(PostReport.objects.filter(post=post, reporter=self.user).count(), 1)
+
+    def test_user_cannot_report_own_post_or_submit_invalid_reason(self):
+        post = Post.objects.create(author=self.user, text="Моя публикация")
+        self.client.force_login(self.user)
+
+        own_post_response = self.client.post(
+            reverse("posts:report", args=(post.pk,)),
+            {"reason": PostReport.Reason.SPAM},
+        )
+        other_author = User.objects.create_user(username="author", password="test-password")
+        other_post = Post.objects.create(author=other_author, text="Чужая публикация")
+        invalid_reason_response = self.client.post(
+            reverse("posts:report", args=(other_post.pk,)),
+            {"reason": "invalid"},
+        )
+        oversized_details_response = self.client.post(
+            reverse("posts:report", args=(other_post.pk,)),
+            {"reason": PostReport.Reason.OTHER, "details": "x" * 501},
+        )
+
+        self.assertEqual(own_post_response.status_code, 400)
+        self.assertEqual(invalid_reason_response.status_code, 400)
+        self.assertEqual(oversized_details_response.status_code, 400)
+        self.assertFalse(PostReport.objects.exists())
+
+    def test_feed_cards_include_the_report_menu(self):
+        author = User.objects.create_user(username="author", password="test-password")
+        Post.objects.create(author=author, text="Публикация")
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("posts:feed"))
+
+        self.assertContains(response, "data-post-menu")
+        self.assertContains(response, "data-report-post")
+        self.assertContains(response, "Пожаловаться")
 
     def test_profile_renders_format_filters_and_post_detail_link(self):
         post = Post.objects.create(

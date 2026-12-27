@@ -93,6 +93,7 @@ class Post(models.Model):
     title = models.CharField("Заголовок", max_length=60, blank=True)
     author_display = models.CharField("Автор на карточке", max_length=80, blank=True)
     text = models.TextField("Текст")
+    transliterations = models.JSONField(default=dict, blank=True)
     post_type = models.CharField(
         "Формат",
         max_length=10,

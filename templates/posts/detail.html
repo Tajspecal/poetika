@@ -1,7 +1,12 @@
 {% extends "accounts/base.html" %}
+{% load static %}
 
 {% block title %}{{ post.title|default:post.get_post_type_display }} · Мисра{% endblock %}
-{% block extra_head %}{% include "posts/editor_fonts.html" %}{% endblock %}
+{% block extra_head %}
+  {% include "posts/editor_fonts.html" %}
+  <link rel="stylesheet" href="{% static 'accounts/transliteration.css' %}?v=20261227-1" />
+  <script src="{% static 'accounts/transliteration.js' %}?v=20261227-1" defer></script>
+{% endblock %}
 {% block content %}
 <main class="screen is-active screen--post-detail" id="screen-post-detail">
   <header class="detail-brand">
@@ -47,7 +52,15 @@
     <div class="post-detail__canvas theme-{{ post.theme }} frame-{{ post.frame }}" style="{{ post.editor_style }}">
       {% if post.source %}<p class="post-detail__source font-{{ post.font }}">{{ post.source }}</p>{% endif %}
       {% if post.title %}<h1 class="post-detail__title font-{{ post.font }}" style="text-align:{{ post.title_align }};font-size:{{ post.title_font_size }}px">{{ post.title }}</h1>{% endif %}
-      <p class="post-detail__text font-{{ post.font }}" style="text-align:{% if post.align == 'center' %}center{% elif post.align == 'right' %}right{% else %}left{% endif %};font-size:{{ post.font_size }}px">{{ post.text|linebreaksbr }}</p>
+      <p class="post-detail__text font-{{ post.font }}" data-transliteration-original style="text-align:{% if post.align == 'center' %}center{% elif post.align == 'right' %}right{% else %}left{% endif %};font-size:{{ post.font_size }}px">{{ post.text|linebreaksbr }}</p>
+      <div class="transliteration-inline" data-transliteration-panel hidden>
+        <div class="transliteration-inline__tabs" role="tablist" aria-label="Алфавит">
+          <button type="button" data-transliteration-tab="tg" role="tab">Кириллица</button>
+          <button type="button" data-transliteration-tab="lat" role="tab">Latin</button>
+          <button type="button" data-transliteration-tab="fa" role="tab">فارسی</button>
+        </div>
+        <p class="transliteration-inline__text" data-transliteration-output aria-live="polite"></p>
+      </div>
       {% if post.author_display %}<p class="post-detail__author font-{{ post.font }}" style="text-align:{{ post.author_align }};font-size:{{ post.author_font_size }}px">{{ post.author_display }}</p>{% endif %}
     </div>
 
@@ -74,6 +87,10 @@
         <button type="button" id="detailShareButton" aria-label="Поделиться">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg>
           <span id="detailSharesCount">{{ shares_count }}</span>
+        </button>
+        <button type="button" id="detailTransliterationButton" data-transliterate="{{ post.pk }}" data-transliteration-url="{% url 'posts:transliterate' post.pk %}" aria-label="Транслитерация" title="Транслитерация">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M12 4v16M8 20h8M7 8l-3 8M5 8l3 8M3.8 13h5.4M17 8l-3 8M15 13h5M16 8l3 8"></path></svg>
+          <span data-transliteration-label>Транслитерация</span>
         </button>
         <button class="detail-post-actions__bookmark{% if is_bookmarked %} is-active{% endif %}" id="detailBookmarkButton" type="button" aria-label="{% if is_bookmarked %}Удалить из закладок{% else %}Добавить в закладки{% endif %}" aria-pressed="{{ is_bookmarked|yesno:'true,false' }}">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="{% if is_bookmarked %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"></path></svg>

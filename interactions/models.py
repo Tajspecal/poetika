@@ -111,3 +111,40 @@ class PostShare(models.Model):
         related_name="post_shares",
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class PostReport(models.Model):
+    class Reason(models.TextChoices):
+        SPAM = "spam", "Спам"
+        HARASSMENT = "harassment", "Оскорбления или травля"
+        INAPPROPRIATE = "inappropriate", "Неприемлемый контент"
+        COPYRIGHT = "copyright", "Нарушение авторских прав"
+        OTHER = "other", "Другое"
+
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="reports",
+        verbose_name="Публикация",
+    )
+    reporter = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="post_reports",
+        verbose_name="Автор жалобы",
+    )
+    reason = models.CharField("Причина", max_length=20, choices=Reason.choices)
+    details = models.TextField("Комментарий", blank=True)
+    created_at = models.DateTimeField("Дата жалобы", auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("post", "reporter"),
+                name="unique_post_reporter",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.get_reason_display()} — публикация {self.post_id}"

@@ -1,0 +1,56 @@
+.transliteration-inline {
+  margin-top: 8px;
+}
+
+.transliteration-inline[hidden] {
+  display: none;
+}
+
+.transliteration-inline__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.transliteration-inline__tabs button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #ECE7DD;
+  color: #6E6A63;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.transliteration-inline__tabs button.active {
+  background: #1C1F24;
+  color: #fff;
+}
+
+.transliteration-inline__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.transliteration-inline__text[dir="rtl"] {
+  text-align: right;
+}
+
+[data-transliteration-label] {
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.action-btn[data-transliterate] {
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.post-card-action[data-transliterate] {
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 2px;
+}

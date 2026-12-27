@@ -95,6 +95,36 @@
     {% endif %}
   </article>
 
+  {% if request.user.is_authenticated %}
+    <dialog class="detail-share-dialog" id="detailShareDialog" aria-labelledby="detailShareTitle">
+      <div class="detail-share-dialog__head">
+        <h2 id="detailShareTitle">Поделиться публикацией</h2>
+        <button type="button" class="detail-share-dialog__close" id="detailShareClose" aria-label="Закрыть">×</button>
+      </div>
+      <div class="detail-share-dialog__recipients">
+        {% for recipient in share_recipients %}
+          <button type="button" class="detail-share-recipient" data-share-recipient="{{ recipient.pk }}">
+            {{ recipient.first_name|default:recipient.username }} <span>@{{ recipient.username }}</span>
+          </button>
+        {% empty %}
+          <p>Пока некому отправить публикацию.</p>
+        {% endfor %}
+      </div>
+      <input type="text" id="detailShareComment" maxlength="2000" placeholder="Добавить сообщение...">
+    </dialog>
+    <style>
+      .detail-share-dialog { width: min(420px, calc(100% - 32px)); max-height: 80vh; padding: 20px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: var(--surface); }
+      .detail-share-dialog::backdrop { background: rgb(20 20 20 / 42%); }
+      .detail-share-dialog__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+      .detail-share-dialog__head h2 { margin: 0; font-size: 18px; }
+      .detail-share-dialog__close { border: 0; background: transparent; color: inherit; font-size: 24px; cursor: pointer; }
+      .detail-share-dialog__recipients { display: grid; gap: 6px; max-height: 48vh; overflow: auto; }
+      .detail-share-recipient { padding: 11px 12px; border: 0; border-radius: 10px; text-align: left; color: inherit; background: var(--surface-muted, #f3f0eb); cursor: pointer; }
+      .detail-share-recipient span { margin-left: 6px; opacity: .65; }
+      #detailShareComment { box-sizing: border-box; width: 100%; margin-top: 12px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+    </style>
+  {% endif %}
+
   <section class="detail-comments" id="detailComments">
     <h2>Комментарии <span id="detailCommentsHeadingCount">{{ post.comments.count }}</span></h2>
     <div class="detail-comments__list" id="detailCommentsList">
@@ -164,18 +194,32 @@
       }
     });
 
-    document.getElementById('detailShareButton')?.addEventListener('click', async () => {
-      try {
-        const data = await postJson("{% url 'posts:record-share' post.pk %}");
-        document.getElementById('detailSharesCount').textContent = data.shares;
-        if (navigator.share) {
-          await navigator.share({ title: document.title, url: window.location.href });
-        } else if (navigator.clipboard) {
-          await navigator.clipboard.writeText(window.location.href);
+    const shareDialog = document.getElementById('detailShareDialog');
+    document.getElementById('detailShareButton')?.addEventListener('click', () => shareDialog?.showModal());
+    document.getElementById('detailShareClose')?.addEventListener('click', () => shareDialog.close());
+    shareDialog?.querySelectorAll('[data-share-recipient]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        try {
+          const response = await fetch("{% url 'posts:record-share' post.pk %}", {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              recipient_id: Number(button.dataset.shareRecipient),
+              text: document.getElementById('detailShareComment').value.trim()
+            })
+          });
+          const data = await response.json();
+          if (!response.ok || !data.ok) throw new Error(data.error || 'Не удалось отправить публикацию.');
+          document.getElementById('detailSharesCount').textContent = data.shares_count;
+          document.getElementById('detailShareComment').value = '';
+          shareDialog.close();
+        } catch (error) {
+          alert(error.message);
+        } finally {
+          button.disabled = false;
         }
-      } catch (error) {
-        if (error.name !== 'AbortError') alert(error.message);
-      }
+      });
     });
 
     document.getElementById('detailCommentForm')?.addEventListener('submit', async (event) => {

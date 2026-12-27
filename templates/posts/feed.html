@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -5,10 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Мисра — Лента</title>
 
-  <!-- Google Fonts: Inter (интерфейс) + 5 книжных шрифтов с кириллицей -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Marck+Script&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  {% include "posts/editor_fonts.html" %}
+  <link rel="stylesheet" href="{% static 'accounts/post-fonts.css' %}?v=20261227-1" />
 
   <script id="dbPostsData" type="application/json">{{ db_posts_json|safe }}</script>
   <script id="dbAuthorsData" type="application/json">{{ db_authors_json|safe }}</script>
@@ -371,12 +370,6 @@
       border: 1px solid #3F454F;
     }
 
-    .font-cormorant { font-family: 'Cormorant Garamond', serif; }
-    .font-playfair  { font-family: 'Playfair Display', serif; }
-    .font-lora      { font-family: 'Lora', serif; }
-    .font-marck     { font-family: 'Marck Script', cursive; }
-    .font-badscript { font-family: 'Bad Script', cursive; }
-
     /* Бейджи форматов */
     .format-badge {
       display: inline-flex;
@@ -471,21 +464,13 @@
       margin: 0 12px;
       border-radius: 22px;
       padding: 22px 18px;
-      cursor: pointer;
-      transition: transform 0.14s ease;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
     }
-    .post-canvas:active { transform: scale(0.99); }
 
     .post-canvas-source {
       font-size: 12px;
       font-style: italic;
       opacity: 0.72;
       margin-bottom: 8px;
-      user-select: none;
-      -webkit-user-select: none;
     }
 
     .post-canvas-title {
@@ -494,9 +479,6 @@
       font-size: 22px;
       line-height: 1.25;
       word-break: break-word;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
     }
 
     .post-canvas-text {
@@ -504,10 +486,21 @@
       white-space: pre-wrap;
       line-height: 1.64;
       word-break: break-word;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
     }
+    #feedList .post-canvas-text {
+      max-height: 280px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(28, 31, 36, 0.3) transparent;
+    }
+    #feedList .post-canvas-text::-webkit-scrollbar { width: 5px; }
+    #feedList .post-canvas-text::-webkit-scrollbar-thumb {
+      background: rgba(28, 31, 36, 0.3);
+      border-radius: 999px;
+    }
+    #feedList .post-canvas-text::-webkit-scrollbar-track { background: transparent; }
 
     .post-card-footer {
       padding: 6px 14px 14px;
@@ -1144,6 +1137,7 @@
           <div class="sheet-body">
             <div style="font-size:12px; font-weight:600; color:var(--ink-muted); margin-bottom:6px;">Отправить автору</div>
             <div class="share-authors-row" id="shareAuthorsRow"></div>
+            <input type="text" id="shareCommentInput" maxlength="2000" placeholder="Добавить сообщение..." style="width:100%;margin:10px 0;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;">
             <div class="share-actions-list">
               <button type="button" class="share-action-item primary" id="shareSaveJpgBtn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
@@ -1217,21 +1211,19 @@
       graphite:  { c1: '#2E323A', c2: '#1B1E23', text: '#F3F4F6', border: '#3F454F' }
     };
 
-    const FONT_MAP = {
-      cormorant: 'font-cormorant',
-      playfair: 'font-playfair',
-      lora: 'font-lora',
-      marck: 'font-marck',
-      badscript: 'font-badscript'
-    };
+    function postFontClass(fontId) {
+      return /^[a-z0-9-]+$/.test(fontId || '') ? `font-${fontId}` : 'font-cormorant';
+    }
 
-    const FONT_FAMILIES = {
-      cormorant: '"Cormorant Garamond", serif',
-      playfair:  '"Playfair Display", serif',
-      lora:      '"Lora", serif',
-      marck:     '"Marck Script", cursive',
-      badscript: '"Bad Script", cursive'
-    };
+    function postFontFamily(fontId) {
+      const probe = document.createElement('span');
+      probe.className = postFontClass(fontId);
+      probe.style.cssText = 'position:absolute;visibility:hidden;';
+      document.body.appendChild(probe);
+      const family = getComputedStyle(probe).fontFamily;
+      probe.remove();
+      return family;
+    }
 
     /* ============================================================
        ДАННЫЕ В ПАМЯТИ JS (без localStorage и sessionStorage)
@@ -1270,6 +1262,9 @@
       feedMode: 'forYou',        // 'forYou' | 'following'
       formatFilter: 'all',       // 'all' | 'poem' | 'song' | 'quote' | 'prose'
       tagFilter: '',
+      feedLimit: 4,
+      feedFilterKey: '',
+      feedThresholdTriggered: false,
       activePostId: null,
       commentsPostId: null,
       sharePostId: null,
@@ -1282,6 +1277,11 @@
        ============================================================ */
     const esc = (s) => String(s ?? '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function csrfToken() {
+      const match = document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);
+      return match ? decodeURIComponent(match[1]) : '';
+    }
 
     const getAuthor = (id) => state.authors.find(a => a.id === id);
     const getPost = (id) => state.posts.find(p => p.id === id);
@@ -1346,7 +1346,7 @@
       const author = getAuthor(post.authorId) || state.authors[0];
       const fmt = FORMAT_MAP[post.type] || FORMATS[0];
       const pal = THEME_PALETTES[post.theme] || THEME_PALETTES.parchment;
-      const fontFam = FONT_FAMILIES[post.font] || FONT_FAMILIES.cormorant;
+      const fontFam = postFontFamily(post.font);
 
       const W = 1080;
       const PAD_OUTER = 72;
@@ -1608,11 +1608,11 @@
        В ленте НЕ показываем «Вы подписаны» — только бейдж формата.
        Кнопка «Подписаться» видна лишь для новых авторов.
        ============================================================ */
-    function renderPostCard(post, mode = 'full') {
+    function renderPostCard(post, mode = 'full', feedIndex = null) {
       const author = getAuthor(post.authorId) || state.authors[0];
       const fmt = FORMAT_MAP[post.type] || FORMATS[0];
       const themeCls = THEME_MAP[post.theme] || 'theme-parchment';
-      const fontCls = FONT_MAP[post.font] || 'font-cormorant';
+      const fontCls = postFontClass(post.font);
       const isLiked = state.likedPostIds.has(post.id);
       const isBookmarked = state.bookmarkedPostIds.has(post.id);
       const isFollowing = state.followingIds.has(author.id);
@@ -1632,7 +1632,7 @@
       }
 
       return `
-        <article class="post-card">
+        <article class="post-card"${feedIndex !== null ? ` data-feed-index="${feedIndex}"` : ''}>
           <div class="post-card-header">
             <button type="button" class="author-link" data-open-author="${esc(author.id)}">
               <span class="avatar" style="background:${author.gradient}">${esc(author.initials)}</span>
@@ -1649,7 +1649,7 @@
             </div>
           </div>
 
-          <div class="post-canvas ${themeCls}" style="text-align:${post.align};" data-open-post="${esc(post.id)}">
+          <div class="post-canvas ${themeCls}" style="text-align:${post.align};">
             ${post.source ? `<div class="post-canvas-source">${esc(post.source)}</div>` : ''}
             ${post.title ? `<h2 class="post-canvas-title ${fontCls}">${esc(post.title)}</h2>` : ''}
             <p class="post-canvas-text ${fontCls}" style="font-size:${post.fontSize}px;">${esc(post.text)}</p>
@@ -1765,6 +1765,13 @@
         btn.setAttribute('aria-selected', String(active));
       });
 
+      const feedFilterKey = `${ui.feedMode}|${ui.formatFilter}|${ui.tagFilter}`;
+      if (ui.feedFilterKey !== feedFilterKey) {
+        ui.feedFilterKey = feedFilterKey;
+        ui.feedLimit = 4;
+        ui.feedThresholdTriggered = false;
+      }
+
       const banner = document.getElementById('activeTagBanner');
       if (ui.tagFilter) {
         banner.innerHTML = `
@@ -1801,13 +1808,19 @@
           ui.feedMode = 'forYou';
           ui.formatFilter = 'all';
           ui.tagFilter = '';
+          ui.feedLimit = 4;
+          ui.feedFilterKey = '';
+          ui.feedThresholdTriggered = false;
           renderFeedFormatTabs();
           renderFeed();
         });
         return;
       }
 
-      listEl.innerHTML = filtered.map(p => renderPostCard(p, 'full')).join('');
+      listEl.innerHTML = filtered
+        .slice(0, ui.feedLimit)
+        .map((p, index) => renderPostCard(p, 'full', index))
+        .join('');
       bindInteractive(listEl);
     }
 
@@ -1930,21 +1943,44 @@
       if (!post) return;
       ui.sharePostId = postId;
       const row = document.getElementById('shareAuthorsRow');
-      const others = state.authors.filter(a => a.id !== state.currentUserId);
+      const others = state.authors.filter(a => a.id !== state.currentUserId && a.userId);
       row.innerHTML = others.map(a => `
-        <button type="button" class="share-author-btn" data-send-to="${esc(a.id)}">
+        <button type="button" class="share-author-btn" data-send-to="${esc(a.userId)}">
           <span class="avatar" style="background:${a.gradient}">${esc(a.initials)}</span>
           <span class="share-author-name">${esc(a.name.split(' ')[0])}</span>
         </button>
       `).join('');
       row.querySelectorAll('[data-send-to]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const recipient = getAuthor(btn.dataset.sendTo);
-          post.shares = (post.shares || 0) + 1;
-          document.getElementById('shareSheet').classList.remove('open');
-          if (ui.screen === 'feed') renderFeed();
-          if (ui.screen === 'postDetail' && ui.activePostId) openPostDetail(ui.activePostId, true);
-          showToast(`Отправлено ${recipient ? recipient.name : ''}`);
+        btn.addEventListener('click', async () => {
+          const numericPostId = post.id.startsWith('db-') ? post.id.slice(3) : null;
+          if (!numericPostId) return showToast('Эту публикацию нельзя отправить');
+          const urlTemplate = "{% url 'posts:record-share' 0 %}";
+          btn.disabled = true;
+          try {
+            const response = await fetch(urlTemplate.replace('/0/api/share/', `/${encodeURIComponent(numericPostId)}/api/share/`), {
+              method: 'POST',
+              headers: {
+                'X-CSRFToken': csrfToken(),
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                recipient_id: Number(btn.dataset.sendTo),
+                text: document.getElementById('shareCommentInput').value.trim()
+              })
+            });
+            const result = await response.json();
+            if (!response.ok || !result.ok) throw new Error(result.error || 'Не удалось отправить публикацию');
+            post.shares = result.shares_count;
+            document.getElementById('shareCommentInput').value = '';
+            document.getElementById('shareSheet').classList.remove('open');
+            if (ui.screen === 'feed') renderFeed();
+            if (ui.screen === 'postDetail' && ui.activePostId) openPostDetail(ui.activePostId, true);
+            showToast('Публикация отправлена');
+          } catch (error) {
+            showToast(error.message || 'Не удалось отправить публикацию');
+          } finally {
+            btn.disabled = false;
+          }
         });
       });
       document.getElementById('shareSheet').classList.add('open');
@@ -2045,6 +2081,39 @@
     document.addEventListener('DOMContentLoaded', () => {
       renderFeedFormatTabs();
       renderFeed();
+
+      const appViewport = document.getElementById('appViewport');
+      appViewport.addEventListener('scroll', () => {
+        if (ui.screen !== 'feed') return;
+
+        const thirdPost = document.querySelector('#feedList [data-feed-index="2"]');
+        if (!thirdPost) {
+          ui.feedThresholdTriggered = false;
+          return;
+        }
+
+        const viewportRect = appViewport.getBoundingClientRect();
+        const postRect = thirdPost.getBoundingClientRect();
+        const thirdPostVisible = postRect.bottom > viewportRect.top && postRect.top < viewportRect.bottom;
+
+        if (!thirdPostVisible) {
+          ui.feedThresholdTriggered = false;
+          return;
+        }
+
+        const filteredCount = state.posts.filter(p => {
+          const modeOk = ui.feedMode === 'forYou' || state.followingIds.has(p.authorId);
+          const fmtOk = ui.formatFilter === 'all' || p.type === ui.formatFilter;
+          const tagOk = !ui.tagFilter || p.tags.includes(ui.tagFilter);
+          return modeOk && fmtOk && tagOk;
+        }).length;
+
+        if (!ui.feedThresholdTriggered && ui.feedLimit < filteredCount) {
+          ui.feedThresholdTriggered = true;
+          ui.feedLimit = Math.min(ui.feedLimit + 4, filteredCount);
+          renderFeed();
+        }
+      }, { passive: true });
 
       document.querySelectorAll('[data-feed-mode]').forEach(btn => {
         btn.addEventListener('click', () => {

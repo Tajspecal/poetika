@@ -98,6 +98,7 @@ class Post(models.Model):
         max_length=10,
         choices=PostType.choices,
         default=PostType.POEM,
+        db_index=True,
     )
     source = models.CharField("Источник", max_length=100, blank=True)
     tags = models.CharField("Хештеги", max_length=200, blank=True)
@@ -117,7 +118,7 @@ class Post(models.Model):
         default="none",
     )
     frame_color = models.CharField("Цвет рамки", max_length=7, default="#1C1F24")
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

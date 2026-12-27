@@ -421,26 +421,6 @@
     .theme-amber { background: linear-gradient(145deg,#F6D365,#FDA085); color: #3A2312; }
     .theme-aurora { background: linear-gradient(145deg,#134E5E,#71B280); color: #F2FAF5; }
     .theme-plum { background: linear-gradient(145deg,#41295A,#2F0743); color: #F6F0FA; }
-    .font-cormorant { font-family: 'Cormorant Garamond', serif; }
-    .font-playfair { font-family: 'Playfair Display', serif; }
-    .font-lora { font-family: 'Lora', serif; }
-    .font-marck { font-family: 'Marck Script', cursive; }
-    .font-badscript { font-family: 'Bad Script', cursive; }
-    .font-robotoslab { font-family: 'Roboto Slab', serif; }
-    .font-merri { font-family: 'Merriweather', serif; }
-    .font-ptserif { font-family: 'PT Serif', serif; }
-    .font-ebgaramond { font-family: 'EB Garamond', serif; }
-    .font-caveat { font-family: 'Caveat', cursive; }
-    .font-neucha { font-family: 'Neucha', cursive; }
-    .font-pacifico { font-family: 'Pacifico', cursive; }
-    .font-comfortaa { font-family: 'Comfortaa', cursive; }
-    .font-montserrat { font-family: 'Montserrat', sans-serif; }
-    .font-poiret { font-family: 'Poiret One', sans-serif; }
-    .font-kelly { font-family: 'Kelly Slab', serif; }
-    .font-lobster { font-family: 'Lobster', cursive; }
-    .font-amatic { font-family: 'Amatic SC', cursive; }
-    .font-ruslan { font-family: 'Ruslan Display', serif; }
-    .font-yeseva { font-family: 'Yeseva One', serif; }
     .frame-none { --fc: transparent; }
     .frame-thin { border: 1.5px solid var(--fc) !important; }
     .frame-double { border: 4px double var(--fc) !important; }

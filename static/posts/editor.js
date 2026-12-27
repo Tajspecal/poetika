@@ -85,26 +85,26 @@
   ];
   const fontCategories = ['Все', 'Засечки', 'Рукописные', 'Современные', 'Декоративные'];
   const fonts = [
-    { id: 'cormorant', name: 'Cormorant Garamond', category: 'Засечки', family: "'Cormorant Garamond', serif" },
-    { id: 'playfair', name: 'Playfair Display', category: 'Засечки', family: "'Playfair Display', serif" },
-    { id: 'lora', name: 'Lora', category: 'Засечки', family: "'Lora', serif" },
-    { id: 'robotoslab', name: 'Roboto Slab', category: 'Засечки', family: "'Roboto Slab', serif" },
-    { id: 'merri', name: 'Merriweather', category: 'Засечки', family: "'Merriweather', serif" },
-    { id: 'ptserif', name: 'PT Serif', category: 'Засечки', family: "'PT Serif', serif" },
-    { id: 'ebgaramond', name: 'EB Garamond', category: 'Засечки', family: "'EB Garamond', serif" },
-    { id: 'marck', name: 'Marck Script', category: 'Рукописные', family: "'Marck Script', cursive" },
-    { id: 'badscript', name: 'Bad Script', category: 'Рукописные', family: "'Bad Script', cursive" },
-    { id: 'caveat', name: 'Caveat', category: 'Рукописные', family: "'Caveat', cursive" },
-    { id: 'neucha', name: 'Neucha', category: 'Рукописные', family: "'Neucha', cursive" },
-    { id: 'pacifico', name: 'Pacifico', category: 'Рукописные', family: "'Pacifico', cursive" },
-    { id: 'comfortaa', name: 'Comfortaa', category: 'Современные', family: "'Comfortaa', cursive" },
-    { id: 'montserrat', name: 'Montserrat', category: 'Современные', family: "'Montserrat', sans-serif" },
-    { id: 'poiret', name: 'Poiret One', category: 'Современные', family: "'Poiret One', sans-serif" },
-    { id: 'kelly', name: 'Kelly Slab', category: 'Декоративные', family: "'Kelly Slab', serif" },
-    { id: 'lobster', name: 'Lobster', category: 'Декоративные', family: "'Lobster', cursive" },
-    { id: 'amatic', name: 'Amatic SC', category: 'Декоративные', family: "'Amatic SC', cursive" },
-    { id: 'ruslan', name: 'Ruslan Display', category: 'Декоративные', family: "'Ruslan Display', serif" },
-    { id: 'yeseva', name: 'Yeseva One', category: 'Декоративные', family: "'Yeseva One', serif" },
+    { id: 'cormorant', name: 'Cormorant Garamond', category: 'Засечки' },
+    { id: 'playfair', name: 'Playfair Display', category: 'Засечки' },
+    { id: 'lora', name: 'Lora', category: 'Засечки' },
+    { id: 'robotoslab', name: 'Roboto Slab', category: 'Засечки' },
+    { id: 'merri', name: 'Merriweather', category: 'Засечки' },
+    { id: 'ptserif', name: 'PT Serif', category: 'Засечки' },
+    { id: 'ebgaramond', name: 'EB Garamond', category: 'Засечки' },
+    { id: 'marck', name: 'Marck Script', category: 'Рукописные' },
+    { id: 'badscript', name: 'Bad Script', category: 'Рукописные' },
+    { id: 'caveat', name: 'Caveat', category: 'Рукописные' },
+    { id: 'neucha', name: 'Neucha', category: 'Рукописные' },
+    { id: 'pacifico', name: 'Pacifico', category: 'Рукописные' },
+    { id: 'comfortaa', name: 'Comfortaa', category: 'Современные' },
+    { id: 'montserrat', name: 'Montserrat', category: 'Современные' },
+    { id: 'poiret', name: 'Poiret One', category: 'Современные' },
+    { id: 'kelly', name: 'Kelly Slab', category: 'Декоративные' },
+    { id: 'lobster', name: 'Lobster', category: 'Декоративные' },
+    { id: 'amatic', name: 'Amatic SC', category: 'Декоративные' },
+    { id: 'ruslan', name: 'Ruslan Display', category: 'Декоративные' },
+    { id: 'yeseva', name: 'Yeseva One', category: 'Декоративные' },
   ];
   const fontMap = Object.fromEntries(fonts.map((item) => [item.id, item]));
   let customBackground = null;
@@ -164,13 +164,13 @@
 
     titleInput.className = `input editor-title-input font-${state.font}`;
     textInput.className = `input editor-text-input font-${state.font}`;
+    authorInput.className = `editor-author-input font-${state.font}`;
     titleInput.style.textAlign = state.titleAlign;
     textInput.style.textAlign = state.align;
     authorInput.style.textAlign = state.authorAlign;
     titleInput.style.fontSize = `${state.titleFontSize}px`;
     textInput.style.fontSize = `${state.fontSize}px`;
     authorInput.style.fontSize = `${state.authorFontSize}px`;
-    authorInput.style.fontFamily = fontMap[state.font]?.family || fontMap.cormorant.family;
 
     const selectedFormat = formatMap[state.format] || formatMap.poem;
     const formatButton = $('#formatBadgeBtn');
@@ -451,7 +451,7 @@
     const items = recentFonts.map((id) => fontMap[id]).filter(Boolean);
     row.innerHTML = `
       ${items.map((font) => `
-        <button type="button" class="quick-font-pill ${state.font === font.id ? 'active' : ''}" data-quick-font="${font.id}" style="font-family:${font.family};">${font.name.split(' ')[0]}</button>
+        <button type="button" class="quick-font-pill font-${font.id} ${state.font === font.id ? 'active' : ''}" data-quick-font="${font.id}">${font.name.split(' ')[0]}</button>
       `).join('')}
       <button type="button" class="quick-more-btn" id="quickFontMoreBtn">${moreIcon}<span>Больше</span></button>
     `;

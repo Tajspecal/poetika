@@ -4,6 +4,9 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
+from chat.models import Conversation, Message
+from interactions.models import PostShare
+
 from .models import Post
 
 User = get_user_model()
@@ -15,6 +18,44 @@ class PostProfileFlowTests(TestCase):
             username="poet",
             password="test-password",
         )
+
+    def test_sharing_post_creates_message_and_renders_it_in_chat(self):
+        recipient = User.objects.create_user(username="reader", password="test-password")
+        post = Post.objects.create(
+            author=recipient,
+            title="Тестовая осень",
+            text="Листья падают на тихую дорогу.",
+            theme="sakura",
+            font="lora",
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("posts:record-share", args=(post.pk,)),
+            data=json.dumps({"recipient_id": recipient.pk, "text": "Посмотри эту публикацию"}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["shares_count"], 1)
+        self.assertEqual(PostShare.objects.filter(post=post, user=self.user).count(), 1)
+        conversation = Conversation.objects.get(participants=self.user, messages__shared_post=post)
+        message = Message.objects.get(conversation=conversation, shared_post=post)
+        self.assertEqual(message.author, self.user)
+        self.assertEqual(message.text, "Посмотри эту публикацию")
+        self.assertEqual(set(conversation.participants.values_list("pk", flat=True)), {self.user.pk, recipient.pk})
+
+        chats_response = self.client.get(reverse("chat:chats"))
+        dialogs = json.loads(chats_response.context["db_dialogs_json"])
+        serialized_message_id = f"m{message.pk}"
+        shared_message = next(
+            item
+            for dialog in dialogs
+            for item in dialog["messages"]
+            if item["id"] == serialized_message_id
+        )
+        self.assertEqual(shared_message["sharedPost"]["title"], "Тестовая осень")
+        self.assertEqual(shared_message["sharedPost"]["font"], "lora")
 
     def test_profile_renders_format_filters_and_post_detail_link(self):
         post = Post.objects.create(
@@ -51,6 +92,17 @@ class PostProfileFlowTests(TestCase):
         self.assertContains(response, "@poet")
         self.assertContains(response, reverse("accounts:public-profile", args=("poet",)))
         self.assertNotContains(response, reverse("posts:edit", args=(post.pk,)))
+
+    def test_authenticated_post_detail_lists_real_share_recipients(self):
+        recipient = User.objects.create_user(username="reader", password="test-password")
+        post = Post.objects.create(author=self.user, title="Моя публикация", text="Текст")
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("posts:detail", args=(post.pk,)))
+
+        self.assertContains(response, 'id="detailShareDialog"')
+        self.assertContains(response, f'data-share-recipient="{recipient.pk}"')
+        self.assertContains(response, "@reader")
 
     def test_owner_detail_has_edit_and_delete_actions(self):
         post = Post.objects.create(
@@ -185,6 +237,13 @@ class PostProfileFlowTests(TestCase):
         self.assertContains(profile, "А. Автор")
         self.assertContains(profile, "frame-double")
         self.assertContains(profile, "font-caveat")
+
+        for page_name in ("posts:feed", "posts:search"):
+            page = self.client.get(reverse(page_name))
+            self.assertEqual(page.status_code, 200)
+            rendered_posts = json.loads(page.context["db_posts_json"])
+            rendered_post = next(item for item in rendered_posts if item["id"] == f"db-{post.pk}")
+            self.assertEqual(rendered_post["font"], post.font)
 
     def test_editor_rejects_invalid_colors(self):
         self.client.force_login(self.user)

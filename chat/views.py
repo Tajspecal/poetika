@@ -2,6 +2,7 @@ import json
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.db.models import Prefetch
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
@@ -12,6 +13,9 @@ from accounts.models import Profile
 from posts.models import Post
 
 from .models import Conversation, Message, Note
+
+
+User = get_user_model()
 
 
 def chat_date_label(created_at):
@@ -36,7 +40,6 @@ def chats(request):
     requested_username = request.GET.get("username")
     requested_conversation = None
     if requested_username:
-        User = get_user_model()
         other = get_object_or_404(User, username=requested_username)
         conversation = None
         if other.pk != request.user.pk:
@@ -51,18 +54,27 @@ def chats(request):
             requested_conversation = conversation
     if requested_conversation:
         requested_conversation.messages.filter(author__isnull=False).exclude(author=request.user).filter(is_read=False).update(is_read=True)
+    conversation_messages = Message.objects.select_related(
+        "author", "shared_post", "shared_post__author"
+    ).order_by("created_at")
     conversations = (
         Conversation.objects.filter(participants=request.user)
-        .prefetch_related("participants", "messages")
+        .prefetch_related(
+            Prefetch("participants", queryset=User.objects.select_related("profile")),
+            Prefetch("messages", queryset=conversation_messages),
+        )
         .distinct()
     )
     dialogs = []
     for conversation in conversations:
-        other = conversation.participants.exclude(pk=request.user.pk).first()
+        other = next(
+            (participant for participant in conversation.participants.all() if participant.pk != request.user.pk),
+            None,
+        )
         if not other:
             continue
         messages = []
-        for message in conversation.messages.select_related("author", "shared_post").all():
+        for message in conversation.messages.all():
             messages.append(
                 {
                     "id": f"m{message.pk}",
@@ -81,14 +93,20 @@ def chats(request):
                             "badge": message.shared_post.get_post_type_display(),
                             "badgeCls": f"badge-{message.shared_post.post_type}",
                             "theme": f"theme-{message.shared_post.theme}",
-                            "author": f"@{message.shared_post.author.username}",
+                            "author": message.shared_post.author_display or f"@{message.shared_post.author.username}",
+                            "font": message.shared_post.font,
+                            "align": message.shared_post.align if message.shared_post.align in {"left", "center", "right"} else "left",
+                            "fontSize": min(max(message.shared_post.font_size, 12), 36),
+                            "titleAlign": message.shared_post.title_align if message.shared_post.title_align in {"left", "center", "right"} else "center",
+                            "titleFontSize": min(max(message.shared_post.title_font_size, 14), 36),
+                            "style": message.shared_post.editor_style,
                         }
                         if message.shared_post_id else None
                     ),
                 }
             )
         name = other.first_name or other.username
-        profile = Profile.objects.filter(user=other).first()
+        profile = getattr(other, "profile", None)
         avatar_color = profile.avatar_color if profile else 1
         gradients = {
             1: "linear-gradient(135deg, #2D2926, #6C5A4B)",
@@ -143,6 +161,7 @@ def chats(request):
             },
             "text": note.text,
             "postId": f"p{note.post_id}" if note.post_id else None,
+            "expiresAt": note.expires_at.isoformat(),
         })
     quick_posts = [{
         "id": f"p{post.pk}",
@@ -167,6 +186,7 @@ def chats(request):
         "text": own_note.text if own_note else "",
         "link": f"misra.app/p/{own_note.post_id}" if own_note and own_note.post_id else "",
         "postId": f"p{own_note.post_id}" if own_note and own_note.post_id else None,
+        "expiresAt": own_note.expires_at.isoformat() if own_note else None,
     }
     return render(
         request,
@@ -204,12 +224,14 @@ def note_list(request):
             "authorId": note.author_id,
             "text": note.text,
             "postId": note.post_id,
+            "expiresAt": note.expires_at.isoformat(),
         })
     return JsonResponse({
         "ok": True,
         "own": {
             "text": own_note.text if own_note else "",
             "postId": own_note.post_id if own_note else None,
+            "expiresAt": own_note.expires_at.isoformat() if own_note else None,
         } if own_note else None,
         "notes": notes,
     })
@@ -241,7 +263,13 @@ def note_save(request):
         note.save(update_fields=["text", "post", "expires_at"])
     else:
         note = Note.objects.create(author=request.user, text=text, post=post)
-    return JsonResponse({"ok": True, "id": note.pk, "text": note.text, "postId": note.post_id})
+    return JsonResponse({
+        "ok": True,
+        "id": note.pk,
+        "text": note.text,
+        "postId": note.post_id,
+        "expiresAt": note.expires_at.isoformat(),
+    })
 
 
 @login_required

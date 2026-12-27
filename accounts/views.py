@@ -6,6 +6,7 @@ from .decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import LoginView
 from django.db import transaction
+from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -85,7 +86,14 @@ def profile_detail(request, user):
         request.user.is_authenticated
         and Follow.objects.filter(follower=request.user, following=user).exists()
     )
-    posts = user.posts.all()
+    posts = (
+        user.posts.select_related("author")
+        .prefetch_related("comments", "likes", "bookmarks")
+        .annotate(
+            likes_count=Count("likes", distinct=True),
+            comments_count=Count("comments", distinct=True),
+        )
+    )
     return render(
         request,
         "accounts/profile.html",

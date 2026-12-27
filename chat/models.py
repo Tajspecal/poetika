@@ -121,7 +121,7 @@ class Note(models.Model):
         related_name="chat_notes",
     )
     created_at = models.DateTimeField(auto_now_add=True)
-    expires_at = models.DateTimeField(default=default_note_expiry)
+    expires_at = models.DateTimeField(default=default_note_expiry, db_index=True)
 
     class Meta:
         ordering = ("-created_at",)

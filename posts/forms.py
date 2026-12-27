@@ -143,7 +143,7 @@ class PostForm(forms.ModelForm):
         return self.cleaned_data["author_display"].strip()
 
     def clean_text(self):
-        text = self.cleaned_data["text"].strip()
+        text = re.sub(r"\n{3,}", "\n\n", self.cleaned_data["text"].strip())
         if not text:
             raise forms.ValidationError("Пожалуйста, напишите текст публикации.")
         return text

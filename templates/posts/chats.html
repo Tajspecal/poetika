@@ -352,34 +352,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Вкладки фильтров: Все / Непрочитанные */
-    .filter-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .tab-pill {
-      min-height: 38px;
-      padding: 0 16px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--ink-muted);
-      font-family: var(--font-ui);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.14s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .tab-pill.active {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-    }
-
     /* Карточка со списком диалогов */
     .dialogs-card {
       background: var(--bg-surface);
@@ -1431,9 +1403,6 @@
             <span class="logo-mark" aria-hidden="true">М</span>
             <span class="logo-text">Мисра</span>
           </button>
-          <button type="button" class="header-action-btn" id="newChatBtn" aria-label="Новое сообщение" title="Новое сообщение">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
-          </button>
         </header>
 
         <main class="chats-viewport">
@@ -1449,14 +1418,6 @@
           </div>
 
           <div class="notes-row" id="notesRow" aria-label="Заметки авторов"></div>
-
-          <div class="filter-tabs" role="tablist" aria-label="Фильтр диалогов">
-            <button type="button" class="tab-pill active" data-filter="all" role="tab" aria-selected="true">Все</button>
-            <button type="button" class="tab-pill" data-filter="unread" role="tab" aria-selected="false">
-              <span>Непрочитанные</span>
-              <span id="unreadTotalBadge" style="opacity:0.75;"></span>
-            </button>
-          </div>
 
           <div id="dialogsContainer"></div>
         </main>
@@ -1648,7 +1609,7 @@
     function getLastPreview(dialog) {
       const last = dialog.messages[dialog.messages.length - 1];
       if (!last) return { text: 'История очищена', time: '' };
-      if (last.sharedPost) return { text: `Публикация: «${last.sharedPost.title}»`, time: last.time };
+      if (last.sharedPost) return { text: `Поделился(лась) публикацией: «${last.sharedPost.title}»`, time: last.time };
       return { text: last.text, time: last.time };
     }
 
@@ -1720,9 +1681,27 @@
        ЗАМЕТКИ / СТАТУСЫ
        ============================================================ */
     let draftNotePostId = null;
+    let notesExpiryTimer = null;
 
     function renderNotesRow() {
       const row = document.getElementById('notesRow');
+      const now = Date.now();
+      state.authorNotes = state.authorNotes.filter(note => {
+        const expiresAt = Date.parse(note.expiresAt || '');
+        return !Number.isFinite(expiresAt) || expiresAt > now;
+      });
+      const myNoteExpiresAt = Date.parse(state.myNote.expiresAt || '');
+      if (Number.isFinite(myNoteExpiresAt) && myNoteExpiresAt <= now) {
+        state.myNote = { text: '', link: '', postId: null, expiresAt: null };
+      }
+      clearTimeout(notesExpiryTimer);
+      const expiryTimes = [
+        ...state.authorNotes.map(note => Date.parse(note.expiresAt || '')),
+        Date.parse(state.myNote.expiresAt || '')
+      ].filter(expiresAt => Number.isFinite(expiresAt) && expiresAt > now);
+      if (expiryTimes.length) {
+        notesExpiryTimer = setTimeout(renderNotesRow, Math.min(...expiryTimes) - now);
+      }
       const hasMyNote = Boolean(state.myNote.text.trim() || state.myNote.link.trim() || state.myNote.postId);
       const myBubbleText = state.myNote.text.trim()
         ? state.myNote.text.trim()
@@ -1857,13 +1836,9 @@
        СПИСОК ДИАЛОГОВ И ОПЦИИ ЧАТА
        ============================================================ */
     function renderDialogsList() {
-      const totalUnread = state.dialogs.reduce((sum, d) => sum + d.unread, 0);
-      document.getElementById('unreadTotalBadge').textContent = totalUnread > 0 ? `(${totalUnread})` : '';
-
       const q = state.query.trim().toLowerCase();
       const sorted = [...state.dialogs].sort((a, b) => Number(b.pinned) - Number(a.pinned));
       const filtered = sorted.filter(d => {
-        if (state.filter === 'unread' && d.unread === 0) return false;
         if (!q) return true;
         const last = getLastPreview(d).text.toLowerCase();
         return (
@@ -1876,11 +1851,10 @@
 
       const container = document.getElementById('dialogsContainer');
       if (filtered.length === 0) {
-        const isUnreadEmpty = state.filter === 'unread' && !q;
         container.innerHTML = `
           <div class="empty-box">
-            <h2 class="empty-title">${isUnreadEmpty ? 'Все сообщения прочитаны' : 'Диалоги не найдены'}</h2>
-            <p class="empty-desc">${isUnreadEmpty ? 'Новые входящие сообщения появятся здесь.' : 'Попробуйте изменить запрос или сбросить фильтр.'}</p>
+            <h2 class="empty-title">Диалоги не найдены</h2>
+            <p class="empty-desc">Попробуйте изменить запрос.</p>
           </div>
         `;
         return;
@@ -2309,11 +2283,12 @@
         ` : '';
 
         const bubbleInner = m.sharedPost ? `
-          <div class="shared-post-card ${m.sharedPost.theme || ''}">
+          <div class="shared-post-card ${m.sharedPost.theme || ''}" style="${esc(m.sharedPost.style || '')}">
             <span class="format-badge ${m.sharedPost.badgeCls}">${esc(m.sharedPost.badge)}</span>
-            <h3 class="shared-post-title">${esc(m.sharedPost.title)}</h3>
-            <p class="shared-post-snippet">${esc(m.sharedPost.snippet)}</p>
+            <h3 class="shared-post-title font-${esc(m.sharedPost.font || 'cormorant')}" style="text-align:${esc(m.sharedPost.titleAlign || 'center')};font-size:${esc(m.sharedPost.titleFontSize || 18)}px">${esc(m.sharedPost.title)}</h3>
+            <p class="shared-post-snippet font-${esc(m.sharedPost.font || 'cormorant')}" style="text-align:${esc(m.sharedPost.align || 'left')};font-size:${esc(m.sharedPost.fontSize || 12)}px">${esc(m.sharedPost.snippet)}</p>
             <div class="shared-post-footer"><span>${esc(m.sharedPost.author)}</span><span>Мисра</span></div>
+            ${m.text ? `<p class="shared-post-snippet">${esc(m.text)}</p>` : ''}
             ${bubbleMeta}
           </div>
         ` : `
@@ -2614,6 +2589,7 @@
           body: JSON.stringify({ text: state.myNote.text, post_id: state.myNote.postId })
         }).then(r => r.json()).then(data => {
           if (!data.ok) { showToast(data.error || 'Не удалось сохранить заметку'); return; }
+          state.myNote.expiresAt = data.expiresAt;
           closeSheet('myNoteSheet');
           renderNotesRow();
           showToast('Заметка опубликована');
@@ -2649,19 +2625,6 @@
         searchInput.focus();
       });
 
-      /* Фильтры Все / Непрочитанные */
-      document.querySelectorAll('.tab-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.filter = btn.dataset.filter;
-          document.querySelectorAll('.tab-pill').forEach(b => {
-            const active = b.dataset.filter === state.filter;
-            b.classList.toggle('active', active);
-            b.setAttribute('aria-selected', String(active));
-          });
-          renderDialogsList();
-        });
-      });
-
       /* Композер */
       document.getElementById('composerForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -2671,7 +2634,6 @@
       });
 
       document.getElementById('logoBtn').addEventListener('click', () => showToast('Мисра — Чаты'));
-      document.getElementById('newChatBtn').addEventListener('click', () => showToast('Выбор автора для нового чата'));
       document.getElementById('navCreateBtn').addEventListener('click', () => {
         window.location.href = "{% url 'posts:create' %}";
       });

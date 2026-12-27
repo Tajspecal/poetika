@@ -1,17 +1,61 @@
 from django.contrib import messages
 import json
 from django.contrib.auth import get_user_model
-from django.db.models import Q
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import login_required
 from accounts.models import Follow, Profile
+from chat.models import Conversation, Message
 from interactions.models import Comment, PostBookmark, PostLike, PostShare
 
 from .forms import PostForm
 from .models import Post
+
+
+def serialize_post(post, liked_post_ids=None, bookmarked_post_ids=None):
+    liked_post_ids = liked_post_ids or set()
+    bookmarked_post_ids = bookmarked_post_ids or set()
+    return {
+        "id": f"db-{post.pk}",
+        "authorId": post.author.username,
+        "type": post.post_type,
+        "title": post.title,
+        "source": post.source,
+        "text": post.text,
+        "tags": post.tag_list,
+        "theme": post.theme,
+        "font": post.font,
+        "align": post.align,
+        "fontSize": post.font_size,
+        "date": post.created_at.strftime("%d.%m.%Y"),
+        "likes": getattr(post, "likes_count", len(post.likes.all())),
+        "shares": len(post.shares.all()),
+        "comments": [{
+            "id": f"c{comment.pk}",
+            "authorId": comment.author.username,
+            "text": comment.text,
+            "time": comment.created_at.strftime("%d.%m.%Y"),
+            "likes": 0,
+        } for comment in post.comments.all()],
+        "liked": post.pk in liked_post_ids,
+        "bookmarked": post.pk in bookmarked_post_ids,
+    }
+
+
+def optimized_posts():
+    return (
+        Post.objects.select_related("author")
+        .prefetch_related("comments__author", "likes", "shares", "bookmarks")
+        .annotate(
+            likes_count=Count("likes", distinct=True),
+            comments_count=Count("comments", distinct=True),
+        )
+    )
 
 
 @login_required
@@ -31,6 +75,7 @@ def feed(request):
     if request.user.is_authenticated:
         db_authors.append({
             "id": request.user.username,
+            "userId": request.user.pk,
             "name": request.user.first_name or request.user.username,
             "username": request.user.username,
             "initials": "".join(part[0] for part in (request.user.first_name or request.user.username).split()[:2]).upper(),
@@ -55,6 +100,7 @@ def feed(request):
         name = " ".join(part for part in (user.first_name, user.last_name) if part) or user.username
         db_authors.append({
             "id": user.username,
+            "userId": user.pk,
             "name": name,
             "username": user.username,
             "initials": "".join(part[0] for part in name.split()[:2]).upper(),
@@ -64,37 +110,9 @@ def feed(request):
             "following": user.following.count(),
             "is_following": user.pk in following_ids,
         })
-    for post in Post.objects.select_related("author").prefetch_related("comments__author", "likes", "shares", "bookmarks").all():
-        comments = []
-        for comment in post.comments.all():
-            comments.append({
-                "id": f"c{comment.pk}",
-                "authorId": comment.author.username,
-                "text": comment.text,
-                "time": comment.created_at.strftime("%d.%m.%Y"),
-                "likes": 0,
-            })
-        db_posts.append(
-            {
-                "id": f"db-{post.pk}",
-                "authorId": post.author.username,
-                "type": post.post_type,
-                "title": post.title,
-                "source": post.source,
-                "text": post.text,
-                "tags": post.tag_list,
-                "theme": post.theme,
-                "font": post.font,
-                "align": post.align,
-                "fontSize": post.font_size,
-                "date": post.created_at.strftime("%d.%m.%Y"),
-                "likes": post.likes.count(),
-                "shares": post.shares.count(),
-                "comments": comments,
-                "liked": post.pk in liked_post_ids,
-                "bookmarked": post.pk in bookmarked_post_ids,
-            }
-        )
+    page_obj = Paginator(optimized_posts(), 12).get_page(request.GET.get("page", 1))
+    for post in page_obj.object_list:
+        db_posts.append(serialize_post(post, liked_post_ids, bookmarked_post_ids))
     db_posts_json = json.dumps(db_posts, ensure_ascii=False).replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
     db_authors_json = json.dumps(db_authors, ensure_ascii=False).replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
     db_state = json.dumps({
@@ -111,6 +129,8 @@ def feed(request):
             "db_posts_json": db_posts_json,
             "db_authors_json": db_authors_json,
             "db_state_json": db_state,
+            "feed_has_next": page_obj.has_next(),
+            "feed_next_page": page_obj.next_page_number() if page_obj.has_next() else None,
         },
     )
 
@@ -143,40 +163,19 @@ def search(request):
             "followers": user.followers.count(),
             "following": user.following.count(),
         })
-    for post in Post.objects.select_related("author").prefetch_related("comments__author", "likes", "shares", "bookmarks").all():
-        db_posts.append({
-            "id": f"db-{post.pk}",
-            "authorId": post.author.username,
-            "type": post.post_type,
-            "title": post.title,
-            "source": post.source,
-            "text": post.text,
-            "tags": post.tag_list,
-            "theme": post.theme,
-            "font": post.font,
-            "align": post.align,
-            "fontSize": post.font_size,
-            "date": post.created_at.strftime("%d.%m.%Y"),
-            "likes": post.likes.count(),
-            "shares": post.shares.count(),
-            "comments": [{
-                "id": f"c{comment.pk}",
-                "authorId": comment.author.username,
-                "text": comment.text,
-                "time": comment.created_at.strftime("%d.%m.%Y"),
-                "likes": 0,
-            } for comment in post.comments.all()],
-            "liked": post.pk in liked_post_ids,
-            "bookmarked": post.pk in bookmarked_post_ids,
-        })
+    page_obj = Paginator(optimized_posts(), 12).get_page(request.GET.get("page", 1))
+    for post in page_obj.object_list:
+        db_posts.append(serialize_post(post, liked_post_ids, bookmarked_post_ids))
     dump = lambda value: json.dumps(value, ensure_ascii=False).replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
     return render(request, "posts/search.html", {
         "active_nav": "search",
         "db_authors_json": dump(db_authors),
         "db_posts_json": dump(db_posts),
+        "search_has_next": page_obj.has_next(),
+        "search_next_page": page_obj.next_page_number() if page_obj.has_next() else None,
         "db_state_json": dump({
             "currentUserId": request.user.username,
-            "followingIds": [get_user_model().objects.get(pk=pk).username for pk in following_ids],
+            "followingIds": list(get_user_model().objects.filter(pk__in=following_ids).values_list("username", flat=True)),
             "likedPostIds": [f"db-{pk}" for pk in liked_post_ids],
             "bookmarkedPostIds": [f"db-{pk}" for pk in bookmarked_post_ids],
         }),
@@ -184,10 +183,22 @@ def search(request):
 
 
 @login_required
+def feed_page(request):
+    liked_post_ids = set(PostLike.objects.filter(user=request.user).values_list("post_id", flat=True))
+    bookmarked_post_ids = set(PostBookmark.objects.filter(user=request.user).values_list("post_id", flat=True))
+    page_obj = Paginator(optimized_posts(), 12).get_page(request.GET.get("page", 1))
+    return JsonResponse({
+        "posts": [serialize_post(post, liked_post_ids, bookmarked_post_ids) for post in page_obj.object_list],
+        "has_next": page_obj.has_next(),
+        "next_page": page_obj.next_page_number() if page_obj.has_next() else None,
+    })
+
+
+@login_required
 def search_api(request):
     query = request.GET.get("q", "").strip()
     post_type = request.GET.get("type", "").strip()
-    posts_qs = Post.objects.select_related("author")
+    posts_qs = optimized_posts()
     if query:
         posts_qs = posts_qs.filter(
             Q(title__icontains=query)
@@ -210,6 +221,7 @@ def search_api(request):
     following_ids = set(
         Follow.objects.filter(follower=request.user).values_list("following_id", flat=True)
     )
+    page_obj = Paginator(posts_qs, 12).get_page(request.GET.get("page", 1))
     posts = [
         {
             "id": post.pk,
@@ -220,7 +232,7 @@ def search_api(request):
             "tags": post.tag_list,
             "created_at": post.created_at.isoformat(),
         }
-        for post in posts_qs[:50]
+        for post in page_obj.object_list
     ]
     profiles = [
         {
@@ -232,7 +244,12 @@ def search_api(request):
         }
         for user in profiles_qs[:50]
     ]
-    return JsonResponse({"posts": posts, "profiles": profiles})
+    return JsonResponse({
+        "posts": posts,
+        "profiles": profiles,
+        "has_next": page_obj.has_next(),
+        "next_page": page_obj.next_page_number() if page_obj.has_next() else None,
+    })
 
 
 @login_required
@@ -274,6 +291,8 @@ def post_detail(request, pk):
             "likes_count": post.likes.count(),
             "is_bookmarked": is_bookmarked,
             "shares_count": post.shares.count(),
+            "share_recipients": get_user_model().objects.exclude(pk=request.user.pk).order_by("username")[:50]
+            if request.user.is_authenticated else [],
             "active_nav": "profile",
         },
     )
@@ -320,11 +339,64 @@ def toggle_post_bookmark(request, pk):
 @require_POST
 def record_post_share(request, pk):
     post = get_object_or_404(Post, pk=pk)
-    PostShare.objects.create(post=post, user=request.user)
-    return JsonResponse({
-        "ok": True,
-        "shares": post.shares.count(),
-    })
+    try:
+        data = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        data = request.POST
+
+    recipient_id = data.get("recipient_id")
+    conversation_id = data.get("conversation_id")
+    comment = str(data.get("text", data.get("comment", ""))).strip()
+    conversation = None
+
+    if conversation_id:
+        conversation = get_object_or_404(
+            Conversation.objects.filter(participants=request.user),
+            pk=conversation_id,
+        )
+        if recipient_id:
+            recipient = get_object_or_404(get_user_model(), pk=recipient_id)
+            if recipient.pk == request.user.pk or not conversation.participants.filter(pk=recipient.pk).exists():
+                return JsonResponse({"ok": False, "error": "Получатель не состоит в этом чате."}, status=400)
+    elif recipient_id:
+        recipient = get_object_or_404(get_user_model(), pk=recipient_id)
+        if recipient.pk == request.user.pk:
+            return JsonResponse({"ok": False, "error": "Нельзя отправить публикацию самому себе."}, status=400)
+        candidates = (
+            Conversation.objects.filter(participants=request.user)
+            .filter(participants=recipient)
+            .distinct()
+            .prefetch_related("participants")
+        )
+        conversation = next(
+            (
+                candidate
+                for candidate in candidates
+                if set(candidate.participants.values_list("pk", flat=True))
+                == {request.user.pk, recipient.pk}
+            ),
+            None,
+        )
+
+    with transaction.atomic():
+        PostShare.objects.create(post=post, user=request.user)
+        if recipient_id and conversation is None:
+            conversation = Conversation.objects.create()
+            conversation.participants.add(request.user, recipient)
+        if conversation:
+            Message.objects.create(
+                conversation=conversation,
+                author=request.user,
+                text=comment,
+                shared_post=post,
+            )
+            conversation.save(update_fields=["updated_at"])
+        shares_count = post.shares.count()
+
+    response = {"ok": True, "shares": shares_count, "shares_count": shares_count}
+    if conversation:
+        response["conversation_id"] = conversation.pk
+    return JsonResponse(response)
 
 
 @login_required

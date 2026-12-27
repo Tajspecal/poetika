@@ -2,7 +2,6 @@
 {% load static %}
 
 {% block title %}{% if editing %}Редактировать публикацию{% else %}Новая публикация{% endif %} · Мисра{% endblock %}
-{% block extra_head %}{% include "posts/editor_fonts.html" %}{% endblock %}
 {% block content %}
 <main class="editor-screen is-active" id="screen-create" data-screen="create">
   <form method="post" id="post-create-form">
@@ -180,5 +179,5 @@
     <div hidden>{{ form.post_type }}</div>
   </form>
 </main>
-<script src="{% static 'posts/editor.js' %}?v=20261220-2" defer></script>
+<script src="{% static 'posts/editor.js' %}?v=20261227-1" defer></script>
 {% endblock %}

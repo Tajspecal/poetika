@@ -10,6 +10,20 @@
   </header>
 
   <section class="card stack settings-card" aria-label="Настройки аккаунта">
+    <form method="post" action="{% url 'accounts:set-language' %}" class="settings-language">
+      {% csrf_token %}
+      <label class="row-btn language-row" for="language-select">
+        <span class="settings-row__content">
+          <strong>Язык интерфейса</strong>
+          <small>Выберите язык приложения</small>
+        </span>
+        <select id="language-select" name="language" aria-label="Язык интерфейса">
+          {% for code, label in language_choices %}
+            <option value="{{ code }}"{% if interface_language == code %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </form>
     <form method="post" action="{% url 'accounts:logout' %}" class="settings-logout">
       {% csrf_token %}
       <button class="row-btn" type="submit">

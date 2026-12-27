@@ -1,6 +1,6 @@
 {% load static %}
 <!doctype html>
-<html lang="ru">
+<html lang="{{ request.session.interface_language|default:'ru' }}" dir="{% if request.session.interface_language == 'fa' %}rtl{% else %}ltr{% endif %}" data-interface-catalog="{% static 'accounts/interface_text.json' %}?v=20261227-2">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,9 +8,10 @@
   <title>{% block title %}Мисра{% endblock %}</title>
   {% include "posts/editor_fonts.html" %}
   {% block extra_head %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'accounts/accounts.css' %}?v=20261226-1">
+  <link rel="stylesheet" href="{% static 'accounts/accounts.css' %}?v=20261227-4">
   <link rel="stylesheet" href="{% static 'accounts/post-fonts.css' %}?v=20261227-1">
-  <script src="{% static 'accounts/app.js' %}" defer></script>
+  <script src="{% static 'accounts/i18n.js' %}?v=20261227-3" defer></script>
+  <script src="{% static 'accounts/app.js' %}?v=20261227-3" defer></script>
 </head>
 <body>
 <div class="app">

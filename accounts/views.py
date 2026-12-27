@@ -34,6 +34,8 @@ class AccountLoginView(LoginView):
         response = super().form_valid(form)
         if not form.cleaned_data.get("remember"):
             self.request.session.set_expiry(0)
+        profile, _ = Profile.objects.get_or_create(user=form.get_user())
+        self.request.session["interface_language"] = profile.language
         return response
 
 
@@ -49,6 +51,7 @@ def register(request):
                 Profile.objects.create(user=user)
             messages.success(request, "Аккаунт создан. Добро пожаловать!")
             login(request, user)
+            request.session["interface_language"] = "ru"
             return redirect("accounts:my-profile")
     else:
         form = RegistrationForm()
@@ -63,6 +66,9 @@ def my_profile(request):
 
 @login_required
 def settings_view(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    request.session["interface_language"] = profile.language
+    request.session.modified = True
     return render(
         request,
         "accounts/settings.html",
@@ -70,8 +76,26 @@ def settings_view(request):
             "active_nav": "profile",
             "password_form": PasswordChangeForm(request.user),
             "delete_form": AccountDeleteForm(request.user),
+            "interface_language": request.session.get("interface_language", profile.language),
+            "language_choices": Profile.LANGUAGE_CHOICES,
         },
     )
+
+
+@login_required
+@require_POST
+def set_language(request):
+    language = request.POST.get("language")
+    valid_languages = {code for code, _label in Profile.LANGUAGE_CHOICES}
+    if language not in valid_languages:
+        return redirect("accounts:settings")
+
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    profile.language = language
+    profile.save(update_fields=["language"])
+    request.session["interface_language"] = language
+    messages.success(request, "Язык интерфейса изменён.")
+    return redirect("accounts:settings")
 
 
 def public_profile(request, username):
@@ -82,6 +106,8 @@ def public_profile(request, username):
 def profile_detail(request, user):
     profile, _ = Profile.objects.get_or_create(user=user)
     is_own_profile = request.user.is_authenticated and request.user.pk == user.pk
+    if is_own_profile:
+        request.session["interface_language"] = profile.language
     is_following = (
         request.user.is_authenticated
         and Follow.objects.filter(follower=request.user, following=user).exists()
@@ -163,6 +189,8 @@ def change_password(request):
             "delete_form": AccountDeleteForm(request.user),
             "active_nav": "profile",
             "open_password_form": True,
+            "interface_language": request.session.get("interface_language", "ru"),
+            "language_choices": Profile.LANGUAGE_CHOICES,
         },
         status=400,
     )
@@ -186,6 +214,8 @@ def delete_account(request):
             "open_delete_modal": True,
             "password_form": PasswordChangeForm(request.user),
             "active_nav": "profile",
+            "interface_language": request.session.get("interface_language", "ru"),
+            "language_choices": Profile.LANGUAGE_CHOICES,
         },
         status=400,
     )

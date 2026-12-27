@@ -298,3 +298,21 @@ class AccountFlowTests(TestCase):
         self.assertContains(response, "Безопасность")
         self.assertContains(response, "Сменить пароль")
         self.assertContains(response, "Удалить аккаунт")
+
+    def test_language_can_be_changed_in_settings(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("accounts:set-language"),
+            {"language": "en"},
+        )
+
+        self.assertRedirects(response, reverse("accounts:settings"))
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.language, "en")
+        self.assertEqual(self.client.session["interface_language"], "en")
+        for page_name in ("posts:feed", "posts:search", "chat:chats"):
+            with self.subTest(page=page_name):
+                page = self.client.get(reverse(page_name))
+                self.assertContains(page, '<html lang="en" dir="ltr"')
+                self.assertContains(page, "accounts/i18n.js")

@@ -4,6 +4,12 @@ from django.conf import settings
 
 class Profile(models.Model):
     AVATAR_COLORS = [(number, f"Цвет {number}") for number in range(1, 7)]
+    LANGUAGE_CHOICES = (
+        ("ru", "Русский"),
+        ("en", "English"),
+        ("tg", "Тоҷикӣ"),
+        ("fa", "فارسی"),
+    )
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -16,6 +22,12 @@ class Profile(models.Model):
         "Цвет аватара",
         choices=AVATAR_COLORS,
         default=1,
+    )
+    language = models.CharField(
+        "Язык интерфейса",
+        max_length=2,
+        choices=LANGUAGE_CHOICES,
+        default="ru",
     )
 
     def __str__(self):

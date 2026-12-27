@@ -2,6 +2,13 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+  const languageSelect = $('#language-select');
+  if (languageSelect) {
+    languageSelect.addEventListener('change', () => {
+      languageSelect.closest('form')?.submit();
+    });
+  }
+
   const postDeleteForm = $('#post-delete-form');
   if (postDeleteForm) {
     postDeleteForm.addEventListener('submit', (event) => {

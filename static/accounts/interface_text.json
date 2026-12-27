@@ -1,0 +1,3267 @@
+{
+  "meta": {
+    "description": "Текстовые строки пользовательского интерфейса",
+    "defaultLanguage": "ru",
+    "languages": [
+      "ru",
+      "en",
+      "tg",
+      "fa"
+    ],
+    "count": 271
+  },
+  "entries": [
+    {
+      "key": "text_ecff92bde61e",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 8,
+      "translations": {
+        "ru": "Удалить эту публикацию? Это действие нельзя отменить.",
+        "en": "Delete this post? This action cannot be undone.",
+        "tg": "Ин нашрро нест мекунед? Ин амалро бозгардондан имкон надорад.",
+        "fa": "این پست حذف شود؟ این کار قابل بازگشت نیست."
+      }
+    },
+    {
+      "key": "text_07fefc08dae6",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 21,
+      "translations": {
+        "ru": "Показать пароль",
+        "en": "Show password",
+        "tg": "Нишон додани рамз",
+        "fa": "نمایش رمز عبور"
+      }
+    },
+    {
+      "key": "text_8992c9df0b57",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 30,
+      "translations": {
+        "ru": "Скрыть пароль",
+        "en": "Hide password",
+        "tg": "Пинҳон кардани рамз",
+        "fa": "پنهان کردن رمز عبور"
+      }
+    },
+    {
+      "key": "text_b8c88315e178",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 98,
+      "translations": {
+        "ru": "Предпросмотр аватара",
+        "en": "Avatar preview",
+        "tg": "Пешнамоиши аватар",
+        "fa": "پیش‌نمایش تصویر نمایه"
+      }
+    },
+    {
+      "key": "text_66c3b01a5666",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 98,
+      "translations": {
+        "ru": "Текущий аватар",
+        "en": "Current avatar",
+        "tg": "Аватари ҷорӣ",
+        "fa": "تصویر نمایهٔ فعلی"
+      }
+    },
+    {
+      "key": "text_f182ac908668",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 111,
+      "translations": {
+        "ru": "Вернуть фото",
+        "en": "Restore photo",
+        "tg": "Барқарор кардани акс",
+        "fa": "بازگرداندن عکس"
+      }
+    },
+    {
+      "key": "text_ade894857489",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 111,
+      "translations": {
+        "ru": "Удалить фото",
+        "en": "Remove photo",
+        "tg": "Нест кардани акс",
+        "fa": "حذف عکس"
+      }
+    },
+    {
+      "key": "text_39188718e0b8",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 227,
+      "translations": {
+        "ru": "Не удалось открыть это изображение. Выберите другое фото.",
+        "en": "Couldn't open this image. Choose another photo.",
+        "tg": "Ин тасвирро кушода нашуд. Акси дигареро интихоб кунед.",
+        "fa": "باز کردن این تصویر ممکن نشد. عکس دیگری انتخاب کنید."
+      }
+    },
+    {
+      "key": "text_7ceab093424a",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 263,
+      "translations": {
+        "ru": "Выберите файл изображения.",
+        "en": "Choose an image file.",
+        "tg": "Файли тасвирро интихоб кунед.",
+        "fa": "یک فایل تصویری انتخاب کنید."
+      }
+    },
+    {
+      "key": "text_416975194f0e",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 313,
+      "translations": {
+        "ru": "Не удалось обработать фото. Попробуйте выбрать другое.",
+        "en": "Couldn't process the photo. Try choosing another one.",
+        "tg": "Аксро коркард карда нашуд. Акси дигареро интихоб кунед.",
+        "fa": "پردازش عکس ممکن نشد. عکس دیگری را امتحان کنید."
+      }
+    },
+    {
+      "key": "text_96d294cc5f91",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 345,
+      "translations": {
+        "ru": "Браузер не поддерживает кадрирование фото. Обновите браузер и попробуйте снова.",
+        "en": "Your browser doesn't support photo cropping. Update your browser and try again.",
+        "tg": "Браузери шумо буриши аксро дастгирӣ намекунад. Браузерро навсозӣ кунед ва аз нав кӯшиш намоед.",
+        "fa": "مرورگر شما از برش عکس پشتیبانی نمی‌کند. مرورگر را به‌روز کنید و دوباره امتحان کنید."
+      }
+    },
+    {
+      "key": "text_91255236613e",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 377,
+      "translations": {
+        "ru": "Пока нет стихов",
+        "en": "No poems yet",
+        "tg": "Ҳоло шеър нест",
+        "fa": "هنوز شعری نیست"
+      }
+    },
+    {
+      "key": "text_173521ed7fb6",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 378,
+      "translations": {
+        "ru": "Пока нет песен",
+        "en": "No songs yet",
+        "tg": "Ҳоло суруд нест",
+        "fa": "هنوز ترانه‌ای نیست"
+      }
+    },
+    {
+      "key": "text_b23f31045931",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 379,
+      "translations": {
+        "ru": "Пока нет цитат",
+        "en": "No quotes yet",
+        "tg": "Ҳоло иқтибос нест",
+        "fa": "هنوز نقل‌قولی نیست"
+      }
+    },
+    {
+      "key": "text_a4e4205d8fe3",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 380,
+      "translations": {
+        "ru": "Пока нет прозы",
+        "en": "No prose yet",
+        "tg": "Ҳоло наср нест",
+        "fa": "هنوز نثری نیست"
+      }
+    },
+    {
+      "key": "text_9802aba81b4b",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 402,
+      "translations": {
+        "ru": "Здесь появятся ваши стихи",
+        "en": "Your poems will appear here",
+        "tg": "Шеърҳои шумо дар ин ҷо пайдо мешаванд",
+        "fa": "شعرهای شما اینجا نمایش داده می‌شوند"
+      }
+    },
+    {
+      "key": "text_d868ca35e9bf",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 404,
+      "translations": {
+        "ru": "Создайте свою первую карточку со стихами, песней, цитатой или прозой.",
+        "en": "Create your first card with a poem, song, quote or prose.",
+        "tg": "Аввалин корти худро бо шеър, суруд, иқтибос ё наср созед.",
+        "fa": "اولین کارت خود را با شعر، ترانه، نقل‌قول یا نثر بسازید."
+      }
+    },
+    {
+      "key": "text_307fc1ed4edc",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 406,
+      "translations": {
+        "ru": "Пока нет публикаций",
+        "en": "No posts yet",
+        "tg": "Ҳоло нашр нест",
+        "fa": "هنوز پستی نیست"
+      }
+    },
+    {
+      "key": "text_9ddb54adf3f5",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 407,
+      "translations": {
+        "ru": "Автор ещё не добавил публикации.",
+        "en": "The author hasn't added any posts yet.",
+        "tg": "Муаллиф ҳоло чизе нашр накардааст.",
+        "fa": "نویسنده هنوز پستی اضافه نکرده است."
+      }
+    },
+    {
+      "key": "text_47bed878d045",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 411,
+      "translations": {
+        "ru": "Попробуйте создать новую публикацию в этом формате.",
+        "en": "Try creating a new post in this format.",
+        "tg": "Дар ин шакл нашри нав эҷод кунед.",
+        "fa": "یک پست جدید در این قالب بسازید."
+      }
+    },
+    {
+      "key": "text_b204674b8779",
+      "kind": "javascript_string",
+      "source": "static/accounts/app.js",
+      "line": 412,
+      "translations": {
+        "ru": "Автор ещё не добавил записи в этом формате.",
+        "en": "The author hasn't added anything in this format yet.",
+        "tg": "Муаллиф ҳоло дар ин шакл чизе нашр накардааст.",
+        "fa": "نویسنده هنوز چیزی در این قالب اضافه نکرده است."
+      }
+    },
+    {
+      "key": "text_234f9d69df59",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 28,
+      "translations": {
+        "ru": "Стих",
+        "en": "Poem",
+        "tg": "Шеър",
+        "fa": "شعر"
+      }
+    },
+    {
+      "key": "text_d1027ac88be8",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 29,
+      "translations": {
+        "ru": "Песня",
+        "en": "Song",
+        "tg": "Суруд",
+        "fa": "ترانه"
+      }
+    },
+    {
+      "key": "text_91789239325d",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 30,
+      "translations": {
+        "ru": "Цитата",
+        "en": "Quote",
+        "tg": "Иқтибос",
+        "fa": "نقل‌قول"
+      }
+    },
+    {
+      "key": "text_9c685577453c",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 31,
+      "translations": {
+        "ru": "Проза",
+        "en": "Prose",
+        "tg": "Наср",
+        "fa": "نثر"
+      }
+    },
+    {
+      "key": "text_fd08da7a630b",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 34,
+      "translations": {
+        "ru": "Все",
+        "en": "All",
+        "tg": "Ҳама",
+        "fa": "همه"
+      }
+    },
+    {
+      "key": "text_bc3d043e651d",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 34,
+      "translations": {
+        "ru": "Градиенты",
+        "en": "Gradients",
+        "tg": "Градиентҳо",
+        "fa": "گرادیان‌ها"
+      }
+    },
+    {
+      "key": "text_23ec44261ffb",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 34,
+      "translations": {
+        "ru": "Пастель",
+        "en": "Pastel",
+        "tg": "Пастел",
+        "fa": "پاستلی"
+      }
+    },
+    {
+      "key": "text_bc1968218d85",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 34,
+      "translations": {
+        "ru": "Светлые",
+        "en": "Light",
+        "tg": "Равшан",
+        "fa": "روشن"
+      }
+    },
+    {
+      "key": "text_eb58e5a01e1e",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 34,
+      "translations": {
+        "ru": "Тёмные",
+        "en": "Dark",
+        "tg": "Торик",
+        "fa": "تیره"
+      }
+    },
+    {
+      "key": "text_bfdf1557bde4",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 36,
+      "translations": {
+        "ru": "Пергамент",
+        "en": "Parchment",
+        "tg": "Пергамент",
+        "fa": "پوست‌نوشته"
+      }
+    },
+    {
+      "key": "text_ed231885ea04",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 37,
+      "translations": {
+        "ru": "Минимал",
+        "en": "Minimal",
+        "tg": "Минималӣ",
+        "fa": "مینیمال"
+      }
+    },
+    {
+      "key": "text_0cfbe80b33f2",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 38,
+      "translations": {
+        "ru": "Слоновая",
+        "en": "Ivory",
+        "tg": "Оҷӣ",
+        "fa": "عاجی"
+      }
+    },
+    {
+      "key": "text_5a718e5ffafc",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 39,
+      "translations": {
+        "ru": "Лён",
+        "en": "Linen",
+        "tg": "Катон",
+        "fa": "کتان"
+      }
+    },
+    {
+      "key": "text_3f6f9c70a79e",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 40,
+      "translations": {
+        "ru": "Бумага",
+        "en": "Paper",
+        "tg": "Коғаз",
+        "fa": "کاغذ"
+      }
+    },
+    {
+      "key": "text_98bba5ede0ce",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 41,
+      "translations": {
+        "ru": "Песок",
+        "en": "Sand",
+        "tg": "Рег",
+        "fa": "شن"
+      }
+    },
+    {
+      "key": "text_9baf54daedac",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 42,
+      "translations": {
+        "ru": "Ночь",
+        "en": "Night",
+        "tg": "Шаб",
+        "fa": "شب"
+      }
+    },
+    {
+      "key": "text_a0185e561e87",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 43,
+      "translations": {
+        "ru": "Изумруд",
+        "en": "Emerald",
+        "tg": "Зумуррад",
+        "fa": "زمرد"
+      }
+    },
+    {
+      "key": "text_1a287db9b2af",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 44,
+      "translations": {
+        "ru": "Графит",
+        "en": "Graphite",
+        "tg": "Графит",
+        "fa": "گرافیت"
+      }
+    },
+    {
+      "key": "text_5a635d506e1f",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 45,
+      "translations": {
+        "ru": "Бордо",
+        "en": "Burgundy",
+        "tg": "Бордо",
+        "fa": "شرابی"
+      }
+    },
+    {
+      "key": "text_f45392dcadca",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 46,
+      "translations": {
+        "ru": "Эспрессо",
+        "en": "Espresso",
+        "tg": "Эспрессо",
+        "fa": "اسپرسو"
+      }
+    },
+    {
+      "key": "text_51ec63dad8f1",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 47,
+      "translations": {
+        "ru": "Глубина",
+        "en": "Depth",
+        "tg": "Умқ",
+        "fa": "ژرفا"
+      }
+    },
+    {
+      "key": "text_d6686e651435",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 48,
+      "translations": {
+        "ru": "Сакура",
+        "en": "Sakura",
+        "tg": "Сакура",
+        "fa": "ساکورا"
+      }
+    },
+    {
+      "key": "text_7a7164238c28",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 49,
+      "translations": {
+        "ru": "Мята",
+        "en": "Mint",
+        "tg": "Пудина",
+        "fa": "نعنایی"
+      }
+    },
+    {
+      "key": "text_f03361f0b430",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 50,
+      "translations": {
+        "ru": "Лаванда",
+        "en": "Lavender",
+        "tg": "Лаванда",
+        "fa": "اسطوخودوس"
+      }
+    },
+    {
+      "key": "text_59c9567ce56e",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 51,
+      "translations": {
+        "ru": "Небо",
+        "en": "Sky",
+        "tg": "Осмон",
+        "fa": "آسمان"
+      }
+    },
+    {
+      "key": "text_77f57755f647",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 52,
+      "translations": {
+        "ru": "Персик",
+        "en": "Peach",
+        "tg": "Шафтолу",
+        "fa": "هلویی"
+      }
+    },
+    {
+      "key": "text_8305fb79e4b3",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 53,
+      "translations": {
+        "ru": "Шалфей",
+        "en": "Sage",
+        "tg": "Марямгулӣ",
+        "fa": "مریم‌گلی"
+      }
+    },
+    {
+      "key": "text_83e1e0127e9f",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 54,
+      "translations": {
+        "ru": "Закат",
+        "en": "Sunset",
+        "tg": "Ғуруб",
+        "fa": "غروب"
+      }
+    },
+    {
+      "key": "text_1e94b3ff472b",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 55,
+      "translations": {
+        "ru": "Рассвет",
+        "en": "Dawn",
+        "tg": "Субҳидам",
+        "fa": "سپیده‌دم"
+      }
+    },
+    {
+      "key": "text_e344d24a8007",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 56,
+      "translations": {
+        "ru": "Сумерки",
+        "en": "Twilight",
+        "tg": "Шомгоҳ",
+        "fa": "گرگ‌ومیش"
+      }
+    },
+    {
+      "key": "text_702e03be1ee3",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 57,
+      "translations": {
+        "ru": "Янтарь",
+        "en": "Amber",
+        "tg": "Каҳрабо",
+        "fa": "کهربا"
+      }
+    },
+    {
+      "key": "text_6ae2f9910b64",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 58,
+      "translations": {
+        "ru": "Аврора",
+        "en": "Aurora",
+        "tg": "Шафақ",
+        "fa": "شفق"
+      }
+    },
+    {
+      "key": "text_406c002bc96c",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 59,
+      "translations": {
+        "ru": "Слива",
+        "en": "Plum",
+        "tg": "Олу",
+        "fa": "آلویی"
+      }
+    },
+    {
+      "key": "text_e6af2692d29e",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 63,
+      "translations": {
+        "ru": "Без рамки",
+        "en": "No frame",
+        "tg": "Бе чорчӯба",
+        "fa": "بدون قاب"
+      }
+    },
+    {
+      "key": "text_38cb2ce35992",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 64,
+      "translations": {
+        "ru": "Тонкая",
+        "en": "Thin",
+        "tg": "Борик",
+        "fa": "نازک"
+      }
+    },
+    {
+      "key": "text_93450267afc0",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 65,
+      "translations": {
+        "ru": "Двойная",
+        "en": "Double",
+        "tg": "Дуқабата",
+        "fa": "دوخطی"
+      }
+    },
+    {
+      "key": "text_6834ff391f2a",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 66,
+      "translations": {
+        "ru": "Пунктир",
+        "en": "Dashed",
+        "tg": "Хатчадор",
+        "fa": "خط‌چین"
+      }
+    },
+    {
+      "key": "text_3ad79a5bb625",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 67,
+      "translations": {
+        "ru": "Уголки",
+        "en": "Corners",
+        "tg": "Кунҷҳо",
+        "fa": "گوشه‌ها"
+      }
+    },
+    {
+      "key": "text_197d675c999b",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 68,
+      "translations": {
+        "ru": "Классическая",
+        "en": "Classic",
+        "tg": "Классикӣ",
+        "fa": "کلاسیک"
+      }
+    },
+    {
+      "key": "text_cea5e9e1150e",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 69,
+      "translations": {
+        "ru": "Золотая",
+        "en": "Gold",
+        "tg": "Тиллоӣ",
+        "fa": "طلایی"
+      }
+    },
+    {
+      "key": "text_153bd27ffb97",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 70,
+      "translations": {
+        "ru": "Паспарту",
+        "en": "Passe-partout",
+        "tg": "Паспарту",
+        "fa": "پاسپارتو"
+      }
+    },
+    {
+      "key": "text_f666776e3230",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 71,
+      "translations": {
+        "ru": "Винтажная",
+        "en": "Vintage",
+        "tg": "Қадимӣ",
+        "fa": "قدیمی"
+      }
+    },
+    {
+      "key": "text_652d6e93be51",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 72,
+      "translations": {
+        "ru": "Тень",
+        "en": "Shadow",
+        "tg": "Соя",
+        "fa": "سایه"
+      }
+    },
+    {
+      "key": "text_836a45eaff3e",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 73,
+      "translations": {
+        "ru": "Скруглённая",
+        "en": "Rounded",
+        "tg": "Кунҷгирд",
+        "fa": "گوشه‌گرد"
+      }
+    },
+    {
+      "key": "text_9a02e440464f",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 74,
+      "translations": {
+        "ru": "Точечная",
+        "en": "Dotted",
+        "tg": "Нуқтадор",
+        "fa": "نقطه‌چین"
+      }
+    },
+    {
+      "key": "text_24587a100bd7",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 77,
+      "translations": {
+        "ru": "Чёрный",
+        "en": "Black",
+        "tg": "Сиёҳ",
+        "fa": "مشکی"
+      }
+    },
+    {
+      "key": "text_9f1325f19789",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 78,
+      "translations": {
+        "ru": "Золотой",
+        "en": "Gold",
+        "tg": "Тиллоӣ",
+        "fa": "طلایی"
+      }
+    },
+    {
+      "key": "text_52fbb60f1f71",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 79,
+      "translations": {
+        "ru": "Бронза",
+        "en": "Bronze",
+        "tg": "Биринҷӣ",
+        "fa": "برنزی"
+      }
+    },
+    {
+      "key": "text_8db0f15e2efb",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 80,
+      "translations": {
+        "ru": "Белый",
+        "en": "White",
+        "tg": "Сафед",
+        "fa": "سفید"
+      }
+    },
+    {
+      "key": "text_94805bd06c43",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 82,
+      "translations": {
+        "ru": "Бордовый",
+        "en": "Burgundy",
+        "tg": "Арғувонии сер",
+        "fa": "شرابی"
+      }
+    },
+    {
+      "key": "text_588b041c8124",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 83,
+      "translations": {
+        "ru": "Изумрудный",
+        "en": "Emerald",
+        "tg": "Зумуррадӣ",
+        "fa": "زمردی"
+      }
+    },
+    {
+      "key": "text_04954ca725e5",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 84,
+      "translations": {
+        "ru": "Синий",
+        "en": "Blue",
+        "tg": "Кабуд",
+        "fa": "آبی"
+      }
+    },
+    {
+      "key": "text_131f24908846",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 86,
+      "translations": {
+        "ru": "Декоративные",
+        "en": "Decorative",
+        "tg": "Ороишӣ",
+        "fa": "تزئینی"
+      }
+    },
+    {
+      "key": "text_7103aaf81189",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 86,
+      "translations": {
+        "ru": "Засечки",
+        "en": "Serif",
+        "tg": "Бо хатчаҳо (serif)",
+        "fa": "سریف"
+      }
+    },
+    {
+      "key": "text_46909046ac4b",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 86,
+      "translations": {
+        "ru": "Рукописные",
+        "en": "Handwritten",
+        "tg": "Дастнавис",
+        "fa": "دست‌نویس"
+      }
+    },
+    {
+      "key": "text_43ff5d42828a",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 86,
+      "translations": {
+        "ru": "Современные",
+        "en": "Modern",
+        "tg": "Муосир",
+        "fa": "مدرن"
+      }
+    },
+    {
+      "key": "text_69c1ec518b7b",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 115,
+      "translations": {
+        "ru": "Не удалось прочитать параметры пользовательского фона.",
+        "en": "Couldn't read the custom background settings.",
+        "tg": "Танзимоти заминаи шахсиро хонда нашуд.",
+        "fa": "خواندن تنظیمات پس‌زمینهٔ سفارشی ممکن نشد."
+      }
+    },
+    {
+      "key": "text_a8504d513adf",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 143,
+      "translations": {
+        "ru": "Заголовок",
+        "en": "Title",
+        "tg": "Сарлавҳа",
+        "fa": "عنوان"
+      }
+    },
+    {
+      "key": "text_93970437e20f",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 144,
+      "translations": {
+        "ru": "Текст",
+        "en": "Text",
+        "tg": "Матн",
+        "fa": "متن"
+      }
+    },
+    {
+      "key": "text_90588f3ee3c9",
+      "kind": "javascript_string",
+      "source": "static/posts/editor.js",
+      "line": 145,
+      "translations": {
+        "ru": "Автор",
+        "en": "Author",
+        "tg": "Муаллиф",
+        "fa": "نویسنده"
+      }
+    },
+    {
+      "key": "text_18ac991a854d",
+      "kind": "visible_text",
+      "source": "templates/accounts/base.html",
+      "line": 1,
+      "translations": {
+        "ru": "Мисра",
+        "en": "Misra",
+        "tg": "Мисра",
+        "fa": "مصرع"
+      }
+    },
+    {
+      "key": "text_97d8a7543067",
+      "kind": "aria-label",
+      "source": "templates/accounts/base.html",
+      "line": 19,
+      "translations": {
+        "ru": "Основная навигация",
+        "en": "Main navigation",
+        "tg": "Паймоиши асосӣ",
+        "fa": "ناوبری اصلی"
+      }
+    },
+    {
+      "key": "text_154e9402a76a",
+      "kind": "visible_text",
+      "source": "templates/accounts/base.html",
+      "line": 24,
+      "translations": {
+        "ru": "Лента",
+        "en": "Feed",
+        "tg": "Лента",
+        "fa": "خوراک"
+      }
+    },
+    {
+      "key": "text_6433b522a1d7",
+      "kind": "visible_text",
+      "source": "templates/accounts/base.html",
+      "line": 27,
+      "translations": {
+        "ru": "Поиск",
+        "en": "Search",
+        "tg": "Ҷустуҷӯ",
+        "fa": "جستجو"
+      }
+    },
+    {
+      "key": "text_84370a209727",
+      "kind": "visible_text",
+      "source": "templates/accounts/base.html",
+      "line": 30,
+      "translations": {
+        "ru": "Создать",
+        "en": "Create",
+        "tg": "Эҷод",
+        "fa": "ساختن"
+      }
+    },
+    {
+      "key": "text_3ba5efad4cd4",
+      "kind": "visible_text",
+      "source": "templates/accounts/base.html",
+      "line": 33,
+      "translations": {
+        "ru": "Чаты",
+        "en": "Chats",
+        "tg": "Чатҳо",
+        "fa": "گفتگوها"
+      }
+    },
+    {
+      "key": "text_eb0b9b0d9010",
+      "kind": "visible_text",
+      "source": "templates/accounts/base.html",
+      "line": 36,
+      "translations": {
+        "ru": "Профиль",
+        "en": "Profile",
+        "tg": "Профил",
+        "fa": "نمایه"
+      }
+    },
+    {
+      "key": "text_4eb8e61f46f0",
+      "kind": "visible_text",
+      "source": "templates/accounts/connections.html",
+      "line": 1,
+      "translations": {
+        "ru": "@ · Подписки · Мисра",
+        "en": "@ · Following · Misra",
+        "tg": "@ · Обунаҳо · Мисра",
+        "fa": "@ · دنبال‌شده‌ها · مصرع"
+      }
+    },
+    {
+      "key": "text_bba996140bec",
+      "kind": "visible_text",
+      "source": "templates/accounts/connections.html",
+      "line": 7,
+      "translations": {
+        "ru": "@ Назад",
+        "en": "@ Back",
+        "tg": "@ Бозгашт",
+        "fa": "@ بازگشت"
+      }
+    },
+    {
+      "key": "text_9264634dbc30",
+      "kind": "aria-label",
+      "source": "templates/accounts/connections.html",
+      "line": 7,
+      "translations": {
+        "ru": "Назад в профиль",
+        "en": "Back to profile",
+        "tg": "Бозгашт ба профил",
+        "fa": "بازگشت به نمایه"
+      }
+    },
+    {
+      "key": "text_ea9ec52abf59",
+      "kind": "aria-label",
+      "source": "templates/accounts/connections.html",
+      "line": 12,
+      "translations": {
+        "ru": "Подписчики и подписки",
+        "en": "Followers and following",
+        "tg": "Обуначиён ва обунаҳо",
+        "fa": "دنبال‌کنندگان و دنبال‌شده‌ها"
+      }
+    },
+    {
+      "key": "text_c315f5fb06de",
+      "kind": "visible_text",
+      "source": "templates/accounts/connections.html",
+      "line": 14,
+      "translations": {
+        "ru": "Подписчики",
+        "en": "Followers",
+        "tg": "Обуначиён",
+        "fa": "دنبال‌کنندگان"
+      }
+    },
+    {
+      "key": "text_9f52d47392aa",
+      "kind": "visible_text",
+      "source": "templates/accounts/connections.html",
+      "line": 17,
+      "translations": {
+        "ru": "Подписки",
+        "en": "Following",
+        "tg": "Обунаҳо",
+        "fa": "دنبال‌شده‌ها"
+      }
+    },
+    {
+      "key": "text_2c3b582fefd0",
+      "kind": "aria-label",
+      "source": "templates/accounts/connections.html",
+      "line": 34,
+      "translations": {
+        "ru": "Удалить подписчика @{{ person.user.username }}",
+        "en": "Remove follower @{{ person.user.username }}",
+        "tg": "Нест кардани обуначӣ @{{ person.user.username }}",
+        "fa": "حذف دنبال‌کننده @{{ person.user.username }}"
+      }
+    },
+    {
+      "key": "text_cc3b88ef04f6",
+      "kind": "visible_text",
+      "source": "templates/accounts/connections.html",
+      "line": 44,
+      "translations": {
+        "ru": "Пока нет подписчиков",
+        "en": "No followers yet",
+        "tg": "Ҳоло обуначӣ нест",
+        "fa": "هنوز دنبال‌کننده‌ای نیست"
+      }
+    },
+    {
+      "key": "text_6ca219057fcc",
+      "kind": "visible_text",
+      "source": "templates/accounts/connections.html",
+      "line": 65,
+      "translations": {
+        "ru": "Нет подписок",
+        "en": "Not following anyone",
+        "tg": "Обуна нест",
+        "fa": "کسی دنبال نمی‌شود"
+      }
+    },
+    {
+      "key": "text_d4be104fe2ba",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 1,
+      "translations": {
+        "ru": "Вернуть фото Удалить фото",
+        "en": "Restore photo Remove photo",
+        "tg": "Барқарор кардани акс Нест кардани акс",
+        "fa": "بازگرداندن عکس حذف عکس"
+      }
+    },
+    {
+      "key": "text_bef68cf09a1b",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 1,
+      "translations": {
+        "ru": "Редактировать профиль · Мисра",
+        "en": "Edit profile · Misra",
+        "tg": "Таҳрири профил · Мисра",
+        "fa": "ویرایش نمایه · مصرع"
+      }
+    },
+    {
+      "key": "text_0755f11f125b",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 3,
+      "translations": {
+        "ru": "Редактировать профиль",
+        "en": "Edit profile",
+        "tg": "Таҳрири профил",
+        "fa": "ویرایش نمایه"
+      }
+    },
+    {
+      "key": "text_f6dab074d7bb",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 7,
+      "translations": {
+        "ru": "Назад",
+        "en": "Back",
+        "tg": "Бозгашт",
+        "fa": "بازگشت"
+      }
+    },
+    {
+      "key": "text_759783add0dd",
+      "kind": "aria-label",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 22,
+      "translations": {
+        "ru": "Изменить фото профиля",
+        "en": "Change profile photo",
+        "tg": "Иваз кардани акси профил",
+        "fa": "تغییر عکس نمایه"
+      }
+    },
+    {
+      "key": "text_98913dc47374",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 27,
+      "translations": {
+        "ru": "Так вас увидят другие читатели",
+        "en": "This is how other readers will see you",
+        "tg": "Хонандагони дигар шуморо чунин мебинанд",
+        "fa": "دیگر خوانندگان شما را این‌گونه می‌بینند"
+      }
+    },
+    {
+      "key": "text_aee78fe86022",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 37,
+      "translations": {
+        "ru": "Имя",
+        "en": "Name",
+        "tg": "Ном",
+        "fa": "نام"
+      }
+    },
+    {
+      "key": "text_312416bd6b59",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 43,
+      "translations": {
+        "ru": "О себе",
+        "en": "About me",
+        "tg": "Дар бораи худ",
+        "fa": "درباره من"
+      }
+    },
+    {
+      "key": "text_b4091ab7a740",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 50,
+      "translations": {
+        "ru": "Цвет аватара",
+        "en": "Avatar color",
+        "tg": "Ранги аватар",
+        "fa": "رنگ تصویر نمایه"
+      }
+    },
+    {
+      "key": "text_4864057d626a",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 62,
+      "translations": {
+        "ru": "Сохранить",
+        "en": "Save",
+        "tg": "Нигоҳ доштан",
+        "fa": "ذخیره"
+      }
+    },
+    {
+      "key": "text_0ec753be8df9",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 63,
+      "translations": {
+        "ru": "Отмена",
+        "en": "Cancel",
+        "tg": "Бекор кардан",
+        "fa": "لغو"
+      }
+    },
+    {
+      "key": "text_db94e6b353be",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 68,
+      "translations": {
+        "ru": "Кадрировать фото",
+        "en": "Crop photo",
+        "tg": "Буридани акс",
+        "fa": "برش عکس"
+      }
+    },
+    {
+      "key": "text_f1383614c12e",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 69,
+      "translations": {
+        "ru": "Переместите фото и настройте масштаб",
+        "en": "Move the photo and adjust the zoom",
+        "tg": "Аксро ҷойиваз кунед ва миқёсро танзим намоед",
+        "fa": "عکس را جابه‌جا کنید و بزرگ‌نمایی را تنظیم کنید"
+      }
+    },
+    {
+      "key": "text_97f7aef33968",
+      "kind": "aria-label",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 70,
+      "translations": {
+        "ru": "Предпросмотр кадрирования",
+        "en": "Crop preview",
+        "tg": "Пешнамоиши буриш",
+        "fa": "پیش‌نمایش برش"
+      }
+    },
+    {
+      "key": "text_0062a60513a1",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 74,
+      "translations": {
+        "ru": "Масштаб",
+        "en": "Zoom",
+        "tg": "Миқёс",
+        "fa": "بزرگ‌نمایی"
+      }
+    },
+    {
+      "key": "text_768af677624e",
+      "kind": "visible_text",
+      "source": "templates/accounts/edit_profile.html",
+      "line": 79,
+      "translations": {
+        "ru": "Применить",
+        "en": "Apply",
+        "tg": "Татбиқ кардан",
+        "fa": "اعمال"
+      }
+    },
+    {
+      "key": "text_2ecbe94cf81b",
+      "kind": "visible_text",
+      "source": "templates/accounts/login.html",
+      "line": 1,
+      "translations": {
+        "ru": "Вход · Мисра",
+        "en": "Log in · Misra",
+        "tg": "Воридшавӣ · Мисра",
+        "fa": "ورود · مصرع"
+      }
+    },
+    {
+      "key": "text_a32a51182693",
+      "kind": "visible_text",
+      "source": "templates/accounts/login.html",
+      "line": 3,
+      "translations": {
+        "ru": "М",
+        "en": "M",
+        "tg": "М",
+        "fa": "م"
+      }
+    },
+    {
+      "key": "text_c72db9bef759",
+      "kind": "visible_text",
+      "source": "templates/accounts/login.html",
+      "line": 8,
+      "translations": {
+        "ru": "С возвращением",
+        "en": "Welcome back",
+        "tg": "Хуш омадед боз",
+        "fa": "خوش برگشتید"
+      }
+    },
+    {
+      "key": "text_b4b4bfc79e03",
+      "kind": "visible_text",
+      "source": "templates/accounts/login.html",
+      "line": 9,
+      "translations": {
+        "ru": "Войдите, чтобы продолжить писать",
+        "en": "Log in to keep writing",
+        "tg": "Барои идомаи навиштан ворид шавед",
+        "fa": "برای ادامهٔ نوشتن وارد شوید"
+      }
+    },
+    {
+      "key": "text_e2d97c93ec4e",
+      "kind": "visible_text",
+      "source": "templates/accounts/login.html",
+      "line": 16,
+      "translations": {
+        "ru": "Логин",
+        "en": "Username",
+        "tg": "Логин",
+        "fa": "نام کاربری"
+      }
+    },
+    {
+      "key": "text_14f7c63cc128",
+      "kind": "visible_text",
+      "source": "templates/accounts/login.html",
+      "line": 24,
+      "translations": {
+        "ru": "Пароль",
+        "en": "Password",
+        "tg": "Рамз",
+        "fa": "رمز عبور"
+      }
+    },
+    {
+      "key": "text_2be9a47f262e",
+      "kind": "visible_text",
+      "source": "templates/accounts/login.html",
+      "line": 28,
+      "translations": {
+        "ru": "Запомнить меня",
+        "en": "Remember me",
+        "tg": "Маро дар ёд дор",
+        "fa": "مرا به خاطر بسپار"
+      }
+    },
+    {
+      "key": "text_939e95a11ddd",
+      "kind": "visible_text",
+      "source": "templates/accounts/login.html",
+      "line": 29,
+      "translations": {
+        "ru": "Войти",
+        "en": "Log in",
+        "tg": "Ворид шудан",
+        "fa": "ورود"
+      }
+    },
+    {
+      "key": "text_2e42751836d4",
+      "kind": "visible_text",
+      "source": "templates/accounts/login.html",
+      "line": 31,
+      "translations": {
+        "ru": "Зарегистрироваться",
+        "en": "Sign up",
+        "tg": "Сабти ном кардан",
+        "fa": "ثبت‌نام"
+      }
+    },
+    {
+      "key": "text_73da7befc118",
+      "kind": "visible_text",
+      "source": "templates/accounts/login.html",
+      "line": 31,
+      "translations": {
+        "ru": "Нет аккаунта?",
+        "en": "No account?",
+        "tg": "Ҳисоб надоред?",
+        "fa": "حساب ندارید؟"
+      }
+    },
+    {
+      "key": "text_28ec722319d6",
+      "kind": "visible_text",
+      "source": "templates/accounts/profile.html",
+      "line": 1,
+      "translations": {
+        "ru": "· Мисра",
+        "en": "· Misra",
+        "tg": "· Мисра",
+        "fa": "· مصرع"
+      }
+    },
+    {
+      "key": "text_65e4de2cbbdc",
+      "kind": "visible_text",
+      "source": "templates/accounts/profile.html",
+      "line": 1,
+      "translations": {
+        "ru": "Здесь появятся ваши стихи Пока нет публикаций",
+        "en": "Your poems will appear here No posts yet",
+        "tg": "Шеърҳои шумо дар ин ҷо пайдо мешаванд Ҳоло нашр нест",
+        "fa": "شعرهای شما اینجا نمایش داده می‌شوند هنوز پستی نیست"
+      }
+    },
+    {
+      "key": "text_d264be2dc19c",
+      "kind": "visible_text",
+      "source": "templates/accounts/profile.html",
+      "line": 1,
+      "translations": {
+        "ru": "Отписаться Подписаться",
+        "en": "Unfollow Follow",
+        "tg": "Бекор кардани обуна Обуна шудан",
+        "fa": "لغو دنبال کردن دنبال کردن"
+      }
+    },
+    {
+      "key": "text_e7499153cf35",
+      "kind": "visible_text",
+      "source": "templates/accounts/profile.html",
+      "line": 1,
+      "translations": {
+        "ru": "Расскажите о себе — добавьте пару строк в профиль.",
+        "en": "Tell us about yourself — add a few lines to your profile.",
+        "tg": "Дар бораи худ нақл кунед — ба профил чанд сатр илова намоед.",
+        "fa": "از خودتان بگویید — چند خط به نمایه‌تان اضافه کنید."
+      }
+    },
+    {
+      "key": "text_8f76972664ce",
+      "kind": "visible_text",
+      "source": "templates/accounts/profile.html",
+      "line": 1,
+      "translations": {
+        "ru": "Создайте свою первую карточку со стихами, песней, цитатой или прозой. Автор ещё не добавил публикации.",
+        "en": "Create your first card with a poem, song, quote or prose. The author hasn't added any posts yet.",
+        "tg": "Аввалин корти худро бо шеър, суруд, иқтибос ё наср созед. Муаллиф ҳоло чизе нашр накардааст.",
+        "fa": "اولین کارت خود را با شعر، ترانه، نقل‌قول یا نثر بسازید. نویسنده هنوز پستی اضافه نکرده است."
+      }
+    },
+    {
+      "key": "text_7f17c7c62a7f",
+      "kind": "aria-label",
+      "source": "templates/accounts/profile.html",
+      "line": 15,
+      "translations": {
+        "ru": "Настройки",
+        "en": "Settings",
+        "tg": "Танзимот",
+        "fa": "تنظیمات"
+      }
+    },
+    {
+      "key": "text_5cd9b2fffd47",
+      "kind": "alt",
+      "source": "templates/accounts/profile.html",
+      "line": 22,
+      "translations": {
+        "ru": "Аватар {{ display_name }}",
+        "en": "{{ display_name }}'s avatar",
+        "tg": "Аватари {{ display_name }}",
+        "fa": "تصویر نمایهٔ {{ display_name }}"
+      }
+    },
+    {
+      "key": "text_2d4d56b962de",
+      "kind": "visible_text",
+      "source": "templates/accounts/profile.html",
+      "line": 32,
+      "translations": {
+        "ru": "Публикации",
+        "en": "Posts",
+        "tg": "Нашрҳо",
+        "fa": "پست‌ها"
+      }
+    },
+    {
+      "key": "text_bda589de6c9d",
+      "kind": "visible_text",
+      "source": "templates/accounts/profile.html",
+      "line": 53,
+      "translations": {
+        "ru": "Написать",
+        "en": "Write",
+        "tg": "Навиштан",
+        "fa": "نوشتن"
+      }
+    },
+    {
+      "key": "text_498538a33054",
+      "kind": "visible_text",
+      "source": "templates/accounts/profile.html",
+      "line": 56,
+      "translations": {
+        "ru": "Войти, чтобы подписаться",
+        "en": "Log in to follow",
+        "tg": "Барои обуна шудан ворид шавед",
+        "fa": "برای دنبال کردن وارد شوید"
+      }
+    },
+    {
+      "key": "text_6649a86c2053",
+      "kind": "aria-label",
+      "source": "templates/accounts/profile.html",
+      "line": 61,
+      "translations": {
+        "ru": "Фильтр публикаций по формату",
+        "en": "Filter posts by format",
+        "tg": "Филтри нашрҳо аз рӯи шакл",
+        "fa": "فیلتر پست‌ها بر اساس قالب"
+      }
+    },
+    {
+      "key": "text_50966ab29773",
+      "kind": "visible_text",
+      "source": "templates/accounts/profile.html",
+      "line": 63,
+      "translations": {
+        "ru": "Стихи",
+        "en": "Poems",
+        "tg": "Шеърҳо",
+        "fa": "شعرها"
+      }
+    },
+    {
+      "key": "text_2a667656f7f3",
+      "kind": "visible_text",
+      "source": "templates/accounts/profile.html",
+      "line": 64,
+      "translations": {
+        "ru": "Песни",
+        "en": "Songs",
+        "tg": "Сурудҳо",
+        "fa": "ترانه‌ها"
+      }
+    },
+    {
+      "key": "text_8347fa721368",
+      "kind": "visible_text",
+      "source": "templates/accounts/profile.html",
+      "line": 65,
+      "translations": {
+        "ru": "Цитаты",
+        "en": "Quotes",
+        "tg": "Иқтибосҳо",
+        "fa": "نقل‌قول‌ها"
+      }
+    },
+    {
+      "key": "text_acc440597feb",
+      "kind": "aria-label",
+      "source": "templates/accounts/profile.html",
+      "line": 71,
+      "translations": {
+        "ru": "Открыть публикацию: {{ post.title|default:post.get_post_type_display }}",
+        "en": "Open post: {{ post.title|default:post.get_post_type_display }}",
+        "tg": "Кушодани нашр: {{ post.title|default:post.get_post_type_display }}",
+        "fa": "باز کردن پست: {{ post.title|default:post.get_post_type_display }}"
+      }
+    },
+    {
+      "key": "text_275bbcd458f1",
+      "kind": "visible_text",
+      "source": "templates/accounts/register.html",
+      "line": 1,
+      "translations": {
+        "ru": "Регистрация · Мисра",
+        "en": "Sign up · Misra",
+        "tg": "Сабти ном · Мисра",
+        "fa": "ثبت‌نام · مصرع"
+      }
+    },
+    {
+      "key": "text_9671d9b6fb29",
+      "kind": "visible_text",
+      "source": "templates/accounts/register.html",
+      "line": 8,
+      "translations": {
+        "ru": "Создайте аккаунт",
+        "en": "Create an account",
+        "tg": "Ҳисоб эҷод кунед",
+        "fa": "حساب بسازید"
+      }
+    },
+    {
+      "key": "text_ccd3499a1095",
+      "kind": "visible_text",
+      "source": "templates/accounts/register.html",
+      "line": 9,
+      "translations": {
+        "ru": "Место для ваших стихов, песен и прозы",
+        "en": "A place for your poems, songs and prose",
+        "tg": "Ҷойе барои шеърҳо, сурудҳо ва насри шумо",
+        "fa": "جایی برای شعرها، ترانه‌ها و نثر شما"
+      }
+    },
+    {
+      "key": "text_f7c55f586690",
+      "kind": "visible_text",
+      "source": "templates/accounts/register.html",
+      "line": 34,
+      "translations": {
+        "ru": "Уже есть аккаунт?",
+        "en": "Already have an account?",
+        "tg": "Аллакай ҳисоб доред?",
+        "fa": "از قبل حساب دارید؟"
+      }
+    },
+    {
+      "key": "text_24e7c3c394cb",
+      "kind": "visible_text",
+      "source": "templates/accounts/settings.html",
+      "line": 1,
+      "translations": {
+        "ru": "Настройки · Мисра",
+        "en": "Settings · Misra",
+        "tg": "Танзимот · Мисра",
+        "fa": "تنظیمات · مصرع"
+      }
+    },
+    {
+      "key": "text_d757ca5adf73",
+      "kind": "aria-label",
+      "source": "templates/accounts/settings.html",
+      "line": 12,
+      "translations": {
+        "ru": "Настройки аккаунта",
+        "en": "Account settings",
+        "tg": "Танзимоти ҳисоб",
+        "fa": "تنظیمات حساب"
+      }
+    },
+    {
+      "key": "text_026abb1e0a5e",
+      "kind": "visible_text",
+      "source": "templates/accounts/settings.html",
+      "line": 17,
+      "translations": {
+        "ru": "Выйти",
+        "en": "Log out",
+        "tg": "Баромадан",
+        "fa": "خروج"
+      }
+    },
+    {
+      "key": "text_e586901f63e2",
+      "kind": "visible_text",
+      "source": "templates/accounts/settings.html",
+      "line": 18,
+      "translations": {
+        "ru": "Завершить текущий сеанс",
+        "en": "End the current session",
+        "tg": "Анҷом додани ҷаласаи ҷорӣ",
+        "fa": "پایان دادن به نشست فعلی"
+      }
+    },
+    {
+      "key": "text_d4fab139643b",
+      "kind": "visible_text",
+      "source": "templates/accounts/settings.html",
+      "line": 26,
+      "translations": {
+        "ru": "Безопасность",
+        "en": "Security",
+        "tg": "Амният",
+        "fa": "امنیت"
+      }
+    },
+    {
+      "key": "text_3fda03bbba18",
+      "kind": "visible_text",
+      "source": "templates/accounts/settings.html",
+      "line": 30,
+      "translations": {
+        "ru": "Сменить пароль",
+        "en": "Change password",
+        "tg": "Иваз кардани рамз",
+        "fa": "تغییر رمز عبور"
+      }
+    },
+    {
+      "key": "text_94b021539728",
+      "kind": "visible_text",
+      "source": "templates/accounts/settings.html",
+      "line": 43,
+      "translations": {
+        "ru": "Обновить пароль",
+        "en": "Update password",
+        "tg": "Навсозии рамз",
+        "fa": "به‌روزرسانی رمز عبور"
+      }
+    },
+    {
+      "key": "text_0e42e93d21a2",
+      "kind": "visible_text",
+      "source": "templates/accounts/settings.html",
+      "line": 48,
+      "translations": {
+        "ru": "Удалить аккаунт",
+        "en": "Delete account",
+        "tg": "Нест кардани ҳисоб",
+        "fa": "حذف حساب"
+      }
+    },
+    {
+      "key": "text_3f04fb4b1325",
+      "kind": "visible_text",
+      "source": "templates/accounts/settings.html",
+      "line": 55,
+      "translations": {
+        "ru": "Удалить аккаунт?",
+        "en": "Delete account?",
+        "tg": "Ҳисобро нест мекунед?",
+        "fa": "حساب حذف شود؟"
+      }
+    },
+    {
+      "key": "text_4b7b2c60c302",
+      "kind": "visible_text",
+      "source": "templates/accounts/settings.html",
+      "line": 56,
+      "translations": {
+        "ru": "Профиль и все ваши тексты исчезнут навсегда. Чтобы подтвердить, введите пароль.",
+        "en": "Your profile and all your writing will be gone forever. Enter your password to confirm.",
+        "tg": "Профил ва ҳамаи матнҳои шумо барои ҳамеша нест мешаванд. Барои тасдиқ рамзро ворид кунед.",
+        "fa": "نمایه و همهٔ نوشته‌های شما برای همیشه پاک می‌شوند. برای تأیید، رمز عبور را وارد کنید."
+      }
+    },
+    {
+      "key": "text_34fd08c7f159",
+      "kind": "visible_text",
+      "source": "templates/accounts/settings.html",
+      "line": 64,
+      "translations": {
+        "ru": "Удалить навсегда",
+        "en": "Delete forever",
+        "tg": "Барои ҳамеша нест кардан",
+        "fa": "حذف برای همیشه"
+      }
+    },
+    {
+      "key": "text_f4e2bceec29d",
+      "kind": "visible_text",
+      "source": "templates/accounts/stub.html",
+      "line": 12,
+      "translations": {
+        "ru": "Раздел появится на следующем шаге",
+        "en": "This section will arrive in the next step",
+        "tg": "Ин бахш дар қадами навбатӣ пайдо мешавад",
+        "fa": "این بخش در مرحلهٔ بعد اضافه می‌شود"
+      }
+    },
+    {
+      "key": "text_7d2f6015625b",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 6,
+      "translations": {
+        "ru": "Мисра — Чаты",
+        "en": "Misra — Chats",
+        "tg": "Мисра — Чатҳо",
+        "fa": "مصرع — گفتگوها"
+      }
+    },
+    {
+      "key": "text_8c77e45816c4",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 6,
+      "translations": {
+        "ru": "Чат",
+        "en": "Chat",
+        "tg": "Чат",
+        "fa": "گفتگو"
+      }
+    },
+    {
+      "key": "text_4b8b9d9e06b1",
+      "kind": "aria-label",
+      "source": "templates/posts/chats.html",
+      "line": 14,
+      "translations": {
+        "ru": "Список диалогов",
+        "en": "Conversation list",
+        "tg": "Рӯйхати суҳбатҳо",
+        "fa": "فهرست گفتگوها"
+      }
+    },
+    {
+      "key": "text_8227b149199b",
+      "kind": "placeholder",
+      "source": "templates/posts/chats.html",
+      "line": 34,
+      "translations": {
+        "ru": "Имя, @ник или сообщение...",
+        "en": "Name, @username or message...",
+        "tg": "Ном, @ник ё паём...",
+        "fa": "نام، @شناسه یا پیام..."
+      }
+    },
+    {
+      "key": "text_a736131fb81e",
+      "kind": "aria-label",
+      "source": "templates/posts/chats.html",
+      "line": 37,
+      "translations": {
+        "ru": "Очистить поиск",
+        "en": "Clear search",
+        "tg": "Тоза кардани ҷустуҷӯ",
+        "fa": "پاک کردن جستجو"
+      }
+    },
+    {
+      "key": "text_e38ee5cc582c",
+      "kind": "aria-label",
+      "source": "templates/posts/chats.html",
+      "line": 38,
+      "translations": {
+        "ru": "Заметки авторов",
+        "en": "Authors' notes",
+        "tg": "Қайдҳои муаллифон",
+        "fa": "یادداشت‌های نویسندگان"
+      }
+    },
+    {
+      "key": "text_b0e6ecc2e6cd",
+      "kind": "aria-label",
+      "source": "templates/posts/chats.html",
+      "line": 44,
+      "translations": {
+        "ru": "Переписка",
+        "en": "Messages",
+        "tg": "Мукотиба",
+        "fa": "پیام‌ها"
+      }
+    },
+    {
+      "key": "text_948e22508e17",
+      "kind": "aria-label",
+      "source": "templates/posts/chats.html",
+      "line": 67,
+      "translations": {
+        "ru": "Прикрепить публикацию",
+        "en": "Attach a post",
+        "tg": "Замима кардани нашр",
+        "fa": "پیوست کردن پست"
+      }
+    },
+    {
+      "key": "text_a62c6e2aff9a",
+      "kind": "placeholder",
+      "source": "templates/posts/chats.html",
+      "line": 89,
+      "translations": {
+        "ru": "Написать сообщение...",
+        "en": "Write a message...",
+        "tg": "Паём нависед...",
+        "fa": "پیام بنویسید..."
+      }
+    },
+    {
+      "key": "text_189bf226e103",
+      "kind": "aria-label",
+      "source": "templates/posts/chats.html",
+      "line": 94,
+      "translations": {
+        "ru": "Отправить сообщение",
+        "en": "Send message",
+        "tg": "Фиристодани паём",
+        "fa": "ارسال پیام"
+      }
+    },
+    {
+      "key": "text_c55633f044da",
+      "kind": "aria-label",
+      "source": "templates/posts/chats.html",
+      "line": 156,
+      "translations": {
+        "ru": "Создать публикацию",
+        "en": "Create a post",
+        "tg": "Эҷоди нашр",
+        "fa": "ساختن پست"
+      }
+    },
+    {
+      "key": "text_c41205a24c62",
+      "kind": "aria-label",
+      "source": "templates/posts/chats.html",
+      "line": 192,
+      "translations": {
+        "ru": "Опции чата",
+        "en": "Chat options",
+        "tg": "Имконоти чат",
+        "fa": "گزینه‌های گفتگو"
+      }
+    },
+    {
+      "key": "text_0b95f3000afd",
+      "kind": "aria-label",
+      "source": "templates/posts/chats.html",
+      "line": 217,
+      "translations": {
+        "ru": "Действия с сообщением",
+        "en": "Message actions",
+        "tg": "Амалҳо бо паём",
+        "fa": "عملیات پیام"
+      }
+    },
+    {
+      "key": "text_54e6999a3f20",
+      "kind": "aria-label",
+      "source": "templates/posts/chats.html",
+      "line": 237,
+      "translations": {
+        "ru": "Ваша заметка",
+        "en": "Your note",
+        "tg": "Қайди шумо",
+        "fa": "یادداشت شما"
+      }
+    },
+    {
+      "key": "text_2edca158cac0",
+      "kind": "placeholder",
+      "source": "templates/posts/chats.html",
+      "line": 257,
+      "translations": {
+        "ru": "Поделитесь мыслью...",
+        "en": "Share a thought...",
+        "tg": "Фикри худро мубодила кунед...",
+        "fa": "فکری را به اشتراک بگذارید..."
+      }
+    },
+    {
+      "key": "text_abc17b68d841",
+      "kind": "placeholder",
+      "source": "templates/posts/chats.html",
+      "line": 274,
+      "translations": {
+        "ru": "Например: misra.app/p/p1",
+        "en": "For example: misra.app/p/p1",
+        "tg": "Масалан: misra.app/p/p1",
+        "fa": "مثلاً: misra.app/p/p1"
+      }
+    },
+    {
+      "key": "text_633a3770f54c",
+      "kind": "aria-label",
+      "source": "templates/posts/chats.html",
+      "line": 299,
+      "translations": {
+        "ru": "Заметка автора",
+        "en": "Author's note",
+        "tg": "Қайди муаллиф",
+        "fa": "یادداشت نویسنده"
+      }
+    },
+    {
+      "key": "text_df7dc41252ae",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1415,
+      "translations": {
+        "ru": "Поиск диалогов",
+        "en": "Search conversations",
+        "tg": "Ҷустуҷӯи суҳбатҳо",
+        "fa": "جستجوی گفتگوها"
+      }
+    },
+    {
+      "key": "text_9322bf379d59",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1417,
+      "translations": {
+        "ru": "Сброс",
+        "en": "Reset",
+        "tg": "Бозсозӣ",
+        "fa": "بازنشانی"
+      }
+    },
+    {
+      "key": "text_741ac778fd8c",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1440,
+      "translations": {
+        "ru": "Написать сообщение",
+        "en": "Write a message",
+        "tg": "Навиштани паём",
+        "fa": "نوشتن پیام"
+      }
+    },
+    {
+      "key": "text_14d47782da58",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1450,
+      "translations": {
+        "ru": "Мои публикации",
+        "en": "My posts",
+        "tg": "Нашрҳои ман",
+        "fa": "پست‌های من"
+      }
+    },
+    {
+      "key": "text_4ae50d30739d",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1451,
+      "translations": {
+        "ru": "Закрыть",
+        "en": "Close",
+        "tg": "Пӯшидан",
+        "fa": "بستن"
+      }
+    },
+    {
+      "key": "text_dc72346ac447",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1501,
+      "translations": {
+        "ru": "Сообщение",
+        "en": "Message",
+        "tg": "Паём",
+        "fa": "پیام"
+      }
+    },
+    {
+      "key": "text_8a926c537c1b",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1521,
+      "translations": {
+        "ru": "Мысль или статус",
+        "en": "Thought or status",
+        "tg": "Фикр ё статус",
+        "fa": "فکر یا وضعیت"
+      }
+    },
+    {
+      "key": "text_e3f6f3cc0001",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1528,
+      "translations": {
+        "ru": "Ссылка на пост",
+        "en": "Link to a post",
+        "tg": "Пайванд ба нашр",
+        "fa": "پیوند پست"
+      }
+    },
+    {
+      "key": "text_8bf2ee2944fd",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1529,
+      "translations": {
+        "ru": "необязательно",
+        "en": "optional",
+        "tg": "ихтиёрӣ",
+        "fa": "اختیاری"
+      }
+    },
+    {
+      "key": "text_7bbae2cd7624",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1534,
+      "translations": {
+        "ru": "Или выберите публикацию",
+        "en": "Or choose a post",
+        "tg": "Ё нашрро интихоб кунед",
+        "fa": "یا یک پست انتخاب کنید"
+      }
+    },
+    {
+      "key": "text_86ea33aef5e9",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1538,
+      "translations": {
+        "ru": "Удалить",
+        "en": "Delete",
+        "tg": "Нест кардан",
+        "fa": "حذف"
+      }
+    },
+    {
+      "key": "text_b3c43a26007d",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1539,
+      "translations": {
+        "ru": "Опубликовать",
+        "en": "Publish",
+        "tg": "Нашр кардан",
+        "fa": "انتشار"
+      }
+    },
+    {
+      "key": "text_917b58362c08",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1546,
+      "translations": {
+        "ru": "Заметка",
+        "en": "Note",
+        "tg": "Қайд",
+        "fa": "یادداشت"
+      }
+    },
+    {
+      "key": "text_6128d9a9ebf4",
+      "kind": "visible_text",
+      "source": "templates/posts/chats.html",
+      "line": 1559,
+      "translations": {
+        "ru": "Подтвердите действие",
+        "en": "Confirm the action",
+        "tg": "Амалро тасдиқ кунед",
+        "fa": "اقدام را تأیید کنید"
+      }
+    },
+    {
+      "key": "text_b0ea89a16a9c",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 1,
+      "translations": {
+        "ru": "Пожалуйста, напишите текст публикации.",
+        "en": "Please write the text of your post.",
+        "tg": "Лутфан матни нашрро нависед.",
+        "fa": "لطفاً متن پست را بنویسید."
+      }
+    },
+    {
+      "key": "text_54cccad1d841",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 1,
+      "translations": {
+        "ru": "Редактирование Новая публикация",
+        "en": "Editing New post",
+        "tg": "Таҳрир Нашри нав",
+        "fa": "ویرایش پست جدید"
+      }
+    },
+    {
+      "key": "text_4c19815244d7",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 1,
+      "translations": {
+        "ru": "Редактировать публикацию Новая публикация · Мисра",
+        "en": "Edit post New post · Misra",
+        "tg": "Таҳрири нашр Нашри нав · Мисра",
+        "fa": "ویرایش پست پست جدید · مصرع"
+      }
+    },
+    {
+      "key": "text_ece8e8a0b06b",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 1,
+      "translations": {
+        "ru": "Сохранить изменения Опубликовать",
+        "en": "Save changes Publish",
+        "tg": "Нигоҳ доштани тағйирот Нашр кардан",
+        "fa": "ذخیرهٔ تغییرات انتشار"
+      }
+    },
+    {
+      "key": "text_9c714cf25e2c",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 22,
+      "translations": {
+        "ru": "Далее",
+        "en": "Next",
+        "tg": "Минбаъда",
+        "fa": "بعدی"
+      }
+    },
+    {
+      "key": "text_17156ba4adbb",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 32,
+      "translations": {
+        "ru": "Выбор формата",
+        "en": "Choose a format",
+        "tg": "Интихоби шакл",
+        "fa": "انتخاب قالب"
+      }
+    },
+    {
+      "key": "text_bf06ceb6f8c6",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 34,
+      "translations": {
+        "ru": "Заголовок публикации",
+        "en": "Post title",
+        "tg": "Сарлавҳаи нашр",
+        "fa": "عنوان پست"
+      }
+    },
+    {
+      "key": "text_4e446e57fc98",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 36,
+      "translations": {
+        "ru": "Текст публикации",
+        "en": "Post text",
+        "tg": "Матни нашр",
+        "fa": "متن پست"
+      }
+    },
+    {
+      "key": "text_629077291b65",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 38,
+      "translations": {
+        "ru": "Автор карточки",
+        "en": "Card author",
+        "tg": "Муаллифи корт",
+        "fa": "نویسندهٔ کارت"
+      }
+    },
+    {
+      "key": "text_4af2530fc30d",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 62,
+      "translations": {
+        "ru": "Слева",
+        "en": "Left",
+        "tg": "Аз чап",
+        "fa": "چپ"
+      }
+    },
+    {
+      "key": "text_fd17e2f9ce93",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 63,
+      "translations": {
+        "ru": "По центру",
+        "en": "Center",
+        "tg": "Дар марказ",
+        "fa": "وسط"
+      }
+    },
+    {
+      "key": "text_600c48eb0bb2",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 64,
+      "translations": {
+        "ru": "Справа",
+        "en": "Right",
+        "tg": "Аз рост",
+        "fa": "راست"
+      }
+    },
+    {
+      "key": "text_af05bf5cbec3",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 76,
+      "translations": {
+        "ru": "Инструменты оформления",
+        "en": "Design tools",
+        "tg": "Абзорҳои ороиш",
+        "fa": "ابزارهای طراحی"
+      }
+    },
+    {
+      "key": "text_b59390bb25d4",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 77,
+      "translations": {
+        "ru": "Фон",
+        "en": "Background",
+        "tg": "Замина",
+        "fa": "پس‌زمینه"
+      }
+    },
+    {
+      "key": "text_8d38a23567dc",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 78,
+      "translations": {
+        "ru": "Рамка",
+        "en": "Frame",
+        "tg": "Чорчӯба",
+        "fa": "قاب"
+      }
+    },
+    {
+      "key": "text_df12865c09f8",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 79,
+      "translations": {
+        "ru": "Шрифт",
+        "en": "Font",
+        "tg": "Шрифт",
+        "fa": "قلم"
+      }
+    },
+    {
+      "key": "text_cf1057e3a6c9",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 80,
+      "translations": {
+        "ru": "Выравнивание",
+        "en": "Alignment",
+        "tg": "Ҳамсозкунӣ",
+        "fa": "ترازبندی"
+      }
+    },
+    {
+      "key": "text_c139a7f87025",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 80,
+      "translations": {
+        "ru": "Позиция",
+        "en": "Position",
+        "tg": "Мавқеъ",
+        "fa": "موقعیت"
+      }
+    },
+    {
+      "key": "text_98713e881408",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 81,
+      "translations": {
+        "ru": "Размер",
+        "en": "Size",
+        "tg": "Андоза",
+        "fa": "اندازه"
+      }
+    },
+    {
+      "key": "text_03b49f21adf9",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 81,
+      "translations": {
+        "ru": "Размер шрифта",
+        "en": "Font size",
+        "tg": "Андозаи шрифт",
+        "fa": "اندازهٔ قلم"
+      }
+    },
+    {
+      "key": "text_85a76a73dd68",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 89,
+      "translations": {
+        "ru": "Детали",
+        "en": "Details",
+        "tg": "Тафсилот",
+        "fa": "جزئیات"
+      }
+    },
+    {
+      "key": "text_388ba6de4771",
+      "kind": "placeholder",
+      "source": "templates/posts/create.html",
+      "line": 95,
+      "translations": {
+        "ru": "Например: Письмо в октябрь",
+        "en": "For example: A letter to October",
+        "tg": "Масалан: Мактуб ба октябр",
+        "fa": "مثلاً: نامه‌ای به مهر"
+      }
+    },
+    {
+      "key": "text_684756a7f680",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 96,
+      "translations": {
+        "ru": "Заголовок не должен быть длиннее 60 символов.",
+        "en": "The title must be no longer than 60 characters.",
+        "tg": "Сарлавҳа набояд аз 60 аломат дарозтар бошад.",
+        "fa": "عنوان نباید بیش از ۶۰ نویسه باشد."
+      }
+    },
+    {
+      "key": "text_da63c0f13769",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 99,
+      "translations": {
+        "ru": "Источник / артист",
+        "en": "Source / artist",
+        "tg": "Манбаъ / ҳунарманд",
+        "fa": "منبع / هنرمند"
+      }
+    },
+    {
+      "key": "text_62a714a4dc21",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 104,
+      "translations": {
+        "ru": "Хештеги",
+        "en": "Hashtags",
+        "tg": "Ҳештегҳо",
+        "fa": "هشتگ‌ها"
+      }
+    },
+    {
+      "key": "text_c6d62db23e32",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 104,
+      "translations": {
+        "ru": "до 5 через пробел",
+        "en": "up to 5, separated by spaces",
+        "tg": "то 5-то, бо фосила",
+        "fa": "حداکثر ۵ مورد، با فاصله"
+      }
+    },
+    {
+      "key": "text_e98bdbe31a82",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 112,
+      "translations": {
+        "ru": "Выбор фона",
+        "en": "Choose a background",
+        "tg": "Интихоби замина",
+        "fa": "انتخاب پس‌زمینه"
+      }
+    },
+    {
+      "key": "text_398c7d4f7b0d",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 116,
+      "translations": {
+        "ru": "Готово",
+        "en": "Done",
+        "tg": "Тайёр",
+        "fa": "تمام"
+      }
+    },
+    {
+      "key": "text_ff0fbd56f479",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 122,
+      "translations": {
+        "ru": "Режим",
+        "en": "Mode",
+        "tg": "Ҳолат",
+        "fa": "حالت"
+      }
+    },
+    {
+      "key": "text_84b22ed2aa33",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 124,
+      "translations": {
+        "ru": "Цвет",
+        "en": "Color",
+        "tg": "Ранг",
+        "fa": "رنگ"
+      }
+    },
+    {
+      "key": "text_4f7a89ea3953",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 125,
+      "translations": {
+        "ru": "Градиент",
+        "en": "Gradient",
+        "tg": "Градиент",
+        "fa": "گرادیان"
+      }
+    },
+    {
+      "key": "text_295a029d3e5a",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 129,
+      "translations": {
+        "ru": "Цвета фона",
+        "en": "Background colors",
+        "tg": "Рангҳои замина",
+        "fa": "رنگ‌های پس‌زمینه"
+      }
+    },
+    {
+      "key": "text_0d2839ca76f6",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 131,
+      "translations": {
+        "ru": "Основной цвет фона",
+        "en": "Main background color",
+        "tg": "Ранги асосии замина",
+        "fa": "رنگ اصلی پس‌زمینه"
+      }
+    },
+    {
+      "key": "text_2d98c0e02135",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 132,
+      "translations": {
+        "ru": "Второй цвет градиента",
+        "en": "Second gradient color",
+        "tg": "Ранги дуюми градиент",
+        "fa": "رنگ دوم گرادیان"
+      }
+    },
+    {
+      "key": "text_c2079876f4aa",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 136,
+      "translations": {
+        "ru": "Угол:",
+        "en": "Angle:",
+        "tg": "Кунҷ:",
+        "fa": "زاویه:"
+      }
+    },
+    {
+      "key": "text_80c359a2a3a5",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 140,
+      "translations": {
+        "ru": "Цвет текста",
+        "en": "Text color",
+        "tg": "Ранги матн",
+        "fa": "رنگ متن"
+      }
+    },
+    {
+      "key": "text_819c73617be6",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 149,
+      "translations": {
+        "ru": "Выбор рамки",
+        "en": "Choose a frame",
+        "tg": "Интихоби чорчӯба",
+        "fa": "انتخاب قاب"
+      }
+    },
+    {
+      "key": "text_2553243c2e64",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 157,
+      "translations": {
+        "ru": "Цвет рамки",
+        "en": "Frame color",
+        "tg": "Ранги чорчӯба",
+        "fa": "رنگ قاب"
+      }
+    },
+    {
+      "key": "text_7b9c6187bab8",
+      "kind": "visible_text",
+      "source": "templates/posts/create.html",
+      "line": 159,
+      "translations": {
+        "ru": "Свой",
+        "en": "Custom",
+        "tg": "Дилхоҳ",
+        "fa": "سفارشی"
+      }
+    },
+    {
+      "key": "text_c692fc365bae",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 159,
+      "translations": {
+        "ru": "Свой цвет рамки",
+        "en": "Custom frame color",
+        "tg": "Ранги дилхоҳи чорчӯба",
+        "fa": "رنگ سفارشی قاب"
+      }
+    },
+    {
+      "key": "text_4963e7ce4b31",
+      "kind": "aria-label",
+      "source": "templates/posts/create.html",
+      "line": 166,
+      "translations": {
+        "ru": "Выбор шрифта",
+        "en": "Choose a font",
+        "tg": "Интихоби шрифт",
+        "fa": "انتخاب قلم"
+      }
+    },
+    {
+      "key": "text_adb4032a9ddb",
+      "kind": "visible_text",
+      "source": "templates/posts/detail.html",
+      "line": 1,
+      "translations": {
+        "ru": "Вы",
+        "en": "You",
+        "tg": "Шумо",
+        "fa": "شما"
+      }
+    },
+    {
+      "key": "text_6a45cef900c6",
+      "kind": "aria-label",
+      "source": "templates/posts/detail.html",
+      "line": 11,
+      "translations": {
+        "ru": "Справка",
+        "en": "Help",
+        "tg": "Маълумотнома",
+        "fa": "راهنما"
+      }
+    },
+    {
+      "key": "text_901beb5fcd38",
+      "kind": "visible_text",
+      "source": "templates/posts/detail.html",
+      "line": 21,
+      "translations": {
+        "ru": "Редактировать",
+        "en": "Edit",
+        "tg": "Таҳрир кардан",
+        "fa": "ویرایش"
+      }
+    },
+    {
+      "key": "text_b9f43e9a0ced",
+      "kind": "aria-label",
+      "source": "templates/posts/detail.html",
+      "line": 24,
+      "translations": {
+        "ru": "Удалить публикацию",
+        "en": "Delete post",
+        "tg": "Нест кардани нашр",
+        "fa": "حذف پست"
+      }
+    },
+    {
+      "key": "text_0874cfa73600",
+      "kind": "aria-label",
+      "source": "templates/posts/detail.html",
+      "line": 54,
+      "translations": {
+        "ru": "Действия с публикацией",
+        "en": "Post actions",
+        "tg": "Амалҳо бо нашр",
+        "fa": "عملیات پست"
+      }
+    },
+    {
+      "key": "text_b1b1f4d8921b",
+      "kind": "aria-label",
+      "source": "templates/posts/detail.html",
+      "line": 58,
+      "translations": {
+        "ru": "{% if is_liked %}Убрать лайк{% else %}Нравится{% endif %}",
+        "en": "{% if is_liked %}Unlike{% else %}Like{% endif %}",
+        "tg": "{% if is_liked %}Бекор кардани писанд{% else %}Писандидан{% endif %}",
+        "fa": "{% if is_liked %}برداشتن پسند{% else %}پسندیدن{% endif %}"
+      }
+    },
+    {
+      "key": "text_17e23146494a",
+      "kind": "aria-label",
+      "source": "templates/posts/detail.html",
+      "line": 64,
+      "translations": {
+        "ru": "Войти и поставить лайк",
+        "en": "Log in to like",
+        "tg": "Барои писандидан ворид шавед",
+        "fa": "برای پسندیدن وارد شوید"
+      }
+    },
+    {
+      "key": "text_5f090363c3a6",
+      "kind": "aria-label",
+      "source": "templates/posts/detail.html",
+      "line": 69,
+      "translations": {
+        "ru": "Комментарии",
+        "en": "Comments",
+        "tg": "Шарҳҳо",
+        "fa": "دیدگاه‌ها"
+      }
+    },
+    {
+      "key": "text_99ce26e80688",
+      "kind": "aria-label",
+      "source": "templates/posts/detail.html",
+      "line": 74,
+      "translations": {
+        "ru": "Поделиться",
+        "en": "Share",
+        "tg": "Мубодила",
+        "fa": "اشتراک‌گذاری"
+      }
+    },
+    {
+      "key": "text_dc0f02e9c6d6",
+      "kind": "aria-label",
+      "source": "templates/posts/detail.html",
+      "line": 78,
+      "translations": {
+        "ru": "{% if is_bookmarked %}Удалить из закладок{% else %}Добавить в закладки{% endif %}",
+        "en": "{% if is_bookmarked %}Remove from bookmarks{% else %}Add to bookmarks{% endif %}",
+        "tg": "{% if is_bookmarked %}Нест кардан аз хатчӯбҳо{% else %}Илова ба хатчӯбҳо{% endif %}",
+        "fa": "{% if is_bookmarked %}حذف از نشان‌شده‌ها{% else %}افزودن به نشان‌شده‌ها{% endif %}"
+      }
+    },
+    {
+      "key": "text_204f61b03227",
+      "kind": "aria-label",
+      "source": "templates/posts/detail.html",
+      "line": 82,
+      "translations": {
+        "ru": "Войти и поделиться",
+        "en": "Log in to share",
+        "tg": "Барои мубодила ворид шавед",
+        "fa": "برای اشتراک‌گذاری وارد شوید"
+      }
+    },
+    {
+      "key": "text_e13c4c3e00ba",
+      "kind": "aria-label",
+      "source": "templates/posts/detail.html",
+      "line": 85,
+      "translations": {
+        "ru": "Войти и добавить в закладки",
+        "en": "Log in to bookmark",
+        "tg": "Барои илова ба хатчӯбҳо ворид шавед",
+        "fa": "برای نشان کردن وارد شوید"
+      }
+    },
+    {
+      "key": "text_9f266897cf10",
+      "kind": "visible_text",
+      "source": "templates/posts/detail.html",
+      "line": 101,
+      "translations": {
+        "ru": "Поделиться публикацией",
+        "en": "Share post",
+        "tg": "Мубодилаи нашр",
+        "fa": "اشتراک‌گذاری پست"
+      }
+    },
+    {
+      "key": "text_acba1562621e",
+      "kind": "visible_text",
+      "source": "templates/posts/detail.html",
+      "line": 110,
+      "translations": {
+        "ru": "Пока некому отправить публикацию.",
+        "en": "There's no one to send this post to yet.",
+        "tg": "Ҳоло касе нест, ки нашрро ба ӯ фиристед.",
+        "fa": "هنوز کسی نیست که پست را برایش بفرستید."
+      }
+    },
+    {
+      "key": "text_475e4d20f87c",
+      "kind": "placeholder",
+      "source": "templates/posts/detail.html",
+      "line": 113,
+      "translations": {
+        "ru": "Добавить сообщение...",
+        "en": "Add a message...",
+        "tg": "Паём илова кунед...",
+        "fa": "افزودن پیام..."
+      }
+    },
+    {
+      "key": "text_a7446528c44c",
+      "kind": "placeholder",
+      "source": "templates/posts/detail.html",
+      "line": 123,
+      "translations": {
+        "ru": "Написать комментарий…",
+        "en": "Write a comment…",
+        "tg": "Шарҳ нависед…",
+        "fa": "دیدگاه بنویسید…"
+      }
+    },
+    {
+      "key": "text_113233d3987f",
+      "kind": "visible_text",
+      "source": "templates/posts/detail.html",
+      "line": 138,
+      "translations": {
+        "ru": "Комментариев пока нет.",
+        "en": "No comments yet.",
+        "tg": "Ҳоло шарҳ нест.",
+        "fa": "هنوز دیدگاهی نیست."
+      }
+    },
+    {
+      "key": "text_76dcf737a6cd",
+      "kind": "visible_text",
+      "source": "templates/posts/detail.html",
+      "line": 145,
+      "translations": {
+        "ru": "Отправить",
+        "en": "Send",
+        "tg": "Фиристодан",
+        "fa": "ارسال"
+      }
+    },
+    {
+      "key": "text_63d734335cd7",
+      "kind": "visible_text",
+      "source": "templates/posts/detail.html",
+      "line": 148,
+      "translations": {
+        "ru": "Войдите, чтобы оставить комментарий",
+        "en": "Log in to leave a comment",
+        "tg": "Барои гузоштани шарҳ ворид шавед",
+        "fa": "برای نوشتن دیدگاه وارد شوید"
+      }
+    },
+    {
+      "key": "text_3fc1035ab102",
+      "kind": "visible_text",
+      "source": "templates/posts/feed.html",
+      "line": 7,
+      "translations": {
+        "ru": "Мисра — Лента",
+        "en": "Misra — Feed",
+        "tg": "Мисра — Лента",
+        "fa": "مصرع — خوراک"
+      }
+    },
+    {
+      "key": "text_b8bd6fa35d25",
+      "kind": "aria-label",
+      "source": "templates/posts/feed.html",
+      "line": 14,
+      "translations": {
+        "ru": "Мисра — перейти в ленту",
+        "en": "Misra — go to feed",
+        "tg": "Мисра — гузаштан ба лента",
+        "fa": "مصرع — رفتن به خوراک"
+      }
+    },
+    {
+      "key": "text_cf640d413e1c",
+      "kind": "aria-label",
+      "source": "templates/posts/feed.html",
+      "line": 22,
+      "translations": {
+        "ru": "Режим ленты",
+        "en": "Feed mode",
+        "tg": "Ҳолати лента",
+        "fa": "حالت خوراک"
+      }
+    },
+    {
+      "key": "text_7223c8495339",
+      "kind": "aria-label",
+      "source": "templates/posts/feed.html",
+      "line": 33,
+      "translations": {
+        "ru": "Фильтр по формату",
+        "en": "Filter by format",
+        "tg": "Филтр аз рӯи шакл",
+        "fa": "فیلتر بر اساس قالب"
+      }
+    },
+    {
+      "key": "text_bc19ef55e3b7",
+      "kind": "aria-label",
+      "source": "templates/posts/feed.html",
+      "line": 84,
+      "translations": {
+        "ru": "Фильтр публикаций профиля",
+        "en": "Filter profile posts",
+        "tg": "Филтри нашрҳои профил",
+        "fa": "فیلتر پست‌های نمایه"
+      }
+    },
+    {
+      "key": "text_a1578fc632ae",
+      "kind": "placeholder",
+      "source": "templates/posts/feed.html",
+      "line": 148,
+      "translations": {
+        "ru": "Написать комментарий...",
+        "en": "Write a comment...",
+        "tg": "Шарҳ нависед...",
+        "fa": "دیدگاه بنویسید..."
+      }
+    },
+    {
+      "key": "text_4b894d058d7d",
+      "kind": "aria-label",
+      "source": "templates/posts/feed.html",
+      "line": 153,
+      "translations": {
+        "ru": "Отправить комментарий",
+        "en": "Send comment",
+        "tg": "Фиристодани шарҳ",
+        "fa": "ارسال دیدگاه"
+      }
+    },
+    {
+      "key": "text_601dd330851f",
+      "kind": "aria-label",
+      "source": "templates/posts/feed.html",
+      "line": 169,
+      "translations": {
+        "ru": "Переслать",
+        "en": "Forward",
+        "tg": "Равона кардан",
+        "fa": "بازفرستادن"
+      }
+    },
+    {
+      "key": "text_d4cb1e4b8237",
+      "kind": "visible_text",
+      "source": "templates/posts/feed.html",
+      "line": 1064,
+      "translations": {
+        "ru": "Для вас",
+        "en": "For you",
+        "tg": "Барои шумо",
+        "fa": "برای شما"
+      }
+    },
+    {
+      "key": "text_bb9d5b866c94",
+      "kind": "visible_text",
+      "source": "templates/posts/feed.html",
+      "line": 1103,
+      "translations": {
+        "ru": "Раздел появится позже",
+        "en": "This section is coming later",
+        "tg": "Ин бахш дертар пайдо мешавад",
+        "fa": "این بخش بعداً اضافه می‌شود"
+      }
+    },
+    {
+      "key": "text_776f9a3ef648",
+      "kind": "visible_text",
+      "source": "templates/posts/feed.html",
+      "line": 1104,
+      "translations": {
+        "ru": "Сейчас вы можете читать ленту, оставлять комментарии, сохранять карточки как JPG и открывать профили авторов.",
+        "en": "For now you can read the feed, leave comments, save cards as JPG and open authors' profiles.",
+        "tg": "Ҳоло шумо метавонед лентаро хонед, шарҳ гузоред, кортҳоро ҳамчун JPG нигоҳ доред ва профили муаллифонро кушоед.",
+        "fa": "فعلاً می‌توانید خوراک را بخوانید، دیدگاه بگذارید، کارت‌ها را به صورت JPG ذخیره کنید و نمایهٔ نویسندگان را باز کنید."
+      }
+    },
+    {
+      "key": "text_543ec374f3c7",
+      "kind": "visible_text",
+      "source": "templates/posts/feed.html",
+      "line": 1105,
+      "translations": {
+        "ru": "Вернуться в ленту",
+        "en": "Back to feed",
+        "tg": "Бозгашт ба лента",
+        "fa": "بازگشت به خوراک"
+      }
+    },
+    {
+      "key": "text_01dd28174bfd",
+      "kind": "visible_text",
+      "source": "templates/posts/feed.html",
+      "line": 1138,
+      "translations": {
+        "ru": "Отправить автору",
+        "en": "Send to author",
+        "tg": "Фиристодан ба муаллиф",
+        "fa": "ارسال به نویسنده"
+      }
+    },
+    {
+      "key": "text_927bd83808ba",
+      "kind": "visible_text",
+      "source": "templates/posts/feed.html",
+      "line": 1144,
+      "translations": {
+        "ru": "Сохранить как JPG",
+        "en": "Save as JPG",
+        "tg": "Ҳамчун JPG нигоҳ доштан",
+        "fa": "ذخیره به صورت JPG"
+      }
+    },
+    {
+      "key": "text_a44800a12ffb",
+      "kind": "visible_text",
+      "source": "templates/posts/feed.html",
+      "line": 1148,
+      "translations": {
+        "ru": "Скопировать ссылку",
+        "en": "Copy link",
+        "tg": "Нусха гирифтани пайванд",
+        "fa": "کپی پیوند"
+      }
+    },
+    {
+      "key": "text_fa062270d55f",
+      "kind": "visible_text",
+      "source": "templates/posts/search.html",
+      "line": 7,
+      "translations": {
+        "ru": "Мисра — Поиск",
+        "en": "Misra — Search",
+        "tg": "Мисра — Ҷустуҷӯ",
+        "fa": "مصرع — جستجو"
+      }
+    },
+    {
+      "key": "text_e9e51a6fe083",
+      "kind": "aria-label",
+      "source": "templates/posts/search.html",
+      "line": 13,
+      "translations": {
+        "ru": "Мисра — перейти к поиску",
+        "en": "Misra — go to search",
+        "tg": "Мисра — гузаштан ба ҷустуҷӯ",
+        "fa": "مصرع — رفتن به جستجو"
+      }
+    },
+    {
+      "key": "text_fed584b64481",
+      "kind": "placeholder",
+      "source": "templates/posts/search.html",
+      "line": 34,
+      "translations": {
+        "ru": "Стихи, авторы, #теги...",
+        "en": "Poems, authors, #tags...",
+        "tg": "Шеърҳо, муаллифон, #тегҳо...",
+        "fa": "شعرها، نویسندگان، #برچسب‌ها..."
+      }
+    },
+    {
+      "key": "text_b3a9fa506bd2",
+      "kind": "aria-label",
+      "source": "templates/posts/search.html",
+      "line": 48,
+      "translations": {
+        "ru": "Фильтр поиска",
+        "en": "Search filter",
+        "tg": "Филтри ҷустуҷӯ",
+        "fa": "فیلتر جستجو"
+      }
+    },
+    {
+      "key": "text_a049a855a7f1",
+      "kind": "visible_text",
+      "source": "templates/posts/search.html",
+      "line": 880,
+      "translations": {
+        "ru": "Поиск по публикациям и авторам",
+        "en": "Search posts and authors",
+        "tg": "Ҷустуҷӯ аз рӯи нашрҳо ва муаллифон",
+        "fa": "جستجو در پست‌ها و نویسندگان"
+      }
+    },
+    {
+      "key": "text_98b2073ed181",
+      "kind": "visible_text",
+      "source": "templates/posts/search.html",
+      "line": 888,
+      "translations": {
+        "ru": "Очистить",
+        "en": "Clear",
+        "tg": "Тоза кардан",
+        "fa": "پاک کردن"
+      }
+    },
+    {
+      "key": "text_c4c2196c3e8c",
+      "kind": "visible_text",
+      "source": "templates/posts/search.html",
+      "line": 939,
+      "translations": {
+        "ru": "Сейчас вы можете искать авторов и публикации или просматривать профили.",
+        "en": "For now you can search for authors and posts or view profiles.",
+        "tg": "Ҳоло шумо метавонед муаллифон ва нашрҳоро ҷустуҷӯ кунед ё профилҳоро бинед.",
+        "fa": "فعلاً می‌توانید نویسندگان و پست‌ها را جستجو کنید یا نمایه‌ها را ببینید."
+      }
+    },
+    {
+      "key": "text_d9396e7d7f04",
+      "kind": "visible_text",
+      "source": "templates/accounts/settings.html",
+      "line": 15,
+      "translations": {
+        "ru": "Язык интерфейса",
+        "en": "Interface language",
+        "tg": "Забони интерфейс",
+        "fa": "زبان رابط کاربری"
+      }
+    },
+    {
+      "key": "text_97d6e2372175",
+      "kind": "visible_text",
+      "source": "templates/accounts/settings.html",
+      "line": 16,
+      "translations": {
+        "ru": "Выберите язык приложения",
+        "en": "Choose the app language",
+        "tg": "Забони барномаро интихоб кунед",
+        "fa": "زبان برنامه را انتخاب کنید"
+      }
+    },
+    {
+      "key": "text_25ea2dbb8e76",
+      "kind": "javascript_string",
+      "source": "accounts/views.py",
+      "line": 94,
+      "translations": {
+        "ru": "Язык интерфейса изменён.",
+        "en": "Interface language changed.",
+        "tg": "Забони интерфейс иваз шуд.",
+        "fa": "زبان رابط کاربری تغییر کرد."
+      }
+    },
+    {
+      "key": "text_4978a527fdf6",
+      "kind": "visible_text",
+      "source": "templates/posts/search.html",
+      "line": 940,
+      "translations": {
+        "ru": "Вернуться к поиску",
+        "en": "Back to search",
+        "tg": "Бозгашт ба ҷустуҷӯ",
+        "fa": "بازگشت به جستجو"
+      }
+    }
+  ]
+}

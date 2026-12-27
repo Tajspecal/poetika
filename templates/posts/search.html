@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ request.session.interface_language|default:'ru' }}" dir="{% if request.session.interface_language == 'fa' %}rtl{% else %}ltr{% endif %}" data-interface-catalog="{% static 'accounts/interface_text.json' %}?v=20261227-2">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -8,6 +8,7 @@
 
   {% include "posts/editor_fonts.html" %}
   <link rel="stylesheet" href="{% static 'accounts/post-fonts.css' %}?v=20261227-1" />
+  <script src="{% static 'accounts/i18n.js' %}?v=20261227-3" defer></script>
   <script id="dbAuthorsData" type="application/json">{{ db_authors_json|safe }}</script>
   <script id="dbPostsData" type="application/json">{{ db_posts_json|safe }}</script>
   <script id="dbStateData" type="application/json">{{ db_state_json|safe }}</script>
@@ -83,58 +84,6 @@
         box-shadow: var(--shadow-phone);
         border: 1px solid rgba(255, 255, 255, 0.65);
       }
-    }
-
-    /* ============================================================
-       ШАПКА ПРИЛОЖЕНИЯ
-       ============================================================ */
-    .app-header {
-      flex-shrink: 0;
-      height: 60px;
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(246, 243, 237, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      z-index: 20;
-    }
-
-    .logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: none;
-      border: none;
-      padding: 4px 6px 4px 0;
-      cursor: pointer;
-      min-height: 44px;
-    }
-
-    .logo-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      background: var(--ink);
-      color: #F6EFE2;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-logo);
-      font-style: italic;
-      font-weight: 600;
-      font-size: 20px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    .logo-text {
-      font-family: var(--font-logo);
-      font-weight: 600;
-      font-size: 21px;
-      letter-spacing: -0.01em;
-      color: var(--ink);
     }
 
     /* ============================================================
@@ -586,7 +535,6 @@
     .post-card-action.liked { color: #C84D58; }
     .post-card-action.bookmarked { color: var(--ink); }
     .post-card-action.bookmarked svg { fill: currentColor; }
-
     /* Сетка плиток 4:5 (2 в ряд) */
     .posts-grid {
       display: grid;
@@ -860,14 +808,6 @@
   <div class="desktop-stage">
     <div class="app-shell">
 
-      <!-- ШАПКА -->
-      <header class="app-header">
-        <button class="logo" id="logoBtn" aria-label="Мисра — перейти к поиску">
-          <span class="logo-mark" aria-hidden="true">М</span>
-          <span class="logo-text">Мисра</span>
-        </button>
-      </header>
-
       <!-- ОСНОВНАЯ ОБЛАСТЬ -->
       <main class="app-viewport" id="appViewport">
 
@@ -1019,6 +959,7 @@
       const match = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
       return match ? decodeURIComponent(match[1]) : '';
     }
+
     const dbAuthorsElement = document.getElementById('dbAuthorsData');
     const dbPostsElement = document.getElementById('dbPostsData');
     const dbStateElement = document.getElementById('dbStateData');
@@ -1514,11 +1455,6 @@
       document.getElementById('searchClearBtn').addEventListener('click', () => {
         setQuery('');
         input.focus();
-      });
-
-      document.getElementById('logoBtn').addEventListener('click', () => {
-        setActiveNav('search');
-        switchScreen('search');
       });
 
       document.getElementById('profileBackBtn').addEventListener('click', () => {

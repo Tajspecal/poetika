@@ -1,4 +1,4 @@
-const CACHE_NAME = 'misra-cache-v2';
+const CACHE_NAME = 'misra-cache-v1';
 const AVATAR_CACHE_NAME = 'misra-avatar-cache-v1';
 const OFFLINE_URL = '/static/offline.html';
 const STATIC_URLS = [

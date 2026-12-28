@@ -29,6 +29,17 @@ class AccountFlowTests(TestCase):
         self.assertContains(response, "url.pathname.includes('/avatars/')")
         self.assertNotContains(response, "const network = fetch(request)")
 
+    def test_pwa_manifest_and_offline_status_are_available(self):
+        service_worker = self.client.get(reverse("service-worker"))
+        head = self.client.get(reverse("accounts:login"))
+
+        self.assertEqual(service_worker.status_code, 200)
+        self.assertContains(service_worker, "OFFLINE_URL")
+        self.assertContains(service_worker, "misra-cache-v1")
+        self.assertContains(head, 'rel="manifest"')
+        self.assertContains(head, "offline-queue.js")
+        self.assertContains(head, 'id="offline-status"')
+
     def test_login_accepts_username_or_email(self):
         for identifier in ("reader", "READER@example.com"):
             with self.subTest(identifier=identifier):

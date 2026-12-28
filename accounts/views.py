@@ -144,12 +144,13 @@ def edit_profile(request):
     if request.method == "POST":
         form = ProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
+            old_avatar_name = profile.avatar.name if profile.avatar else ""
             profile = form.save(commit=False)
             if request.POST.get("avatar-clear") and not request.FILES.get("avatar"):
-                if profile.avatar:
-                    profile.avatar.delete(save=False)
                 profile.avatar = ""
             profile.save()
+            if old_avatar_name and profile.avatar.name != old_avatar_name:
+                profile.avatar.storage.delete(old_avatar_name)
             profile.user.save(update_fields=["first_name"])
             messages.success(request, "Профиль обновлён.")
             return redirect("accounts:my-profile")

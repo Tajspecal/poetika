@@ -20,6 +20,15 @@ class AccountFlowTests(TestCase):
             password="S0mething-Long-And-Unique!",
         )
 
+    def test_service_worker_has_profile_avatar_cache(self):
+        response = self.client.get(reverse("service-worker"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "misra-avatar-cache-v1")
+        self.assertContains(response, "cacheFirstAvatar")
+        self.assertContains(response, "url.pathname.includes('/avatars/')")
+        self.assertNotContains(response, "const network = fetch(request)")
+
     def test_login_accepts_username_or_email(self):
         for identifier in ("reader", "READER@example.com"):
             with self.subTest(identifier=identifier):
@@ -131,6 +140,56 @@ class AccountFlowTests(TestCase):
         self.assertEqual(profile.bio, "Слова и тишина")
         self.assertEqual(profile.avatar_color, 3)
         self.assertTrue(profile.avatar.name.startswith("avatars/"))
+
+    def test_profile_edit_replaces_avatar_url(self):
+        self.client.force_login(self.user)
+
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                first_bytes = BytesIO()
+                Image.new("RGB", (4, 4), color="gold").save(
+                    first_bytes,
+                    format="PNG",
+                )
+                first_upload = SimpleUploadedFile(
+                    "avatar.png",
+                    first_bytes.getvalue(),
+                    content_type="image/png",
+                )
+                self.client.post(
+                    reverse("accounts:edit-profile"),
+                    {
+                        "name": "Читатель",
+                        "bio": "",
+                        "avatar": first_upload,
+                        "avatar_color": "1",
+                    },
+                )
+                first_name = Profile.objects.get(user=self.user).avatar.name
+
+                second_bytes = BytesIO()
+                Image.new("RGB", (4, 4), color="blue").save(
+                    second_bytes,
+                    format="PNG",
+                )
+                second_upload = SimpleUploadedFile(
+                    "avatar.png",
+                    second_bytes.getvalue(),
+                    content_type="image/png",
+                )
+                self.client.post(
+                    reverse("accounts:edit-profile"),
+                    {
+                        "name": "Читатель",
+                        "bio": "",
+                        "avatar": second_upload,
+                        "avatar_color": "1",
+                    },
+                )
+                profile = Profile.objects.get(user=self.user)
+                second_name = profile.avatar.name
+
+                self.assertNotEqual(first_name, second_name)
 
     def test_profile_edit_can_remove_current_avatar(self):
         image_bytes = BytesIO()

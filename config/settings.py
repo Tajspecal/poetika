@@ -2,6 +2,7 @@ import os
 import sys
 from pathlib import Path
 from dotenv import load_dotenv
+from botocore.config import Config
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -119,6 +120,11 @@ if B2_STORAGE_ENABLED:
                 "region_name": B2_SETTINGS["region_name"],
                 "querystring_auth": True,
                 "file_overwrite": False,
+                "client_config": Config(
+                    signature_version="s3v4",
+                    request_checksum_calculation="when_required",
+                    response_checksum_validation="when_required",
+                ),
             },
         },
         "staticfiles": {

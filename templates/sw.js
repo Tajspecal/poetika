@@ -1,4 +1,5 @@
-const CACHE_NAME = 'misra-cache-v1';
+const CACHE_NAME = 'misra-cache-v2';
+const AVATAR_CACHE_NAME = 'misra-avatar-cache-v1';
 const OFFLINE_URL = '/static/offline.html';
 const STATIC_URLS = [
   '/static/manifest.json',
@@ -39,7 +40,10 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const cacheNames = await caches.keys();
     await Promise.all(cacheNames
-      .filter(name => name.startsWith('misra-cache-') && name !== CACHE_NAME)
+      .filter(name =>
+        (name.startsWith('misra-cache-') && name !== CACHE_NAME) ||
+        (name.startsWith('misra-avatar-cache-') && name !== AVATAR_CACHE_NAME)
+      )
       .map(name => caches.delete(name)));
     await self.clients.claim();
   })());
@@ -89,11 +93,35 @@ async function staleWhileRevalidate(request, fallbackToOffline) {
   return Response.error();
 }
 
+function isProfileAvatarRequest(request, url) {
+  if (request.destination !== 'image') return false;
+
+  return url.pathname.startsWith('/media/') ||
+    url.pathname.includes('/avatars/');
+}
+
+async function cacheFirstAvatar(request) {
+  const cache = await caches.open(AVATAR_CACHE_NAME);
+  const cached = await cache.match(request, { ignoreSearch: true });
+  if (cached) return cached;
+
+  const response = await fetch(request);
+  if (response.ok || response.type === 'opaque') {
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  if (isProfileAvatarRequest(request, url)) {
+    event.respondWith(cacheFirstAvatar(request));
+    return;
+  }
+
   if (url.origin !== self.location.origin) {
     if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
       event.respondWith(staleWhileRevalidate(request, false));

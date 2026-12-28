@@ -20,15 +20,16 @@ class AccountFlowTests(TestCase):
             password="S0mething-Long-And-Unique!",
         )
 
-    def test_service_worker_is_in_minimal_pwa_diagnostic_mode(self):
+    def test_service_worker_caches_offline_pages_and_local_assets(self):
         response = self.client.get(reverse("service-worker"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "misra-pwa-test-v1")
-        self.assertContains(response, "/static/manifest.json")
-        self.assertContains(response, "/static/icons/misra.svg")
+        self.assertContains(response, "misra-cache-v4")
+        self.assertContains(response, "'/posts/feed/'")
+        self.assertContains(response, "'/static/accounts/accounts.css'")
+        self.assertContains(response, "MAX_CACHE_BYTES = 16 * 1024 * 1024")
         self.assertNotContains(response, "cacheFirstAvatar")
-        self.assertNotContains(response, "caches.open(AVATAR")
+        self.assertNotContains(response, "fonts.googleapis.com")
 
     def test_pwa_manifest_and_offline_status_are_available(self):
         service_worker = self.client.get(reverse("service-worker"))
@@ -36,7 +37,7 @@ class AccountFlowTests(TestCase):
 
         self.assertEqual(service_worker.status_code, 200)
         self.assertContains(service_worker, "OFFLINE_URL")
-        self.assertContains(service_worker, "misra-pwa-test-v1")
+        self.assertContains(service_worker, "misra-cache-v4")
         self.assertContains(head, 'rel="manifest"')
         self.assertContains(head, "offline-queue.js")
         self.assertContains(head, 'id="offline-status"')

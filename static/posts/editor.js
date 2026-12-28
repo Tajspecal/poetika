@@ -88,23 +88,9 @@
     { id: 'cormorant', name: 'Cormorant Garamond', category: 'Засечки' },
     { id: 'playfair', name: 'Playfair Display', category: 'Засечки' },
     { id: 'lora', name: 'Lora', category: 'Засечки' },
-    { id: 'robotoslab', name: 'Roboto Slab', category: 'Засечки' },
-    { id: 'merri', name: 'Merriweather', category: 'Засечки' },
-    { id: 'ptserif', name: 'PT Serif', category: 'Засечки' },
-    { id: 'ebgaramond', name: 'EB Garamond', category: 'Засечки' },
     { id: 'marck', name: 'Marck Script', category: 'Рукописные' },
     { id: 'badscript', name: 'Bad Script', category: 'Рукописные' },
     { id: 'caveat', name: 'Caveat', category: 'Рукописные' },
-    { id: 'neucha', name: 'Neucha', category: 'Рукописные' },
-    { id: 'pacifico', name: 'Pacifico', category: 'Рукописные' },
-    { id: 'comfortaa', name: 'Comfortaa', category: 'Современные' },
-    { id: 'montserrat', name: 'Montserrat', category: 'Современные' },
-    { id: 'poiret', name: 'Poiret One', category: 'Современные' },
-    { id: 'kelly', name: 'Kelly Slab', category: 'Декоративные' },
-    { id: 'lobster', name: 'Lobster', category: 'Декоративные' },
-    { id: 'amatic', name: 'Amatic SC', category: 'Декоративные' },
-    { id: 'ruslan', name: 'Ruslan Display', category: 'Декоративные' },
-    { id: 'yeseva', name: 'Yeseva One', category: 'Декоративные' },
   ];
   const fontMap = Object.fromEntries(fonts.map((item) => [item.id, item]));
   let customBackground = null;

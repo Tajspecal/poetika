@@ -40,6 +40,15 @@ class AccountFlowTests(TestCase):
         self.assertContains(head, "offline-queue.js")
         self.assertContains(head, 'id="offline-status"')
 
+    def test_settings_page_has_clear_cache_button(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("accounts:settings"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="clear-cache"')
+        self.assertContains(response, "Очистить кэш")
+
     def test_login_accepts_username_or_email(self):
         for identifier in ("reader", "READER@example.com"):
             with self.subTest(identifier=identifier):
@@ -151,6 +160,40 @@ class AccountFlowTests(TestCase):
         self.assertEqual(profile.bio, "Слова и тишина")
         self.assertEqual(profile.avatar_color, 3)
         self.assertTrue(profile.avatar.name.startswith("avatars/"))
+
+    def test_profile_avatar_is_compressed_and_resized(self):
+        image_bytes = BytesIO()
+        Image.new("RGB", (1600, 900), color="navy").save(
+            image_bytes,
+            format="PNG",
+        )
+        upload = SimpleUploadedFile(
+            "large-avatar.png",
+            image_bytes.getvalue(),
+            content_type="image/png",
+        )
+        self.client.force_login(self.user)
+
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                response = self.client.post(
+                    reverse("accounts:edit-profile"),
+                    {
+                        "name": "Читатель",
+                        "bio": "",
+                        "avatar": upload,
+                        "avatar_color": "1",
+                    },
+                )
+                profile = Profile.objects.get(user=self.user)
+                with profile.avatar.open("rb") as avatar_file:
+                    with Image.open(avatar_file) as stored:
+                        stored_format = stored.format
+                        stored_size = stored.size
+
+        self.assertRedirects(response, reverse("accounts:my-profile"))
+        self.assertEqual(stored_format, "JPEG")
+        self.assertEqual(stored_size, (144, 144))
 
     def test_profile_edit_replaces_avatar_url(self):
         self.client.force_login(self.user)

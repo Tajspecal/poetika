@@ -1256,7 +1256,15 @@
     };
 
     function postFontClass(fontId) {
-      return /^[a-z0-9-]+$/.test(fontId || '') ? `font-${fontId}` : 'font-cormorant';
+      const available = new Set([
+        'cormorant',
+        'playfair',
+        'lora',
+        'marck',
+        'badscript',
+        'caveat',
+      ]);
+      return available.has(fontId) ? `font-${fontId}` : 'font-cormorant';
     }
 
     function postFontFamily(fontId) {

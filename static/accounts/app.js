@@ -9,6 +9,28 @@
     });
   }
 
+  const clearCacheButton = $('#clear-cache');
+  if (clearCacheButton) {
+    clearCacheButton.addEventListener('click', async () => {
+      clearCacheButton.disabled = true;
+      const label = $('strong', clearCacheButton);
+      const description = $('small', clearCacheButton);
+      try {
+        if ('caches' in window) {
+          const cacheNames = await caches.keys();
+          await Promise.all(cacheNames.map((name) => caches.delete(name)));
+        }
+        if (description) description.textContent = 'Кэш приложения очищен';
+        if (label) label.textContent = 'Кэш очищен';
+        window.setTimeout(() => window.location.reload(), 500);
+      } catch (error) {
+        console.error('Не удалось очистить кэш приложения:', error);
+        clearCacheButton.disabled = false;
+        if (description) description.textContent = 'Не удалось очистить кэш';
+      }
+    });
+  }
+
   const postDeleteForm = $('#post-delete-form');
   if (postDeleteForm) {
     postDeleteForm.addEventListener('submit', (event) => {
@@ -313,8 +335,8 @@
     if (!cropState || !cropImage || !cropFile || !avatarUpload) return;
     const session = cropSession;
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
+    canvas.width = 144;
+    canvas.height = 144;
     const context = canvas.getContext('2d');
     if (!context) {
       setCropError('Не удалось обработать фото. Попробуйте выбрать другое.');
@@ -341,8 +363,8 @@
         return;
       }
       const baseName = cropFile.name.replace(/\.[^.]+$/, '') || 'avatar';
-      const croppedFile = new File([blob], `${baseName}-cropped.png`, {
-        type: 'image/png',
+      const croppedFile = new File([blob], `${baseName}-cropped.jpg`, {
+        type: 'image/jpeg',
         lastModified: Date.now(),
       });
       try {
@@ -358,7 +380,7 @@
       if (avatarClear) avatarClear.checked = false;
       updateAvatarPreview();
       closeAvatarCropper();
-    });
+    }, 'image/jpeg', 0.72);
   });
   cropCancel?.addEventListener('click', cancelAvatarCrop);
   cropModal?.addEventListener('click', (event) => {

@@ -1,3 +1,5 @@
+from io import BytesIO
+
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import (
@@ -6,6 +8,8 @@ from django.contrib.auth.forms import (
     UserCreationForm,
 )
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import InMemoryUploadedFile
+from PIL import Image, ImageOps
 
 from .models import Profile
 
@@ -155,6 +159,49 @@ class ProfileForm(forms.ModelForm):
         if not name:
             raise ValidationError("Введите имя.")
         return name
+
+    def clean_avatar(self):
+        avatar = self.cleaned_data.get("avatar")
+        if not avatar:
+            return avatar
+
+        try:
+            with Image.open(avatar) as source:
+                source.seek(0)
+                image = ImageOps.exif_transpose(source)
+                image = ImageOps.fit(
+                    image,
+                    (144, 144),
+                    method=Image.Resampling.LANCZOS,
+                    centering=(0.5, 0.5),
+                )
+                if image.mode in ("RGBA", "LA") or "transparency" in image.info:
+                    background = Image.new("RGB", image.size, "white")
+                    background.paste(image, mask=image.getchannel("A"))
+                    image = background
+                elif image.mode != "RGB":
+                    image = image.convert("RGB")
+
+                output = BytesIO()
+                image.save(
+                    output,
+                    format="JPEG",
+                    quality=72,
+                    optimize=True,
+                    progressive=True,
+                )
+        except (OSError, ValueError):
+            raise ValidationError("Выберите корректный файл изображения.")
+
+        output.seek(0)
+        return InMemoryUploadedFile(
+            file=output,
+            field_name="avatar",
+            name="avatar.jpg",
+            content_type="image/jpeg",
+            size=output.getbuffer().nbytes,
+            charset=None,
+        )
 
     def save(self, commit=True):
         profile = super().save(commit=commit)

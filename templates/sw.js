@@ -1,5 +1,9 @@
-const CACHE_NAME = 'misra-cache-v1';
-const AVATAR_CACHE_NAME = 'misra-avatar-cache-v1';
+const CACHE_NAME = 'misra-cache-v3';
+const AVATAR_CACHE_NAME = 'misra-avatar-cache-v2';
+const MAX_PAGE_ENTRIES = 4;
+const MAX_AVATAR_ENTRIES = 10;
+const MAX_PAGE_CACHE_BYTES = 16 * 1024 * 1024;
+const MAX_AVATAR_CACHE_BYTES = 4 * 1024 * 1024;
 const OFFLINE_URL = '/static/offline.html';
 const STATIC_URLS = [
   '/static/manifest.json',
@@ -67,6 +71,58 @@ async function updateCache(request, cache, isPage) {
   return response;
 }
 
+async function pruneCache(cacheName, maxEntries, isStaticCache) {
+  const cache = await caches.open(cacheName);
+  const requests = await cache.keys();
+  const removable = isStaticCache
+    ? requests.filter(request =>
+        !request.url.endsWith('/static/manifest.json') &&
+        !request.url.endsWith('/static/icons/misra.svg') &&
+        !new URL(request.url).pathname.startsWith('/static/')
+      )
+    : requests;
+  if (removable.length <= maxEntries) return;
+
+  await Promise.all(
+    removable
+      .slice(0, removable.length - maxEntries)
+      .map(request => cache.delete(request))
+  );
+
+  const remaining = await cache.keys();
+  let totalBytes = 0;
+  const entriesWithSize = [];
+  for (const request of remaining) {
+    const response = await cache.match(request);
+    if (!response) continue;
+    const blob = await response.clone().blob();
+    totalBytes += blob.size;
+    entriesWithSize.push({ request, size: blob.size });
+  }
+
+  const byteLimit = isStaticCache
+    ? MAX_PAGE_CACHE_BYTES
+    : MAX_AVATAR_CACHE_BYTES;
+  if (totalBytes <= byteLimit) return;
+
+  const protected = new Set([
+    `${self.location.origin}/static/manifest.json`,
+    `${self.location.origin}/static/icons/misra.svg`,
+  ]);
+  const removableBySize = entriesWithSize
+    .filter(entry =>
+      !protected.has(entry.request.url) &&
+      !new URL(entry.request.url).pathname.startsWith('/static/')
+    )
+    .sort((a, b) => a.request.url.localeCompare(b.request.url));
+
+  for (const entry of removableBySize) {
+    if (totalBytes <= byteLimit) break;
+    await cache.delete(entry.request);
+    totalBytes -= entry.size;
+  }
+}
+
 async function clearCachedPages() {
   const cache = await caches.open(CACHE_NAME);
   const requests = await cache.keys();
@@ -82,6 +138,7 @@ async function staleWhileRevalidate(request, fallbackToOffline) {
   const network = updateCache(request, cache, isPage).catch(() => null);
 
   if (cached) {
+    if (isPage) await pruneCache(CACHE_NAME, MAX_PAGE_ENTRIES, true);
     return cached;
   }
   const response = await network;
@@ -108,6 +165,7 @@ async function cacheFirstAvatar(request) {
   const response = await fetch(request);
   if (response.ok || response.type === 'opaque') {
     await cache.put(request, response.clone());
+    await pruneCache(AVATAR_CACHE_NAME, MAX_AVATAR_ENTRIES, false);
   }
   return response;
 }
@@ -123,9 +181,6 @@ self.addEventListener('fetch', event => {
   }
 
   if (url.origin !== self.location.origin) {
-    if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-      event.respondWith(staleWhileRevalidate(request, false));
-    }
     return;
   }
 

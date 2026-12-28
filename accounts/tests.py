@@ -24,9 +24,13 @@ class AccountFlowTests(TestCase):
         response = self.client.get(reverse("service-worker"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "misra-avatar-cache-v1")
+        self.assertContains(response, "misra-avatar-cache-v2")
         self.assertContains(response, "cacheFirstAvatar")
         self.assertContains(response, "url.pathname.includes('/avatars/')")
+        self.assertContains(response, "MAX_PAGE_ENTRIES = 4")
+        self.assertContains(response, "MAX_AVATAR_ENTRIES = 10")
+        self.assertContains(response, "MAX_PAGE_CACHE_BYTES = 16 * 1024 * 1024")
+        self.assertContains(response, "MAX_AVATAR_CACHE_BYTES = 4 * 1024 * 1024")
         self.assertNotContains(response, "const network = fetch(request)")
 
     def test_pwa_manifest_and_offline_status_are_available(self):

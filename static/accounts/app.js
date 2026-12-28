@@ -20,6 +20,10 @@
           const cacheNames = await caches.keys();
           await Promise.all(cacheNames.map((name) => caches.delete(name)));
         }
+        if ('serviceWorker' in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map((registration) => registration.unregister()));
+        }
         if (description) description.textContent = 'Кэш приложения очищен';
         if (label) label.textContent = 'Кэш очищен';
         window.setTimeout(() => window.location.reload(), 500);

@@ -5,10 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Мисра — Чаты</title>
-<<<<<<< HEAD
   {% include "pwa_head.html" %}
-=======
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
   <script src="{% static 'accounts/i18n.js' %}?v=20261227-3" defer></script>
 
   <!-- Google Fonts: Inter + Playfair Display + Cyrillic literary fonts -->
@@ -73,13 +70,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-<<<<<<< HEAD
       overflow: hidden;
     }
-=======
-    }
-
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
     .app-shell {
       position: relative;
       width: 100%;
@@ -290,10 +282,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-<<<<<<< HEAD
       overflow: hidden;
-=======
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
     }
     .note-online-dot {
       position: absolute;
@@ -361,13 +350,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-<<<<<<< HEAD
       overflow: hidden;
     }
     .avatar-image { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
-=======
-    }
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
     .online-dot {
       position: absolute;
       right: 1px;
@@ -1359,10 +1344,7 @@
   </style>
 </head>
 <body>
-<<<<<<< HEAD
   {% include "pwa_status.html" %}
-=======
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
   {% csrf_token %}
   <div class="desktop-stage">
     <div class="app-shell">
@@ -1560,12 +1542,9 @@
        ============================================================ */
     const esc = (s) => String(s ?? '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-<<<<<<< HEAD
     const avatarContent = (author) => author?.avatarUrl
       ? `<img class="avatar-image" src="${esc(author.avatarUrl)}" alt="">`
       : esc(author?.initials || '');
-=======
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
     function getCookie(name) {
       const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'));
       return match ? decodeURIComponent(match[1]) : '';
@@ -1683,11 +1662,7 @@
         <button type="button" class="note-item" id="openMyNoteBtn" aria-label="Ваша заметка">
           <span class="note-bubble ${hasMyNote ? '' : 'placeholder'}">${esc(myBubbleText)}</span>
           <span class="note-avatar-wrap ${hasMyNote ? 'has-note' : ''}">
-<<<<<<< HEAD
             <span class="note-avatar" style="background:linear-gradient(135deg,#2D2926,#6C5A4B);">${avatarContent({ avatarUrl: state.myNote.avatarUrl, initials: 'ВЫ' })}</span>
-=======
-            <span class="note-avatar" style="background:linear-gradient(135deg,#2D2926,#6C5A4B);">ВЫ</span>
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
             <span class="note-online-dot"></span>
           </span>
           <span class="note-label">Ваша заметка</span>
@@ -1698,11 +1673,7 @@
         <button type="button" class="note-item" data-view-note="${n.id}" aria-label="Заметка ${esc(n.author.name)}">
           <span class="note-bubble">${esc(n.text)}</span>
           <span class="note-avatar-wrap has-note">
-<<<<<<< HEAD
             <span class="note-avatar" style="background:${n.author.gradient};">${avatarContent(n.author)}</span>
-=======
-            <span class="note-avatar" style="background:${n.author.gradient};">${esc(n.author.initials)}</span>
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
             ${n.author.online ? '<span class="note-online-dot"></span>' : ''}
           </span>
           <span class="note-label">${esc(n.author.name.split(' ')[0])}</span>
@@ -1754,11 +1725,7 @@
       const body = document.getElementById('viewNoteBody');
       body.innerHTML = `
         <div id="viewNoteProfile" role="link" tabindex="0" data-username="${esc(note.author.username)}" style="display:flex; align-items:center; gap:12px; cursor:pointer;">
-<<<<<<< HEAD
           <span class="note-avatar" style="width:46px;height:46px;border:none;background:${note.author.gradient};">${avatarContent(note.author)}</span>
-=======
-          <span class="note-avatar" style="width:46px;height:46px;border:none;background:${note.author.gradient};">${esc(note.author.initials)}</span>
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
           <div>
             <div style="font-size:15px;font-weight:600;color:var(--ink);">${esc(note.author.name)}</div>
             <div style="font-size:12px;color:var(--ink-muted);">@${esc(note.author.username)}</div>
@@ -1855,11 +1822,7 @@
             return `
               <button type="button" class="dialog-row ${d.unread > 0 ? 'unread' : ''}" data-chat-id="${esc(d.id)}" aria-label="Чат с ${esc(d.author.name)}">
                 <span class="avatar-wrap" role="link" tabindex="0" aria-label="Открыть профиль ${esc(d.author.name)}" data-username="${esc(d.author.username)}">
-<<<<<<< HEAD
                   <span class="avatar" style="background:${d.author.gradient}">${avatarContent(d.author)}</span>
-=======
-                  <span class="avatar" style="background:${d.author.gradient}">${esc(d.author.initials)}</span>
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
                   ${d.author.online ? '<span class="online-dot"></span>' : ''}
                 </span>
                 <span class="dialog-body">
@@ -2100,11 +2063,7 @@
         </button>
         <div class="thread-author" role="link" tabindex="0" aria-label="Открыть профиль ${esc(dialog.author.name)}">
           <span class="avatar-wrap">
-<<<<<<< HEAD
             <span class="avatar" style="background:${dialog.author.gradient}">${avatarContent(dialog.author)}</span>
-=======
-            <span class="avatar" style="background:${dialog.author.gradient}">${esc(dialog.author.initials)}</span>
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
             ${dialog.author.online ? '<span class="online-dot"></span>' : ''}
           </span>
           <span class="thread-author-meta">
@@ -2275,11 +2234,7 @@
         ` : '';
 
         const bubbleInner = m.sharedPost ? `
-<<<<<<< HEAD
           <div class="shared-post-card ${m.sharedPost.theme || ''}" data-shared-post-id="${esc(m.sharedPost.id || '')}" role="link" tabindex="0" aria-label="Открыть публикацию: ${esc(m.sharedPost.title)}" style="${esc(m.sharedPost.style || '')}">
-=======
-          <div class="shared-post-card ${m.sharedPost.theme || ''}" style="${esc(m.sharedPost.style || '')}">
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
             <span class="format-badge ${m.sharedPost.badgeCls}">${esc(m.sharedPost.badge)}</span>
             <h3 class="shared-post-title font-${esc(m.sharedPost.font || 'cormorant')}" style="text-align:${esc(m.sharedPost.titleAlign || 'center')};font-size:${esc(m.sharedPost.titleFontSize || 18)}px">${esc(m.sharedPost.title)}</h3>
             <p class="shared-post-snippet font-${esc(m.sharedPost.font || 'cormorant')}" style="text-align:${esc(m.sharedPost.align || 'left')};font-size:${esc(m.sharedPost.fontSize || 12)}px">${esc(m.sharedPost.snippet)}</p>
@@ -2314,7 +2269,6 @@
 
       wrap.innerHTML = html;
 
-<<<<<<< HEAD
       wrap.querySelectorAll('.shared-post-card[data-shared-post-id]').forEach(card => {
         const openSharedPost = (event) => {
           event.preventDefault();
@@ -2329,8 +2283,6 @@
         });
       });
 
-=======
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
       wrap.querySelectorAll('.reaction-pill').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();

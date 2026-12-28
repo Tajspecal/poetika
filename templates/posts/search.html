@@ -6,10 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Мисра — Поиск</title>
 
-<<<<<<< HEAD
   {% include "pwa_head.html" %}
-=======
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
   {% include "posts/editor_fonts.html" %}
   <link rel="stylesheet" href="{% static 'accounts/post-fonts.css' %}?v=20261227-1" />
   <link rel="stylesheet" href="{% static 'accounts/transliteration.css' %}?v=20261227-1" />
@@ -353,13 +350,9 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-<<<<<<< HEAD
       overflow: hidden;
     }
     .avatar-image { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
-=======
-    }
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
 
     .author-meta { min-width: 0; }
     .author-name {
@@ -622,10 +615,7 @@
       height: 76px;
       margin: 0 auto 12px;
       border-radius: 50%;
-<<<<<<< HEAD
       overflow: hidden;
-=======
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
       color: #FFFFFF;
       font-family: var(--font-logo);
       font-size: 26px;
@@ -821,10 +811,7 @@
   </style>
 </head>
 <body>
-<<<<<<< HEAD
   {% include "pwa_status.html" %}
-=======
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
   <div class="desktop-stage">
     <div class="app-shell">
 
@@ -1004,12 +991,9 @@
        ============================================================ */
     const esc = (s) => String(s ?? '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-<<<<<<< HEAD
     const avatarContent = (author) => author?.avatarUrl
       ? `<img class="avatar-image" src="${esc(author.avatarUrl)}" alt="">`
       : esc(author?.initials || '');
-=======
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
 
     const getAuthor = (id) => state.authors.find(a => a.id === id);
     const getPost = (id) => state.posts.find(p => p.id === id);
@@ -1026,7 +1010,6 @@
     function toggleFollow(authorId) {
       const author = getAuthor(authorId);
       if (!author || author.id === state.currentUserId) return;
-<<<<<<< HEAD
       const wasFollowing = state.followingIds.has(authorId);
       const isFollowing = !wasFollowing;
       const followersCount = Math.max(0, author.followers + (isFollowing ? 1 : -1));
@@ -1039,18 +1022,13 @@
         is_following: isFollowing,
         followers_count: followersCount
       }));
-=======
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
       fetch(followUrlTemplate.replace('__username__', encodeURIComponent(author.username)), {
         method: 'POST',
         credentials: 'same-origin',
         headers: {
           'X-CSRFToken': getCsrfToken(),
           'X-Requested-With': 'XMLHttpRequest',
-<<<<<<< HEAD
           'X-Misra-Offline-Result': offlineResult,
-=======
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
         },
       }).then(response => response.json()).then(result => {
         if (!result.ok) throw new Error(result.error || 'Не удалось изменить подписку');
@@ -1061,7 +1039,6 @@
         if (ui.screen === 'search') renderSearchContent();
         if (ui.screen === 'profile') renderProfile();
         if (ui.screen === 'relations') renderRelations();
-<<<<<<< HEAD
       }).catch(error => {
         if (wasFollowing) state.followingIds.add(authorId);
         else state.followingIds.delete(authorId);
@@ -1069,9 +1046,6 @@
         renderSearchContent();
         showToast(error.message);
       });
-=======
-      }).catch(error => showToast(error.message));
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
     }
 
     /* ============================================================
@@ -1174,11 +1148,7 @@
       return `
         <div class="author-row">
           <button type="button" class="author-row-main" data-open-author="${esc(author.id)}">
-<<<<<<< HEAD
             <span class="avatar" style="background:${author.gradient}">${avatarContent(author)}</span>
-=======
-            <span class="avatar" style="background:${author.gradient}">${esc(author.initials)}</span>
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
             <span class="author-meta">
               <span class="author-name">${esc(author.name)}</span>
               <span class="author-sub">@${esc(author.username)}</span>
@@ -1216,11 +1186,7 @@
         <article class="post-card">
           <div class="post-card-header">
             <button type="button" class="author-link" data-open-author="${esc(author.id)}">
-<<<<<<< HEAD
               <span class="avatar" style="width:40px;height:40px;font-size:13px;background:${author.gradient}">${avatarContent(author)}</span>
-=======
-              <span class="avatar" style="width:40px;height:40px;font-size:13px;background:${author.gradient}">${esc(author.initials)}</span>
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
               <span class="author-meta">
                 <span class="author-name">${esc(author.name)}</span>
                 <span class="author-sub">@${esc(author.username)} · ${esc(post.date)}</span>
@@ -1461,11 +1427,7 @@
 
       document.getElementById('profileHeader').innerHTML = `
         <div class="profile-card">
-<<<<<<< HEAD
           <div class="profile-avatar" style="background:${author.gradient}">${avatarContent(author)}</div>
-=======
-          <div class="profile-avatar" style="background:${author.gradient}">${esc(author.initials)}</div>
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
           <h1 class="profile-name">${esc(author.name)}</h1>
           <p class="profile-handle">@${esc(author.username)}</p>
           <p class="profile-bio">${esc(author.bio)}</p>

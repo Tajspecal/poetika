@@ -45,7 +45,6 @@ def transliterate_text(text: str, *, api_key: str, model: str) -> dict[str, obje
             result = json.loads(response.read().decode("utf-8"))
     except HTTPError as error:
         details = error.read().decode("utf-8", errors="replace")
-<<<<<<< HEAD
         try:
             google_error = json.loads(details).get("error", {})
         except json.JSONDecodeError:
@@ -65,8 +64,6 @@ def transliterate_text(text: str, *, api_key: str, model: str) -> dict[str, obje
             raise GeminiTransliterationError(
                 f"Gemini вернул HTTP {error.code}: {message}"
             ) from error
-=======
->>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
         raise GeminiTransliterationError(
             f"Gemini вернул HTTP {error.code}: {details}"
         ) from error

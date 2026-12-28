@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
@@ -87,11 +88,16 @@ B2_SETTINGS = {
     "endpoint_url": os.environ.get("B2_ENDPOINT_URL", ""),
     "region_name": os.environ.get("B2_REGION_NAME", ""),
 }
-B2_STORAGE_ENABLED = os.environ.get("B2_STORAGE_ENABLED", "").lower() in {
-    "1",
-    "true",
-    "yes",
-}
+RUNNING_TESTS = "test" in sys.argv
+B2_STORAGE_ENABLED = (
+    not RUNNING_TESTS
+    and os.environ.get("B2_STORAGE_ENABLED", "").lower()
+    in {
+        "1",
+        "true",
+        "yes",
+    }
+)
 if B2_STORAGE_ENABLED:
     missing_b2_settings = [
         name for name, value in B2_SETTINGS.items() if not value

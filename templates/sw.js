@@ -1,6 +1,8 @@
-const CACHE_NAME = 'misra-cache-v4';
+const CACHE_PREFIX = 'misra-cache-v5-';
+const USER_ID = new URL(self.location.href).searchParams.get('user') || 'anonymous';
+const CACHE_NAME = CACHE_PREFIX + encodeURIComponent(USER_ID);
 const OFFLINE_URL = '/static/offline.html';
-const MAX_PAGE_ENTRIES = 4;
+const MAX_PAGE_ENTRIES = 12;
 const MAX_CACHE_BYTES = 16 * 1024 * 1024;
 const STATIC_URLS = [
   '/static/manifest.json',
@@ -36,7 +38,7 @@ self.addEventListener('activate', event => {
     const cacheNames = await caches.keys();
     await Promise.all(
       cacheNames
-        .filter(name => name.startsWith('misra-cache-') && name !== CACHE_NAME)
+        .filter(name => name.startsWith('misra-cache-v') && name !== CACHE_NAME)
         .map(name => caches.delete(name)),
     );
     await self.clients.claim();
@@ -91,7 +93,7 @@ async function cachePage(request, cache) {
 
 async function staleWhileRevalidate(request, isPage) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request, { ignoreSearch: true });
+  const cached = await cache.match(request);
   const network = (isPage
     ? cachePage(request, cache)
     : fetch(request).then(async response => {
@@ -114,6 +116,16 @@ async function staleWhileRevalidate(request, isPage) {
   return Response.error();
 }
 
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+
+  const response = await fetch(request);
+  if (response.ok) await cache.put(request, response.clone());
+  return response;
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -127,6 +139,6 @@ self.addEventListener('fetch', event => {
   }
 
   if (url.pathname.startsWith('/static/')) {
-    event.respondWith(staleWhileRevalidate(request, false));
+    event.respondWith(cacheFirst(request));
   }
 });

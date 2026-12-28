@@ -4,7 +4,9 @@
   var STORAGE_KEY = 'misra-offline-actions-v1';
   var USER_KEY = 'misra-offline-user-v1';
   var actionPattern = /^\/(?:posts\/\d+\/api\/(?:like|bookmark)\/|accounts\/u\/[^/]+\/api\/follow\/)$/;
+  var duplicateWindowMs = 1000;
   var draining = false;
+  var recentRequests = Object.create(null);
   var currentUser = document.currentScript ? document.currentScript.dataset.userId || '' : '';
 
   try {
@@ -42,12 +44,61 @@
     });
     var body = options.body;
     if (body === undefined && typeof input !== 'string') body = input.body;
+    var bodyKey = '';
+    var supportedBody = true;
+    if (typeof body === 'string') {
+      bodyKey = body;
+    } else if (body instanceof URLSearchParams) {
+      bodyKey = body.toString();
+    } else if (typeof FormData !== 'undefined' && body instanceof FormData) {
+      bodyKey = JSON.stringify(Array.from(body.entries()).map(function (entry) {
+        var value = entry[1];
+        return [
+          entry[0],
+          typeof value === 'string'
+            ? value
+            : [value.name, value.size, value.type, value.lastModified]
+        ];
+      }));
+    } else if (body != null) {
+      supportedBody = false;
+    }
     return {
+      origin: parsed.origin,
       url: parsed.pathname + parsed.search,
       method: (options.method || (typeof input === 'string' ? 'GET' : input.method)).toUpperCase(),
       headers: Array.from(headers.entries()),
-      body: typeof body === 'string' ? body : (body instanceof URLSearchParams ? body.toString() : null)
+      body: typeof body === 'string' ? body : (body instanceof URLSearchParams ? body.toString() : null),
+      bodyKey: bodyKey,
+      supportedBody: supportedBody
     };
+  }
+
+  function deduplicatedRequest(key, send) {
+    var now = Date.now();
+    var existing = recentRequests[key];
+    if (existing && (!existing.settled || existing.expiresAt > now)) {
+      return existing.promise.then(function (response) {
+        return response.clone();
+      });
+    }
+
+    var entry = { settled: false, expiresAt: 0, promise: null };
+    entry.promise = Promise.resolve().then(send).then(function (response) {
+      entry.settled = true;
+      entry.expiresAt = Date.now() + duplicateWindowMs;
+      window.setTimeout(function () {
+        if (recentRequests[key] === entry) delete recentRequests[key];
+      }, duplicateWindowMs);
+      return response;
+    }, function (error) {
+      if (recentRequests[key] === entry) delete recentRequests[key];
+      throw error;
+    });
+    recentRequests[key] = entry;
+    return entry.promise.then(function (response) {
+      return response.clone();
+    });
   }
 
   function offlineResponse(headers) {
@@ -71,7 +122,7 @@
   }
 
   var originalFetch = window.fetch.bind(window);
-  window.fetch = async function (input, options) {
+  window.fetch = function (input, options) {
     options = options || {};
     var details;
     try {
@@ -79,17 +130,25 @@
     } catch (error) {
       return originalFetch(input, options);
     }
-    if (details.method !== 'POST' || !actionPattern.test(new URL(details.url, window.location.origin).pathname)) {
-      return originalFetch(input, options);
+    var isQueuedAction = details.method === 'POST' &&
+      actionPattern.test(new URL(details.url, window.location.origin).pathname);
+    var shouldDeduplicate = details.method !== 'GET' && details.method !== 'HEAD' &&
+      details.supportedBody;
+    var key = details.method + ':' + details.origin + details.url + ':' + details.bodyKey;
+    var send = function () {
+      if (!isQueuedAction) return originalFetch(input, options);
+      var headers = new Headers(details.headers);
+      if (!navigator.onLine) return queueRequest(details, headers);
+      return originalFetch(input, options).catch(function () {
+        return queueRequest(details, headers).then(function () {
+          return offlineResponse(headers);
+        });
+      });
+    };
+    if (shouldDeduplicate) {
+      return deduplicatedRequest(key, send);
     }
-    var headers = new Headers(details.headers);
-    if (!navigator.onLine) return queueRequest(details, headers);
-    try {
-      return await originalFetch(input, options);
-    } catch (error) {
-      await queueRequest(details, headers);
-      return offlineResponse(headers);
-    }
+    return send();
   };
 
   async function drainQueue() {
@@ -121,5 +180,23 @@
   }
 
   window.addEventListener('online', drainQueue);
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    if (form.dataset.misraSubmissionPending === 'true') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    form.dataset.misraSubmissionPending = 'true';
+    window.setTimeout(function () {
+      if (event.defaultPrevented) delete form.dataset.misraSubmissionPending;
+    }, 0);
+  }, true);
+  window.addEventListener('pageshow', function () {
+    document.querySelectorAll('form[data-misra-submission-pending="true"]').forEach(function (form) {
+      delete form.dataset.misraSubmissionPending;
+    });
+  });
   drainQueue();
 })();

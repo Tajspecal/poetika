@@ -24,10 +24,14 @@ class AccountFlowTests(TestCase):
         response = self.client.get(reverse("service-worker"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "misra-cache-v4")
+        self.assertContains(response, "misra-cache-v5-")
         self.assertContains(response, "'/posts/feed/'")
         self.assertContains(response, "'/static/accounts/accounts.css'")
         self.assertContains(response, "MAX_CACHE_BYTES = 16 * 1024 * 1024")
+        self.assertContains(response, "MAX_PAGE_ENTRIES = 12")
+        self.assertContains(response, "async function cacheFirst(request)")
+        self.assertContains(response, "const USER_ID =")
+        self.assertNotContains(response, "ignoreSearch: true")
         self.assertNotContains(response, "cacheFirstAvatar")
         self.assertNotContains(response, "fonts.googleapis.com")
 
@@ -37,10 +41,11 @@ class AccountFlowTests(TestCase):
 
         self.assertEqual(service_worker.status_code, 200)
         self.assertContains(service_worker, "OFFLINE_URL")
-        self.assertContains(service_worker, "misra-cache-v4")
+        self.assertContains(service_worker, "misra-cache-v5-")
         self.assertContains(head, 'rel="manifest"')
         self.assertContains(head, "offline-queue.js")
         self.assertContains(head, 'id="offline-status"')
+        self.assertContains(head, "sw.js?user=")
 
     def test_settings_page_has_clear_cache_button(self):
         self.client.force_login(self.user)

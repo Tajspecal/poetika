@@ -16,7 +16,8 @@
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js').catch(function (error) {
+      var workerUrl = '/sw.js?user={{ request.user.pk|default:"anonymous" }}';
+      navigator.serviceWorker.register(workerUrl).catch(function (error) {
         console.error('Не удалось зарегистрировать service worker:', error);
       });
     });

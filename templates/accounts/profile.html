@@ -32,7 +32,7 @@
       <div><dt>Публикации</dt><dd>{{ posts_count }}</dd></div>
       <div>
         <a class="stats__link" href="{% url 'accounts:connections' profile.user.username 'followers' %}">
-          <dd>{{ followers_count }}</dd><dt>Подписчики</dt>
+          <dd data-profile-followers-count>{{ followers_count }}</dd><dt>Подписчики</dt>
         </a>
       </div>
       <div>
@@ -46,9 +46,15 @@
         <a class="btn btn--primary" href="{% url 'accounts:edit-profile' %}">Редактировать профиль</a>
       {% elif request.user.is_authenticated %}
         <div class="profile-actions__buttons">
-          <form method="post" action="{% url 'accounts:toggle-follow' profile.user.username %}">
+          <form id="profile-follow-form">
             {% csrf_token %}
-            <button class="btn btn--primary" type="submit">{% if is_following %}Отписаться{% else %}Подписаться{% endif %}</button>
+            <button
+              class="btn btn--primary"
+              type="submit"
+              data-follow-url="{% url 'accounts:toggle-follow-json' profile.user.username %}"
+              data-following="{{ is_following|yesno:'true,false' }}"
+              data-followers-count="{{ followers_count }}"
+            >{% if is_following %}Отписаться{% else %}Подписаться{% endif %}</button>
           </form>
           <a class="btn btn--secondary" href="{% url 'chat:chats' %}?username={{ profile.user.username|urlencode }}">Написать</a>
         </div>
@@ -92,6 +98,41 @@
     </div>
   </section>
   <script>
+    document.getElementById('profile-follow-form')?.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const button = event.currentTarget.querySelector('[data-follow-url]');
+      const wasFollowing = button.dataset.following === 'true';
+      const isFollowing = !wasFollowing;
+      const followersCount = Math.max(0, Number(button.dataset.followersCount) + (isFollowing ? 1 : -1));
+      const updateButton = function (following, count) {
+        button.dataset.following = String(following);
+        button.dataset.followersCount = String(count);
+        button.textContent = following ? 'Отписаться' : 'Подписаться';
+        document.querySelector('[data-profile-followers-count]').textContent = String(count);
+      };
+      updateButton(isFollowing, followersCount);
+      try {
+        const csrf = event.currentTarget.querySelector('[name=csrfmiddlewaretoken]').value;
+        const response = await fetch(button.dataset.followUrl, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrf,
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-Misra-Offline-Result': encodeURIComponent(JSON.stringify({
+              ok: true,
+              is_following: isFollowing,
+              followers_count: followersCount
+            }))
+          }
+        });
+        const result = await response.json();
+        if (!response.ok || result.ok === false) throw new Error(result.error || 'Не удалось изменить подписку');
+        updateButton(result.is_following, result.followers_count);
+      } catch (error) {
+        updateButton(wasFollowing, Math.max(0, followersCount + (wasFollowing ? 1 : -1)));
+        console.error('Не удалось сохранить подписку:', error);
+      }
+    });
     document.getElementById('profileBackButton')?.addEventListener('click', () => {
       if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
         window.history.back();

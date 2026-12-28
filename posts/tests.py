@@ -1,9 +1,11 @@
 import json
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from chat.models import Conversation, Message
 from interactions.models import PostReport, PostShare
@@ -171,6 +173,32 @@ class PostProfileFlowTests(TestCase):
         self.assertContains(response, "data-report-post")
         self.assertContains(response, "Пожаловаться")
 
+    def test_feed_and_feed_api_return_newest_posts_first(self):
+        older_post = Post.objects.create(author=self.user, text="Старая публикация")
+        newer_post = Post.objects.create(author=self.user, text="Новая публикация")
+        tied_post = Post.objects.create(author=self.user, text="Публикация с тем же временем")
+        now = timezone.now()
+        Post.objects.filter(pk=older_post.pk).update(created_at=now - timedelta(minutes=1))
+        Post.objects.filter(pk__in=(newer_post.pk, tied_post.pk)).update(created_at=now)
+        self.client.force_login(self.user)
+
+        feed_response = self.client.get(reverse("posts:feed"))
+        api_response = self.client.get(reverse("posts:feed-api"))
+        expected_ids = [
+            f"db-{tied_post.pk}",
+            f"db-{newer_post.pk}",
+            f"db-{older_post.pk}",
+        ]
+
+        self.assertEqual(
+            [post["id"] for post in json.loads(feed_response.context["db_posts_json"])],
+            expected_ids,
+        )
+        self.assertEqual(
+            [post["id"] for post in api_response.json()["posts"]],
+            expected_ids,
+        )
+
     def test_profile_renders_format_filters_and_post_detail_link(self):
         post = Post.objects.create(
             author=self.user,
@@ -186,6 +214,22 @@ class PostProfileFlowTests(TestCase):
         self.assertContains(response, 'data-profile-filter="song"')
         self.assertContains(response, 'data-post-type="poem"')
         self.assertContains(response, reverse("posts:detail", args=(post.pk,)))
+
+    def test_profile_posts_are_ordered_newest_first(self):
+        older_post = Post.objects.create(author=self.user, text="Старая публикация")
+        newer_post = Post.objects.create(author=self.user, text="Новая публикация")
+        tied_post = Post.objects.create(author=self.user, text="Публикация с тем же временем")
+        now = timezone.now()
+        Post.objects.filter(pk=older_post.pk).update(created_at=now - timedelta(minutes=1))
+        Post.objects.filter(pk__in=(newer_post.pk, tied_post.pk)).update(created_at=now)
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("accounts:my-profile"))
+
+        self.assertEqual(
+            [post.pk for post in response.context["posts"]],
+            [tied_post.pk, newer_post.pk, older_post.pk],
+        )
 
     def test_post_detail_shows_full_publication_and_author(self):
         post = Post.objects.create(

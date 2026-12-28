@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Мисра — Чаты</title>
+  {% include "pwa_head.html" %}
   <script src="{% static 'accounts/i18n.js' %}?v=20261227-3" defer></script>
 
   <!-- Google Fonts: Inter + Playfair Display + Cyrillic literary fonts -->
@@ -1340,6 +1341,7 @@
   </style>
 </head>
 <body>
+  {% include "pwa_status.html" %}
   {% csrf_token %}
   <div class="desktop-stage">
     <div class="app-shell">
@@ -2226,7 +2228,7 @@
         ` : '';
 
         const bubbleInner = m.sharedPost ? `
-          <div class="shared-post-card ${m.sharedPost.theme || ''}" style="${esc(m.sharedPost.style || '')}">
+          <div class="shared-post-card ${m.sharedPost.theme || ''}" data-shared-post-id="${esc(m.sharedPost.id || '')}" role="link" tabindex="0" aria-label="Открыть публикацию: ${esc(m.sharedPost.title)}" style="${esc(m.sharedPost.style || '')}">
             <span class="format-badge ${m.sharedPost.badgeCls}">${esc(m.sharedPost.badge)}</span>
             <h3 class="shared-post-title font-${esc(m.sharedPost.font || 'cormorant')}" style="text-align:${esc(m.sharedPost.titleAlign || 'center')};font-size:${esc(m.sharedPost.titleFontSize || 18)}px">${esc(m.sharedPost.title)}</h3>
             <p class="shared-post-snippet font-${esc(m.sharedPost.font || 'cormorant')}" style="text-align:${esc(m.sharedPost.align || 'left')};font-size:${esc(m.sharedPost.fontSize || 12)}px">${esc(m.sharedPost.snippet)}</p>
@@ -2260,6 +2262,20 @@
       }
 
       wrap.innerHTML = html;
+
+      wrap.querySelectorAll('.shared-post-card[data-shared-post-id]').forEach(card => {
+        const openSharedPost = (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const postId = card.dataset.sharedPostId.replace(/^p/, '');
+          const detailUrl = "{% url 'posts:detail' 0 %}".replace(/0\/$/, `${encodeURIComponent(postId)}/`);
+          window.location.href = detailUrl;
+        };
+        card.addEventListener('click', openSharedPost);
+        card.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') openSharedPost(event);
+        });
+      });
 
       wrap.querySelectorAll('.reaction-pill').forEach(btn => {
         btn.addEventListener('click', (e) => {

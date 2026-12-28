@@ -105,22 +105,40 @@
     const button = event.target.closest('.follow-action');
     if (!button) return;
     button.disabled = true;
-    const response = await fetch(`/accounts/u/${encodeURIComponent(button.dataset.username)}/api/follow/`, {
-      method: 'POST',
-      headers: {'X-CSRFToken': csrfToken(), 'X-Requested-With': 'XMLHttpRequest'}
-    });
-    if (response.ok) {
-      const data = await response.json();
-      button.dataset.following = String(data.is_following);
+    const wasFollowing = button.dataset.following === 'true';
+    const isFollowing = !wasFollowing;
+    const updateButton = function (following) {
+      button.dataset.following = String(following);
       const panel = button.closest('.connections-panel');
       const ownFollowing = button.dataset.ownFollowing === 'true';
       if (panel.dataset.panel === 'following' && ownFollowing) {
-        button.textContent = data.is_following ? 'Отписаться' : 'Подписаться';
+        button.textContent = following ? 'Отписаться' : 'Подписаться';
       } else {
-        button.textContent = data.is_following ? 'Вы подписаны' : 'Подписаться';
+        button.textContent = following ? 'Вы подписаны' : 'Подписаться';
       }
+    };
+    updateButton(isFollowing);
+    try {
+      const response = await fetch(`/accounts/u/${encodeURIComponent(button.dataset.username)}/api/follow/`, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': csrfToken(),
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-Misra-Offline-Result': encodeURIComponent(JSON.stringify({is_following: isFollowing}))
+        }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        updateButton(data.is_following);
+      } else {
+        updateButton(wasFollowing);
+      }
+    } catch (error) {
+      updateButton(wasFollowing);
+      throw error;
+    } finally {
+      button.disabled = false;
     }
-    button.disabled = false;
   });
 })();
 </script>

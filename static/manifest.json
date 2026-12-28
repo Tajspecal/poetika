@@ -1,0 +1,15 @@
+{
+  "name": "Мисра",
+  "short_name": "Мисра",
+  "start_url": "/posts/feed/",
+  "display": "standalone",
+  "background_color": "#f8f4ee",
+  "theme_color": "#1a1a1a",
+  "icons": [
+    {
+      "src": "/static/icons/misra.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

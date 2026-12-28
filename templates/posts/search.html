@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Мисра — Поиск</title>
 
+  {% include "pwa_head.html" %}
   {% include "posts/editor_fonts.html" %}
   <link rel="stylesheet" href="{% static 'accounts/post-fonts.css' %}?v=20261227-1" />
   <link rel="stylesheet" href="{% static 'accounts/transliteration.css' %}?v=20261227-1" />
@@ -807,6 +808,7 @@
   </style>
 </head>
 <body>
+  {% include "pwa_status.html" %}
   <div class="desktop-stage">
     <div class="app-shell">
 
@@ -1002,12 +1004,25 @@
     function toggleFollow(authorId) {
       const author = getAuthor(authorId);
       if (!author || author.id === state.currentUserId) return;
+      const wasFollowing = state.followingIds.has(authorId);
+      const isFollowing = !wasFollowing;
+      const followersCount = Math.max(0, author.followers + (isFollowing ? 1 : -1));
+      if (isFollowing) state.followingIds.add(authorId);
+      else state.followingIds.delete(authorId);
+      author.followers = followersCount;
+      renderSearchContent();
+      const offlineResult = encodeURIComponent(JSON.stringify({
+        ok: true,
+        is_following: isFollowing,
+        followers_count: followersCount
+      }));
       fetch(followUrlTemplate.replace('__username__', encodeURIComponent(author.username)), {
         method: 'POST',
         credentials: 'same-origin',
         headers: {
           'X-CSRFToken': getCsrfToken(),
           'X-Requested-With': 'XMLHttpRequest',
+          'X-Misra-Offline-Result': offlineResult,
         },
       }).then(response => response.json()).then(result => {
         if (!result.ok) throw new Error(result.error || 'Не удалось изменить подписку');
@@ -1018,7 +1033,13 @@
         if (ui.screen === 'search') renderSearchContent();
         if (ui.screen === 'profile') renderProfile();
         if (ui.screen === 'relations') renderRelations();
-      }).catch(error => showToast(error.message));
+      }).catch(error => {
+        if (wasFollowing) state.followingIds.add(authorId);
+        else state.followingIds.delete(authorId);
+        author.followers = Math.max(0, followersCount + (wasFollowing ? 1 : -1));
+        renderSearchContent();
+        showToast(error.message);
+      });
     }
 
     /* ============================================================

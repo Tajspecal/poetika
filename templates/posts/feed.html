@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Мисра — Лента</title>
 
+  {% include "pwa_head.html" %}
   {% include "posts/editor_fonts.html" %}
   <link rel="stylesheet" href="{% static 'accounts/post-fonts.css' %}?v=20261227-1" />
   <link rel="stylesheet" href="{% static 'accounts/transliteration.css' %}?v=20261227-1" />
@@ -1065,6 +1066,7 @@
   </style>
 </head>
 <body>
+  {% include "pwa_status.html" %}
   <div class="desktop-stage">
     <div class="app-shell">
 
@@ -1579,13 +1581,17 @@
       return match ? decodeURIComponent(match[1]) : '';
     }
 
-    async function postJson(url, body = {}) {
+    async function postJson(url, body = {}, offlineResult = null) {
+      const headers = {
+        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        'X-CSRFToken': getCsrfToken()
+      };
+      if (offlineResult) {
+        headers['X-Misra-Offline-Result'] = encodeURIComponent(JSON.stringify(offlineResult));
+      }
       const response = await fetch(url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-          'X-CSRFToken': getCsrfToken()
-        },
+        headers,
         body: new URLSearchParams(body)
       });
       const result = await response.json();
@@ -1597,7 +1603,19 @@
       const author = getAuthor(authorId);
       if (!author || author.id === state.currentUserId) return;
       const urlTemplate = "{% url 'accounts:toggle-follow-json' '__username__' %}";
-      postJson(urlTemplate.replace('__username__', encodeURIComponent(author.username)))
+      const wasFollowing = state.followingIds.has(authorId);
+      const isFollowing = !wasFollowing;
+      const followersCount = Math.max(0, author.followers + (isFollowing ? 1 : -1));
+      if (isFollowing) state.followingIds.add(authorId);
+      else state.followingIds.delete(authorId);
+      author.followers = followersCount;
+      if (ui.screen === 'feed') renderFeed();
+      if (ui.screen === 'profile') renderProfile();
+      postJson(
+        urlTemplate.replace('__username__', encodeURIComponent(author.username)),
+        {},
+        { is_following: isFollowing, followers_count: followersCount }
+      )
         .then(result => {
           if (result.is_following) state.followingIds.add(authorId);
           else state.followingIds.delete(authorId);
@@ -1607,7 +1625,14 @@
           if (ui.screen === 'profile') renderProfile();
           if (ui.screen === 'postDetail' && ui.activePostId) openPostDetail(ui.activePostId, true);
         })
-        .catch(error => showToast(error.message));
+        .catch(error => {
+          if (wasFollowing) state.followingIds.add(authorId);
+          else state.followingIds.delete(authorId);
+          author.followers = Math.max(0, followersCount + (wasFollowing ? 1 : -1));
+          if (ui.screen === 'feed') renderFeed();
+          if (ui.screen === 'profile') renderProfile();
+          showToast(error.message);
+        });
     }
 
     function openReportSheet(postId) {
@@ -1650,8 +1675,20 @@
       if (!post) return;
       const numericId = postId.startsWith('db-') ? postId.slice(3) : null;
       if (!numericId) return;
+      const wasLiked = state.likedPostIds.has(postId);
+      const liked = !wasLiked;
+      const likes = Math.max(0, post.likes + (liked ? 1 : -1));
+      if (liked) state.likedPostIds.add(postId);
+      else state.likedPostIds.delete(postId);
+      post.likes = likes;
+      if (ui.screen === 'feed') renderFeed();
+      if (ui.screen === 'postDetail' && ui.activePostId === postId) openPostDetail(postId, true);
       const urlTemplate = "{% url 'posts:toggle-like-json' 0 %}";
-      postJson(urlTemplate.replace('/0/api/like/', `/${encodeURIComponent(numericId)}/api/like/`))
+      postJson(
+        urlTemplate.replace('/0/api/like/', `/${encodeURIComponent(numericId)}/api/like/`),
+        {},
+        { liked, likes }
+      )
         .then(result => {
           if (result.liked) state.likedPostIds.add(postId);
           else state.likedPostIds.delete(postId);
@@ -1659,14 +1696,31 @@
           if (ui.screen === 'feed') renderFeed();
           if (ui.screen === 'postDetail' && ui.activePostId === postId) openPostDetail(postId, true);
         })
-        .catch(error => showToast(error.message));
+        .catch(error => {
+          if (wasLiked) state.likedPostIds.add(postId);
+          else state.likedPostIds.delete(postId);
+          post.likes = Math.max(0, likes + (wasLiked ? 1 : -1));
+          if (ui.screen === 'feed') renderFeed();
+          if (ui.screen === 'postDetail' && ui.activePostId === postId) openPostDetail(postId, true);
+          showToast(error.message);
+        });
     }
 
     function toggleBookmark(postId) {
       const numericId = postId.startsWith('db-') ? postId.slice(3) : null;
       if (!numericId) return;
+      const wasBookmarked = state.bookmarkedPostIds.has(postId);
+      const bookmarked = !wasBookmarked;
+      if (bookmarked) state.bookmarkedPostIds.add(postId);
+      else state.bookmarkedPostIds.delete(postId);
+      if (ui.screen === 'feed') renderFeed();
+      if (ui.screen === 'postDetail' && ui.activePostId === postId) openPostDetail(postId, true);
       const urlTemplate = "{% url 'posts:toggle-bookmark' 0 %}";
-      postJson(urlTemplate.replace('/0/api/bookmark/', `/${encodeURIComponent(numericId)}/api/bookmark/`))
+      postJson(
+        urlTemplate.replace('/0/api/bookmark/', `/${encodeURIComponent(numericId)}/api/bookmark/`),
+        {},
+        { bookmarked }
+      )
         .then(result => {
           if (result.bookmarked) state.bookmarkedPostIds.add(postId);
           else state.bookmarkedPostIds.delete(postId);
@@ -1674,7 +1728,13 @@
           if (ui.screen === 'feed') renderFeed();
           if (ui.screen === 'postDetail' && ui.activePostId === postId) openPostDetail(postId, true);
         })
-        .catch(error => showToast(error.message));
+        .catch(error => {
+          if (wasBookmarked) state.bookmarkedPostIds.add(postId);
+          else state.bookmarkedPostIds.delete(postId);
+          if (ui.screen === 'feed') renderFeed();
+          if (ui.screen === 'postDetail' && ui.activePostId === postId) openPostDetail(postId, true);
+          showToast(error.message);
+        });
     }
 
     /* ============================================================
@@ -1939,6 +1999,42 @@
       bindInteractive(listEl);
     }
 
+    const feedRefreshUrl = "{% url 'posts:feed-api' %}";
+    let feedRefreshInProgress = false;
+    let feedRefreshErrorShown = false;
+
+    async function refreshFeedWithNewPosts() {
+      if (feedRefreshInProgress || document.hidden || ui.screen !== 'feed' || ui.feedMode !== 'forYou') return;
+
+      feedRefreshInProgress = true;
+      try {
+        const response = await fetch(`${feedRefreshUrl}?page=1`, {
+          cache: 'no-store',
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) throw new Error('Не удалось обновить ленту');
+
+        const result = await response.json();
+        if (!Array.isArray(result.posts)) throw new Error('Не удалось обновить ленту');
+
+        const currentPostIds = new Set(state.posts.map(post => post.id));
+        if (result.posts.some(post => !currentPostIds.has(post.id))) {
+          state.posts = result.posts;
+          ui.feedLimit = 4;
+          ui.feedThresholdTriggered = false;
+          renderFeed();
+        }
+        feedRefreshErrorShown = false;
+      } catch {
+        if (!feedRefreshErrorShown) {
+          showToast('Не удалось обновить ленту. Проверьте соединение.');
+          feedRefreshErrorShown = true;
+        }
+      } finally {
+        feedRefreshInProgress = false;
+      }
+    }
+
     /* ============================================================
        КОММЕНТАРИИ (ШТОРКА И ВСТРОЕННЫЙ БЛОК)
        ============================================================ */
@@ -2198,6 +2294,11 @@
       renderFeed();
 
       const appViewport = document.getElementById('appViewport');
+      window.setInterval(refreshFeedWithNewPosts, 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshFeedWithNewPosts();
+      });
+
       appViewport.addEventListener('scroll', () => {
         if (ui.screen !== 'feed') return;
 
@@ -2234,6 +2335,7 @@
         btn.addEventListener('click', () => {
           ui.feedMode = btn.dataset.feedMode;
           renderFeed();
+          refreshFeedWithNewPosts();
         });
       });
 

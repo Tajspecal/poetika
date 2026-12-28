@@ -1,0 +1,33 @@
+<div id="offline-status" role="status" aria-live="polite" hidden>Нет интернета — работаем оффлайн</div>
+<style>
+  #offline-status {
+    position: fixed;
+    z-index: 10000;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 10px 16px;
+    background: #1a1a1a;
+    color: #fff;
+    text-align: center;
+    font: 14px/1.4 system-ui, sans-serif;
+  }
+</style>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function (error) {
+        console.error('Не удалось зарегистрировать service worker:', error);
+      });
+    });
+  }
+  (function () {
+    var status = document.getElementById('offline-status');
+    function updateNetworkStatus() {
+      status.hidden = navigator.onLine;
+    }
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+    updateNetworkStatus();
+  })();
+</script>

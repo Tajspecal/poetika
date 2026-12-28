@@ -25,11 +25,15 @@
             {% if person.user.pk != request.user.pk %}
             <li class="connection-row" data-name="{{ person.user.first_name|default:person.user.username|lower }}" data-username="{{ person.user.username|lower }}">
               <a class="connection-person" href="{% url 'accounts:public-profile' person.user.username %}">
+<<<<<<< HEAD
                 {% if person.user.profile.avatar %}
                   <img class="avatar avatar--sm connection-avatar" src="{{ person.user.profile.avatar.url }}" alt="">
                 {% else %}
                   <span class="avatar avatar--sm connection-avatar" style="background:var(--avatar-{{ person.user.profile.avatar_color|default:'1' }})">{{ person.user.first_name|default:person.user.username|first|upper }}</span>
                 {% endif %}
+=======
+                <span class="avatar avatar--sm connection-avatar" style="background:var(--avatar-{{ person.user.profile.avatar_color|default:'1' }})">{{ person.user.first_name|default:person.user.username|first|upper }}</span>
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
                 <span class="connection-user"><strong>{{ person.user.first_name|default:person.user.username }}</strong><small>@{{ person.user.username }}</small></span>
               </a>
               {% if is_own_profile %}
@@ -55,11 +59,15 @@
             {% if person.user.pk != request.user.pk %}
             <li class="connection-row" data-name="{{ person.user.first_name|default:person.user.username|lower }}" data-username="{{ person.user.username|lower }}">
               <a class="connection-person" href="{% url 'accounts:public-profile' person.user.username %}">
+<<<<<<< HEAD
                 {% if person.user.profile.avatar %}
                   <img class="avatar avatar--sm connection-avatar" src="{{ person.user.profile.avatar.url }}" alt="">
                 {% else %}
                   <span class="avatar avatar--sm connection-avatar" style="background:var(--avatar-{{ person.user.profile.avatar_color|default:'1' }})">{{ person.user.first_name|default:person.user.username|first|upper }}</span>
                 {% endif %}
+=======
+                <span class="avatar avatar--sm connection-avatar" style="background:var(--avatar-{{ person.user.profile.avatar_color|default:'1' }})">{{ person.user.first_name|default:person.user.username|first|upper }}</span>
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
                 <span class="connection-user"><strong>{{ person.user.first_name|default:person.user.username }}</strong><small>@{{ person.user.username }}</small></span>
               </a>
               {% if request.user.is_authenticated %}
@@ -113,6 +121,7 @@
     const button = event.target.closest('.follow-action');
     if (!button) return;
     button.disabled = true;
+<<<<<<< HEAD
     const wasFollowing = button.dataset.following === 'true';
     const isFollowing = !wasFollowing;
     const updateButton = function (following) {
@@ -147,6 +156,24 @@
     } finally {
       button.disabled = false;
     }
+=======
+    const response = await fetch(`/accounts/u/${encodeURIComponent(button.dataset.username)}/api/follow/`, {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrfToken(), 'X-Requested-With': 'XMLHttpRequest'}
+    });
+    if (response.ok) {
+      const data = await response.json();
+      button.dataset.following = String(data.is_following);
+      const panel = button.closest('.connections-panel');
+      const ownFollowing = button.dataset.ownFollowing === 'true';
+      if (panel.dataset.panel === 'following' && ownFollowing) {
+        button.textContent = data.is_following ? 'Отписаться' : 'Подписаться';
+      } else {
+        button.textContent = data.is_following ? 'Вы подписаны' : 'Подписаться';
+      }
+    }
+    button.disabled = false;
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
   });
 })();
 </script>

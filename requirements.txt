@@ -2,5 +2,8 @@ Django==6.1.4
 Pillow==13.0.0
 gunicorn
 whitenoise
+<<<<<<< HEAD
 python-dotenv
 django-storages[s3]
+=======
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50

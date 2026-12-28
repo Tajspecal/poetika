@@ -32,7 +32,11 @@
       <div><dt>Публикации</dt><dd>{{ posts_count }}</dd></div>
       <div>
         <a class="stats__link" href="{% url 'accounts:connections' profile.user.username 'followers' %}">
+<<<<<<< HEAD
           <dd data-profile-followers-count>{{ followers_count }}</dd><dt>Подписчики</dt>
+=======
+          <dd>{{ followers_count }}</dd><dt>Подписчики</dt>
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
         </a>
       </div>
       <div>
@@ -46,6 +50,7 @@
         <a class="btn btn--primary" href="{% url 'accounts:edit-profile' %}">Редактировать профиль</a>
       {% elif request.user.is_authenticated %}
         <div class="profile-actions__buttons">
+<<<<<<< HEAD
           <form id="profile-follow-form">
             {% csrf_token %}
             <button
@@ -55,6 +60,11 @@
               data-following="{{ is_following|yesno:'true,false' }}"
               data-followers-count="{{ followers_count }}"
             >{% if is_following %}Отписаться{% else %}Подписаться{% endif %}</button>
+=======
+          <form method="post" action="{% url 'accounts:toggle-follow' profile.user.username %}">
+            {% csrf_token %}
+            <button class="btn btn--primary" type="submit">{% if is_following %}Отписаться{% else %}Подписаться{% endif %}</button>
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
           </form>
           <a class="btn btn--secondary" href="{% url 'chat:chats' %}?username={{ profile.user.username|urlencode }}">Написать</a>
         </div>
@@ -98,6 +108,7 @@
     </div>
   </section>
   <script>
+<<<<<<< HEAD
     document.getElementById('profile-follow-form')?.addEventListener('submit', async function (event) {
       event.preventDefault();
       const button = event.currentTarget.querySelector('[data-follow-url]');
@@ -133,6 +144,8 @@
         console.error('Не удалось сохранить подписку:', error);
       }
     });
+=======
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
     document.getElementById('profileBackButton')?.addEventListener('click', () => {
       if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
         window.history.back();

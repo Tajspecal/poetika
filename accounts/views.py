@@ -119,7 +119,10 @@ def profile_detail(request, user):
             likes_count=Count("likes", distinct=True),
             comments_count=Count("comments", distinct=True),
         )
+<<<<<<< HEAD
         .order_by("-created_at", "-pk")
+=======
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
     )
     return render(
         request,

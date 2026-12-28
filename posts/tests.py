@@ -1,7 +1,10 @@
 import json
+<<<<<<< HEAD
 from datetime import timedelta
 from io import BytesIO
 from urllib.error import HTTPError
+=======
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -10,6 +13,9 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Profile
+from chat.models import Conversation, Message
+from interactions.models import PostReport, PostShare
+
 from chat.models import Conversation, Message
 from interactions.models import PostReport, PostShare
 
@@ -26,6 +32,7 @@ class PostProfileFlowTests(TestCase):
             password="test-password",
         )
 
+<<<<<<< HEAD
     def test_feed_and_search_author_data_include_profile_avatar_url(self):
         Profile.objects.create(user=self.user, avatar="avatars/poet.png")
         no_photo_user = User.objects.create_user(username="no-photo", password="test-password")
@@ -42,6 +49,8 @@ class PostProfileFlowTests(TestCase):
                 self.assertEqual(poet["avatarUrl"], "/media/avatars/poet.png")
                 self.assertEqual(no_photo["avatarUrl"], "")
 
+=======
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
     @override_settings(GEMINI_API_KEY="")
     def test_transliteration_endpoint_reports_missing_api_configuration(self):
         post = Post.objects.create(author=self.user, text="Шаҳри сабз")
@@ -52,6 +61,7 @@ class PostProfileFlowTests(TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertIn("GEMINI_API_KEY", response.json()["error"])
 
+<<<<<<< HEAD
     @patch("posts.transliteration.urlopen")
     def test_gemini_invalid_key_returns_actionable_error(self, urlopen):
         body = json.dumps({
@@ -76,6 +86,8 @@ class PostProfileFlowTests(TestCase):
         self.assertIn("API_KEY_INVALID", str(raised.exception))
         self.assertIn("GEMINI_API_KEY", str(raised.exception))
 
+=======
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
     def test_post_detail_renders_inline_transliteration_controls(self):
         post = Post.objects.create(author=self.user, text="Шаҳри сабз")
         self.client.force_login(self.user)
@@ -217,6 +229,7 @@ class PostProfileFlowTests(TestCase):
         self.assertContains(response, "data-report-post")
         self.assertContains(response, "Пожаловаться")
 
+<<<<<<< HEAD
     def test_feed_and_feed_api_return_newest_posts_first(self):
         older_post = Post.objects.create(author=self.user, text="Старая публикация")
         newer_post = Post.objects.create(author=self.user, text="Новая публикация")
@@ -243,6 +256,8 @@ class PostProfileFlowTests(TestCase):
             expected_ids,
         )
 
+=======
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
     def test_profile_renders_format_filters_and_post_detail_link(self):
         post = Post.objects.create(
             author=self.user,

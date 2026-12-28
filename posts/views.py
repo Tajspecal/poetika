@@ -59,7 +59,10 @@ def optimized_posts():
             likes_count=Count("likes", distinct=True),
             comments_count=Count("comments", distinct=True),
         )
+<<<<<<< HEAD
         .order_by("-created_at", "-pk")
+=======
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
     )
 
 
@@ -78,7 +81,10 @@ def feed(request):
     ) if request.user.is_authenticated else set()
 
     if request.user.is_authenticated:
+<<<<<<< HEAD
         profile = getattr(request.user, "profile", None)
+=======
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
         db_authors.append({
             "id": request.user.username,
             "userId": request.user.pk,
@@ -86,7 +92,10 @@ def feed(request):
             "username": request.user.username,
             "initials": "".join(part[0] for part in (request.user.first_name or request.user.username).split()[:2]).upper(),
             "bio": getattr(getattr(request.user, "profile", None), "bio", ""),
+<<<<<<< HEAD
             "avatarUrl": profile.avatar.url if profile and profile.avatar else "",
+=======
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
             "gradient": "linear-gradient(135deg, #2D2926, #6C5A4B)",
             "followers": request.user.followers.count(),
             "following": request.user.following.count(),
@@ -112,7 +121,10 @@ def feed(request):
             "username": user.username,
             "initials": "".join(part[0] for part in name.split()[:2]).upper(),
             "bio": profile.bio if profile else "",
+<<<<<<< HEAD
             "avatarUrl": profile.avatar.url if profile and profile.avatar else "",
+=======
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
             "gradient": gradients.get(profile.avatar_color if profile else 1, gradients[1]),
             "followers": user.followers.count(),
             "following": user.following.count(),
@@ -167,7 +179,10 @@ def search(request):
             "username": user.username,
             "initials": "".join(part[0] for part in name.split()[:2]).upper(),
             "bio": profile.bio if profile else "",
+<<<<<<< HEAD
             "avatarUrl": profile.avatar.url if profile and profile.avatar else "",
+=======
+>>>>>>> cad0c3067fdd322eda36d336325bf81124f43a50
             "gradient": gradients.get(profile.avatar_color if profile else 1, gradients[1]),
             "followers": user.followers.count(),
             "following": user.following.count(),

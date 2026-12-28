@@ -126,6 +126,7 @@ def chats(request):
                     "name": name,
                     "username": other.username,
                     "initials": "".join(part[0] for part in name.split()[:2]).upper(),
+                    "avatarUrl": profile.avatar.url if profile and profile.avatar else "",
                     "gradient": gradients.get(avatar_color, gradients[1]),
                     "online": False,
                     "statusText": "не в сети",
@@ -136,6 +137,7 @@ def chats(request):
     dialogs_json = json.dumps(dialogs, ensure_ascii=False).replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
     now = timezone.now()
     own_note = Note.objects.filter(author=request.user, expires_at__gt=now).select_related("post").first()
+    own_profile = getattr(request.user, "profile", None)
     notes = []
     followed_user_ids = request.user.following.values_list("following_id", flat=True)
     active_notes = (
@@ -144,7 +146,7 @@ def chats(request):
             author_id__in=followed_user_ids,
         )
         .exclude(author=request.user)
-        .select_related("author", "post")
+        .select_related("author", "author__profile", "post")
     )
     for note in active_notes:
         conversation = Conversation.objects.filter(participants=request.user).filter(participants=note.author).distinct().first()
@@ -156,6 +158,7 @@ def chats(request):
                 "name": note.author.first_name or note.author.username,
                 "username": note.author.username,
                 "initials": "".join(part[0] for part in (note.author.first_name or note.author.username).split()[:2]).upper(),
+                "avatarUrl": note.author.profile.avatar.url if getattr(note.author, "profile", None) and note.author.profile.avatar else "",
                 "gradient": "linear-gradient(135deg, #B56E85, #6E3E5B)",
                 "online": False,
             },
@@ -184,6 +187,7 @@ def chats(request):
     own_posts_json = json.dumps(own_posts, ensure_ascii=False)
     my_note = {
         "text": own_note.text if own_note else "",
+        "avatarUrl": own_profile.avatar.url if own_profile and own_profile.avatar else "",
         "link": f"misra.app/p/{own_note.post_id}" if own_note and own_note.post_id else "",
         "postId": f"p{own_note.post_id}" if own_note and own_note.post_id else None,
         "expiresAt": own_note.expires_at.isoformat() if own_note else None,
@@ -216,12 +220,13 @@ def note_list(request):
             author_id__in=followed_user_ids,
         )
         .exclude(author=request.user)
-        .select_related("author", "post")
+        .select_related("author", "author__profile", "post")
     )
     for note in active_notes:
         notes.append({
             "id": note.pk,
             "authorId": note.author_id,
+            "avatarUrl": note.author.profile.avatar.url if getattr(note.author, "profile", None) and note.author.profile.avatar else "",
             "text": note.text,
             "postId": note.post_id,
             "expiresAt": note.expires_at.isoformat(),

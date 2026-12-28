@@ -350,7 +350,9 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
     }
+    .avatar-image { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 
     .author-meta { min-width: 0; }
     .author-name {
@@ -613,6 +615,7 @@
       height: 76px;
       margin: 0 auto 12px;
       border-radius: 50%;
+      overflow: hidden;
       color: #FFFFFF;
       font-family: var(--font-logo);
       font-size: 26px;
@@ -988,6 +991,9 @@
        ============================================================ */
     const esc = (s) => String(s ?? '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const avatarContent = (author) => author?.avatarUrl
+      ? `<img class="avatar-image" src="${esc(author.avatarUrl)}" alt="">`
+      : esc(author?.initials || '');
 
     const getAuthor = (id) => state.authors.find(a => a.id === id);
     const getPost = (id) => state.posts.find(p => p.id === id);
@@ -1142,7 +1148,7 @@
       return `
         <div class="author-row">
           <button type="button" class="author-row-main" data-open-author="${esc(author.id)}">
-            <span class="avatar" style="background:${author.gradient}">${esc(author.initials)}</span>
+            <span class="avatar" style="background:${author.gradient}">${avatarContent(author)}</span>
             <span class="author-meta">
               <span class="author-name">${esc(author.name)}</span>
               <span class="author-sub">@${esc(author.username)}</span>
@@ -1180,7 +1186,7 @@
         <article class="post-card">
           <div class="post-card-header">
             <button type="button" class="author-link" data-open-author="${esc(author.id)}">
-              <span class="avatar" style="width:40px;height:40px;font-size:13px;background:${author.gradient}">${esc(author.initials)}</span>
+              <span class="avatar" style="width:40px;height:40px;font-size:13px;background:${author.gradient}">${avatarContent(author)}</span>
               <span class="author-meta">
                 <span class="author-name">${esc(author.name)}</span>
                 <span class="author-sub">@${esc(author.username)} · ${esc(post.date)}</span>
@@ -1421,7 +1427,7 @@
 
       document.getElementById('profileHeader').innerHTML = `
         <div class="profile-card">
-          <div class="profile-avatar" style="background:${author.gradient}">${esc(author.initials)}</div>
+          <div class="profile-avatar" style="background:${author.gradient}">${avatarContent(author)}</div>
           <h1 class="profile-name">${esc(author.name)}</h1>
           <p class="profile-handle">@${esc(author.username)}</p>
           <p class="profile-bio">${esc(author.bio)}</p>

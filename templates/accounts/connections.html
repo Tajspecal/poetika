@@ -25,7 +25,11 @@
             {% if person.user.pk != request.user.pk %}
             <li class="connection-row" data-name="{{ person.user.first_name|default:person.user.username|lower }}" data-username="{{ person.user.username|lower }}">
               <a class="connection-person" href="{% url 'accounts:public-profile' person.user.username %}">
-                <span class="avatar avatar--sm connection-avatar" style="background:var(--avatar-{{ person.user.profile.avatar_color|default:'1' }})">{{ person.user.first_name|default:person.user.username|first|upper }}</span>
+                {% if person.user.profile.avatar %}
+                  <img class="avatar avatar--sm connection-avatar" src="{{ person.user.profile.avatar.url }}" alt="">
+                {% else %}
+                  <span class="avatar avatar--sm connection-avatar" style="background:var(--avatar-{{ person.user.profile.avatar_color|default:'1' }})">{{ person.user.first_name|default:person.user.username|first|upper }}</span>
+                {% endif %}
                 <span class="connection-user"><strong>{{ person.user.first_name|default:person.user.username }}</strong><small>@{{ person.user.username }}</small></span>
               </a>
               {% if is_own_profile %}
@@ -51,7 +55,11 @@
             {% if person.user.pk != request.user.pk %}
             <li class="connection-row" data-name="{{ person.user.first_name|default:person.user.username|lower }}" data-username="{{ person.user.username|lower }}">
               <a class="connection-person" href="{% url 'accounts:public-profile' person.user.username %}">
-                <span class="avatar avatar--sm connection-avatar" style="background:var(--avatar-{{ person.user.profile.avatar_color|default:'1' }})">{{ person.user.first_name|default:person.user.username|first|upper }}</span>
+                {% if person.user.profile.avatar %}
+                  <img class="avatar avatar--sm connection-avatar" src="{{ person.user.profile.avatar.url }}" alt="">
+                {% else %}
+                  <span class="avatar avatar--sm connection-avatar" style="background:var(--avatar-{{ person.user.profile.avatar_color|default:'1' }})">{{ person.user.first_name|default:person.user.username|first|upper }}</span>
+                {% endif %}
                 <span class="connection-user"><strong>{{ person.user.first_name|default:person.user.username }}</strong><small>@{{ person.user.username }}</small></span>
               </a>
               {% if request.user.is_authenticated %}

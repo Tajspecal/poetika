@@ -70,8 +70,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
-
     .app-shell {
       position: relative;
       width: 100%;
@@ -282,6 +282,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
     .note-online-dot {
       position: absolute;
@@ -349,7 +350,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
+    .avatar-image { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
     .online-dot {
       position: absolute;
       right: 1px;
@@ -1539,6 +1542,9 @@
        ============================================================ */
     const esc = (s) => String(s ?? '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const avatarContent = (author) => author?.avatarUrl
+      ? `<img class="avatar-image" src="${esc(author.avatarUrl)}" alt="">`
+      : esc(author?.initials || '');
     function getCookie(name) {
       const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'));
       return match ? decodeURIComponent(match[1]) : '';
@@ -1656,7 +1662,7 @@
         <button type="button" class="note-item" id="openMyNoteBtn" aria-label="Ваша заметка">
           <span class="note-bubble ${hasMyNote ? '' : 'placeholder'}">${esc(myBubbleText)}</span>
           <span class="note-avatar-wrap ${hasMyNote ? 'has-note' : ''}">
-            <span class="note-avatar" style="background:linear-gradient(135deg,#2D2926,#6C5A4B);">ВЫ</span>
+            <span class="note-avatar" style="background:linear-gradient(135deg,#2D2926,#6C5A4B);">${avatarContent({ avatarUrl: state.myNote.avatarUrl, initials: 'ВЫ' })}</span>
             <span class="note-online-dot"></span>
           </span>
           <span class="note-label">Ваша заметка</span>
@@ -1667,7 +1673,7 @@
         <button type="button" class="note-item" data-view-note="${n.id}" aria-label="Заметка ${esc(n.author.name)}">
           <span class="note-bubble">${esc(n.text)}</span>
           <span class="note-avatar-wrap has-note">
-            <span class="note-avatar" style="background:${n.author.gradient};">${esc(n.author.initials)}</span>
+            <span class="note-avatar" style="background:${n.author.gradient};">${avatarContent(n.author)}</span>
             ${n.author.online ? '<span class="note-online-dot"></span>' : ''}
           </span>
           <span class="note-label">${esc(n.author.name.split(' ')[0])}</span>
@@ -1719,7 +1725,7 @@
       const body = document.getElementById('viewNoteBody');
       body.innerHTML = `
         <div id="viewNoteProfile" role="link" tabindex="0" data-username="${esc(note.author.username)}" style="display:flex; align-items:center; gap:12px; cursor:pointer;">
-          <span class="note-avatar" style="width:46px;height:46px;border:none;background:${note.author.gradient};">${esc(note.author.initials)}</span>
+          <span class="note-avatar" style="width:46px;height:46px;border:none;background:${note.author.gradient};">${avatarContent(note.author)}</span>
           <div>
             <div style="font-size:15px;font-weight:600;color:var(--ink);">${esc(note.author.name)}</div>
             <div style="font-size:12px;color:var(--ink-muted);">@${esc(note.author.username)}</div>
@@ -1816,7 +1822,7 @@
             return `
               <button type="button" class="dialog-row ${d.unread > 0 ? 'unread' : ''}" data-chat-id="${esc(d.id)}" aria-label="Чат с ${esc(d.author.name)}">
                 <span class="avatar-wrap" role="link" tabindex="0" aria-label="Открыть профиль ${esc(d.author.name)}" data-username="${esc(d.author.username)}">
-                  <span class="avatar" style="background:${d.author.gradient}">${esc(d.author.initials)}</span>
+                  <span class="avatar" style="background:${d.author.gradient}">${avatarContent(d.author)}</span>
                   ${d.author.online ? '<span class="online-dot"></span>' : ''}
                 </span>
                 <span class="dialog-body">
@@ -2057,7 +2063,7 @@
         </button>
         <div class="thread-author" role="link" tabindex="0" aria-label="Открыть профиль ${esc(dialog.author.name)}">
           <span class="avatar-wrap">
-            <span class="avatar" style="background:${dialog.author.gradient}">${esc(dialog.author.initials)}</span>
+            <span class="avatar" style="background:${dialog.author.gradient}">${avatarContent(dialog.author)}</span>
             ${dialog.author.online ? '<span class="online-dot"></span>' : ''}
           </span>
           <span class="thread-author-meta">

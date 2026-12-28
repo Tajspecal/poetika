@@ -1,5 +1,7 @@
 import json
 from datetime import timedelta
+from io import BytesIO
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -7,10 +9,12 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from accounts.models import Profile
 from chat.models import Conversation, Message
 from interactions.models import PostReport, PostShare
 
 from .models import Post
+from .transliteration import GeminiTransliterationError, transliterate_text
 
 User = get_user_model()
 
@@ -22,6 +26,22 @@ class PostProfileFlowTests(TestCase):
             password="test-password",
         )
 
+    def test_feed_and_search_author_data_include_profile_avatar_url(self):
+        Profile.objects.create(user=self.user, avatar="avatars/poet.png")
+        no_photo_user = User.objects.create_user(username="no-photo", password="test-password")
+        self.client.force_login(self.user)
+
+        for route_name in ("posts:feed", "posts:search"):
+            with self.subTest(route_name=route_name):
+                response = self.client.get(reverse(route_name))
+
+                self.assertEqual(response.status_code, 200)
+                authors = json.loads(response.context["db_authors_json"])
+                poet = next(author for author in authors if author["username"] == "poet")
+                no_photo = next(author for author in authors if author["username"] == "no-photo")
+                self.assertEqual(poet["avatarUrl"], "/media/avatars/poet.png")
+                self.assertEqual(no_photo["avatarUrl"], "")
+
     @override_settings(GEMINI_API_KEY="")
     def test_transliteration_endpoint_reports_missing_api_configuration(self):
         post = Post.objects.create(author=self.user, text="Шаҳри сабз")
@@ -31,6 +51,30 @@ class PostProfileFlowTests(TestCase):
 
         self.assertEqual(response.status_code, 503)
         self.assertIn("GEMINI_API_KEY", response.json()["error"])
+
+    @patch("posts.transliteration.urlopen")
+    def test_gemini_invalid_key_returns_actionable_error(self, urlopen):
+        body = json.dumps({
+            "error": {
+                "code": 400,
+                "message": "API key not valid.",
+                "status": "INVALID_ARGUMENT",
+                "details": [{"reason": "API_KEY_INVALID"}],
+            }
+        }).encode("utf-8")
+        urlopen.side_effect = HTTPError(
+            "https://generativelanguage.googleapis.com/",
+            400,
+            "Bad Request",
+            {},
+            BytesIO(body),
+        )
+
+        with self.assertRaises(GeminiTransliterationError) as raised:
+            transliterate_text("Шаҳри сабз", api_key="invalid-key", model="test-model")
+
+        self.assertIn("API_KEY_INVALID", str(raised.exception))
+        self.assertIn("GEMINI_API_KEY", str(raised.exception))
 
     def test_post_detail_renders_inline_transliteration_controls(self):
         post = Post.objects.create(author=self.user, text="Шаҳри сабз")

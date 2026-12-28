@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -78,6 +79,46 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+B2_SETTINGS = {
+    "key_id": os.environ.get("B2_KEY_ID", ""),
+    "application_key": os.environ.get("B2_APPLICATION_KEY", ""),
+    "bucket_name": os.environ.get("B2_BUCKET_NAME", ""),
+    "endpoint_url": os.environ.get("B2_ENDPOINT_URL", ""),
+    "region_name": os.environ.get("B2_REGION_NAME", ""),
+}
+B2_STORAGE_ENABLED = os.environ.get("B2_STORAGE_ENABLED", "").lower() in {
+    "1",
+    "true",
+    "yes",
+}
+if B2_STORAGE_ENABLED:
+    missing_b2_settings = [
+        name for name, value in B2_SETTINGS.items() if not value
+    ]
+    if missing_b2_settings:
+        raise ImproperlyConfigured(
+            "Incomplete Backblaze B2 configuration. Set: "
+            + ", ".join(f"B2_{name.upper()}" for name in missing_b2_settings)
+        )
+
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "access_key": B2_SETTINGS["key_id"],
+                "secret_key": B2_SETTINGS["application_key"],
+                "bucket_name": B2_SETTINGS["bucket_name"],
+                "endpoint_url": B2_SETTINGS["endpoint_url"],
+                "region_name": B2_SETTINGS["region_name"],
+                "querystring_auth": True,
+                "file_overwrite": False,
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
 
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'accounts:my-profile'

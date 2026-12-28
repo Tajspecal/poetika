@@ -78,6 +78,7 @@ def feed(request):
     ) if request.user.is_authenticated else set()
 
     if request.user.is_authenticated:
+        profile = getattr(request.user, "profile", None)
         db_authors.append({
             "id": request.user.username,
             "userId": request.user.pk,
@@ -85,6 +86,7 @@ def feed(request):
             "username": request.user.username,
             "initials": "".join(part[0] for part in (request.user.first_name or request.user.username).split()[:2]).upper(),
             "bio": getattr(getattr(request.user, "profile", None), "bio", ""),
+            "avatarUrl": profile.avatar.url if profile and profile.avatar else "",
             "gradient": "linear-gradient(135deg, #2D2926, #6C5A4B)",
             "followers": request.user.followers.count(),
             "following": request.user.following.count(),
@@ -110,6 +112,7 @@ def feed(request):
             "username": user.username,
             "initials": "".join(part[0] for part in name.split()[:2]).upper(),
             "bio": profile.bio if profile else "",
+            "avatarUrl": profile.avatar.url if profile and profile.avatar else "",
             "gradient": gradients.get(profile.avatar_color if profile else 1, gradients[1]),
             "followers": user.followers.count(),
             "following": user.following.count(),
@@ -164,6 +167,7 @@ def search(request):
             "username": user.username,
             "initials": "".join(part[0] for part in name.split()[:2]).upper(),
             "bio": profile.bio if profile else "",
+            "avatarUrl": profile.avatar.url if profile and profile.avatar else "",
             "gradient": gradients.get(profile.avatar_color if profile else 1, gradients[1]),
             "followers": user.followers.count(),
             "following": user.following.count(),

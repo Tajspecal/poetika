@@ -45,6 +45,25 @@ def transliterate_text(text: str, *, api_key: str, model: str) -> dict[str, obje
             result = json.loads(response.read().decode("utf-8"))
     except HTTPError as error:
         details = error.read().decode("utf-8", errors="replace")
+        try:
+            google_error = json.loads(details).get("error", {})
+        except json.JSONDecodeError:
+            google_error = {}
+        reasons = {
+            detail.get("reason")
+            for detail in google_error.get("details", [])
+            if isinstance(detail, dict)
+        }
+        if "API_KEY_INVALID" in reasons:
+            raise GeminiTransliterationError(
+                "Gemini отклонил API-ключ (API_KEY_INVALID). "
+                "Проверьте GEMINI_API_KEY и ограничения ключа."
+            ) from error
+        message = google_error.get("message") if isinstance(google_error, dict) else None
+        if isinstance(message, str) and message:
+            raise GeminiTransliterationError(
+                f"Gemini вернул HTTP {error.code}: {message}"
+            ) from error
         raise GeminiTransliterationError(
             f"Gemini вернул HTTP {error.code}: {details}"
         ) from error

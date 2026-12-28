@@ -208,6 +208,17 @@ class AccountFlowTests(TestCase):
         self.assertNotContains(profile_response, 'aria-label="Настройки"')
         self.assertContains(connections_response, "Подписчики")
 
+    def test_connections_page_renders_uploaded_avatar(self):
+        follower = User.objects.create_user(username="follower", password="password")
+        Profile.objects.create(user=follower, avatar="avatars/follower.png")
+        Follow.objects.create(follower=follower, following=self.user)
+
+        response = self.client.get(
+            reverse("accounts:connections", args=(self.user.username, "followers"))
+        )
+
+        self.assertContains(response, 'src="/media/avatars/follower.png"')
+
     def test_own_profile_has_settings_button(self):
         self.client.force_login(self.user)
 

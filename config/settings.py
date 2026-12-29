@@ -60,18 +60,32 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
-SUPABASE_DB_URL = os.environ.get("SUPABASE_DB_URL", "")
-if not SUPABASE_DB_URL:
-    raise ImproperlyConfigured(
-        "Set SUPABASE_DB_URL to the Supabase PostgreSQL connection string."
-    )
-
-DATABASES = {
-    "default": dj_database_url.parse(SUPABASE_DB_URL, conn_max_age=0),
+SUPABASE_REST_MODE = os.environ.get("SUPABASE_REST_MODE", "").lower() in {
+    "1",
+    "true",
+    "yes",
 }
-DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
-if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
-    raise ImproperlyConfigured("SUPABASE_DB_URL must use PostgreSQL.")
+if SUPABASE_REST_MODE:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.dummy",
+        }
+    }
+    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+    AUTHENTICATION_BACKENDS = ["accounts.supabase_auth.SupabaseAuthBackend"]
+else:
+    SUPABASE_DB_URL = os.environ.get("SUPABASE_DB_URL", "")
+    if not SUPABASE_DB_URL:
+        raise ImproperlyConfigured(
+            "Set SUPABASE_DB_URL or enable SUPABASE_REST_MODE."
+        )
+
+    DATABASES = {
+        "default": dj_database_url.parse(SUPABASE_DB_URL, conn_max_age=0),
+    }
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+    if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+        raise ImproperlyConfigured("SUPABASE_DB_URL must use PostgreSQL.")
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -156,4 +170,5 @@ SUPABASE_URL = os.environ.get("NEXT_PUBLIC_SUPABASE_URL", "")
 SUPABASE_PUBLISHABLE_KEY = os.environ.get(
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", ""
 )
+SUPABASE_SERVICE_ROLE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 

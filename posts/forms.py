@@ -1,6 +1,10 @@
 import re
 
 from django import forms
+from django.conf import settings
+from django.utils import timezone
+
+from config.supabase import create_post, post_model_from_row, update_post
 
 from .models import (
     ALIGN_CHOICES,
@@ -204,3 +208,36 @@ class PostForm(forms.ModelForm):
                 raise forms.ValidationError("Параметры градиента указаны неверно.")
             cleaned_background.update({"c2": color2, "angle": angle})
         return cleaned_background
+
+    def save(self, commit=True):
+        post = super().save(commit=False)
+        if not settings.SUPABASE_REST_MODE:
+            if commit:
+                post.save()
+            return post
+        if not commit:
+            return post
+
+        values = {
+            field_name: self.cleaned_data[field_name]
+            for field_name in self.Meta.fields
+        }
+        if post.pk:
+            row = update_post(
+                post.pk,
+                {**values, "updated_at": timezone.now().isoformat()},
+                author_id=post.author_id,
+            )
+        else:
+            now = timezone.now().isoformat()
+            row = create_post(
+                {
+                    **values,
+                    "author_id": post.author_id,
+                    "created_at": now,
+                    "updated_at": now,
+                }
+            )
+        saved = post_model_from_row(row, author=post.author)
+        self.instance = saved
+        return saved

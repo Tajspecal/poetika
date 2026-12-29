@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
 from django.urls import reverse
 
@@ -7,14 +8,67 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import LoginView
 from django.db import transaction
 from django.db.models import Count
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import AccountDeleteForm, LoginForm, ProfileForm, RegistrationForm
+from config.supabase import (
+    count_rows,
+    create_profile,
+    delete_follow,
+    delete_user,
+    follow_exists,
+    get_follow_rows,
+    get_profile,
+    get_user_by_id,
+    get_user_by_username,
+    list_all_user_posts,
+    save_profile,
+    toggle_follow as api_toggle_follow,
+    update_user,
+)
+
+from .forms import (
+    AccountDeleteForm,
+    LoginForm,
+    ProfileForm,
+    RegistrationForm,
+    SupabasePasswordChangeForm,
+)
 from .models import Follow, Profile
 
 User = get_user_model()
+
+
+def _profile_for(user, *, create=False):
+    if settings.SUPABASE_REST_MODE:
+        profile = get_profile(user)
+        if create and not profile.pk:
+            profile = create_profile(user)
+        user.profile = profile
+        return profile
+    profile, _created = Profile.objects.get_or_create(user=user)
+    return profile
+
+
+def _user_by_username(username):
+    if settings.SUPABASE_REST_MODE:
+        user = get_user_by_username(username)
+        if user is None:
+            raise Http404("Пользователь не найден.")
+        _profile_for(user, create=True)
+        return user
+    return get_object_or_404(User, username=username)
+
+
+def _user_by_id(user_id):
+    if settings.SUPABASE_REST_MODE:
+        user = get_user_by_id(user_id)
+        if user is None:
+            raise Http404("Пользователь не найден.")
+        _profile_for(user, create=True)
+        return user
+    return get_object_or_404(User, pk=user_id)
 
 
 class AccountLoginView(LoginView):
@@ -34,7 +88,7 @@ class AccountLoginView(LoginView):
         response = super().form_valid(form)
         if not form.cleaned_data.get("remember"):
             self.request.session.set_expiry(0)
-        profile, _ = Profile.objects.get_or_create(user=form.get_user())
+        profile = _profile_for(form.get_user(), create=True)
         self.request.session["interface_language"] = profile.language
         return response
 
@@ -46,9 +100,13 @@ def register(request):
     if request.method == "POST":
         form = RegistrationForm(request.POST)
         if form.is_valid():
-            with transaction.atomic():
+            if settings.SUPABASE_REST_MODE:
                 user = form.save()
-                Profile.objects.create(user=user)
+                create_profile(user)
+            else:
+                with transaction.atomic():
+                    user = form.save()
+                    Profile.objects.create(user=user)
             messages.success(request, "Аккаунт создан. Добро пожаловать!")
             login(request, user)
             request.session["interface_language"] = "ru"
@@ -66,15 +124,20 @@ def my_profile(request):
 
 @login_required
 def settings_view(request):
-    profile, _ = Profile.objects.get_or_create(user=request.user)
+    profile = _profile_for(request.user, create=True)
     request.session["interface_language"] = profile.language
     request.session.modified = True
+    password_form = (
+        SupabasePasswordChangeForm(request.user)
+        if settings.SUPABASE_REST_MODE
+        else PasswordChangeForm(request.user)
+    )
     return render(
         request,
         "accounts/settings.html",
         {
             "active_nav": "profile",
-            "password_form": PasswordChangeForm(request.user),
+            "password_form": password_form,
             "delete_form": AccountDeleteForm(request.user),
             "interface_language": request.session.get("interface_language", profile.language),
             "language_choices": Profile.LANGUAGE_CHOICES,
@@ -90,37 +153,60 @@ def set_language(request):
     if language not in valid_languages:
         return redirect("accounts:settings")
 
-    profile, _ = Profile.objects.get_or_create(user=request.user)
+    profile = _profile_for(request.user, create=True)
     profile.language = language
-    profile.save(update_fields=["language"])
+    if settings.SUPABASE_REST_MODE:
+        profile = save_profile(profile)
+        request.user.profile = profile
+    else:
+        profile.save(update_fields=["language"])
     request.session["interface_language"] = language
     messages.success(request, "Язык интерфейса изменён.")
     return redirect("accounts:settings")
 
 
 def public_profile(request, username):
-    user = get_object_or_404(User, username=username)
+    user = _user_by_username(username)
     return profile_detail(request, user)
 
 
 def profile_detail(request, user):
-    profile, _ = Profile.objects.get_or_create(user=user)
+    profile = _profile_for(user, create=True)
     is_own_profile = request.user.is_authenticated and request.user.pk == user.pk
     if is_own_profile:
         request.session["interface_language"] = profile.language
-    is_following = (
-        request.user.is_authenticated
-        and Follow.objects.filter(follower=request.user, following=user).exists()
-    )
-    posts = (
-        user.posts.select_related("author")
-        .prefetch_related("comments", "likes", "bookmarks")
-        .annotate(
-            likes_count=Count("likes", distinct=True),
-            comments_count=Count("comments", distinct=True),
+    if settings.SUPABASE_REST_MODE:
+        is_following = (
+            request.user.is_authenticated
+            and follow_exists(request.user.pk, user.pk)
         )
-        .order_by("-created_at", "-pk")
-    )
+        posts = list_all_user_posts(user)
+        posts_count = count_rows("posts_post", filters=(("author_id", "eq", user.pk),))
+        followers_count = count_rows(
+            "accounts_follow",
+            filters=(("following_id", "eq", user.pk),),
+        )
+        following_count = count_rows(
+            "accounts_follow",
+            filters=(("follower_id", "eq", user.pk),),
+        )
+    else:
+        is_following = (
+            request.user.is_authenticated
+            and Follow.objects.filter(follower=request.user, following=user).exists()
+        )
+        posts = (
+            user.posts.select_related("author")
+            .prefetch_related("comments", "likes", "bookmarks")
+            .annotate(
+                likes_count=Count("likes", distinct=True),
+                comments_count=Count("comments", distinct=True),
+            )
+            .order_by("-created_at", "-pk")
+        )
+        posts_count = posts.count()
+        followers_count = user.followers.count()
+        following_count = user.following.count()
     return render(
         request,
         "accounts/profile.html",
@@ -130,9 +216,9 @@ def profile_detail(request, user):
             "is_following": is_following,
             "display_name": user.first_name or user.username,
             "posts": posts,
-            "posts_count": posts.count(),
-            "followers_count": user.followers.count(),
-            "following_count": user.following.count(),
+            "posts_count": posts_count,
+            "followers_count": followers_count,
+            "following_count": following_count,
             "active_nav": "profile",
         },
     )
@@ -140,7 +226,7 @@ def profile_detail(request, user):
 
 @login_required
 def edit_profile(request):
-    profile, _ = Profile.objects.get_or_create(user=request.user)
+    profile = _profile_for(request.user, create=True)
     if request.method == "POST":
         form = ProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
@@ -148,10 +234,15 @@ def edit_profile(request):
             profile = form.save(commit=False)
             if request.POST.get("avatar-clear") and not request.FILES.get("avatar"):
                 profile.avatar = ""
-            profile.save()
+            if settings.SUPABASE_REST_MODE:
+                profile = save_profile(profile)
+                request.user.profile = profile
+                update_user(request.user, {"first_name": form.cleaned_data["name"].strip()})
+            else:
+                profile.save()
+                profile.user.save(update_fields=["first_name"])
             if old_avatar_name and profile.avatar.name != old_avatar_name:
                 profile.avatar.storage.delete(old_avatar_name)
-            profile.user.save(update_fields=["first_name"])
             messages.success(request, "Профиль обновлён.")
             return redirect("accounts:my-profile")
     else:
@@ -175,7 +266,10 @@ def change_password(request):
     if request.method != "POST":
         return redirect("accounts:settings")
 
-    form = PasswordChangeForm(request.user, request.POST)
+    if settings.SUPABASE_REST_MODE:
+        form = SupabasePasswordChangeForm(request.user, request.POST)
+    else:
+        form = PasswordChangeForm(request.user, request.POST)
     for field in form.fields.values():
         field.widget.attrs["class"] = "input input--password"
     if form.is_valid():
@@ -205,7 +299,10 @@ def delete_account(request):
     if form.is_valid():
         user = request.user
         logout(request)
-        user.delete()
+        if settings.SUPABASE_REST_MODE:
+            delete_user(user.pk)
+        else:
+            user.delete()
         messages.success(request, "Аккаунт удалён.")
         return redirect("accounts:login")
     return render(
@@ -214,7 +311,11 @@ def delete_account(request):
         {
             "delete_form": form,
             "open_delete_modal": True,
-            "password_form": PasswordChangeForm(request.user),
+            "password_form": (
+                SupabasePasswordChangeForm(request.user)
+                if settings.SUPABASE_REST_MODE
+                else PasswordChangeForm(request.user)
+            ),
             "active_nav": "profile",
             "interface_language": request.session.get("interface_language", "ru"),
             "language_choices": Profile.LANGUAGE_CHOICES,
@@ -226,55 +327,69 @@ def delete_account(request):
 @login_required
 @require_POST
 def toggle_follow(request, username):
-    target = get_object_or_404(User, username=username)
+    target = _user_by_username(username)
     if target.pk == request.user.pk:
         messages.error(request, "Нельзя подписаться на собственный профиль.")
         return redirect("accounts:public-profile", username=username)
 
-    follow, created = Follow.objects.get_or_create(
-        follower=request.user,
-        following=target,
-    )
-    if not created:
-        follow.delete()
+    if settings.SUPABASE_REST_MODE:
+        api_toggle_follow(request.user.pk, target.pk)
+    else:
+        follow, created = Follow.objects.get_or_create(
+            follower=request.user,
+            following=target,
+        )
+        if not created:
+            follow.delete()
     return redirect("accounts:public-profile", username=username)
 
 
 @login_required
 @require_POST
 def toggle_follow_json(request, username):
-    target = get_object_or_404(User, username=username)
+    target = _user_by_username(username)
     if target.pk == request.user.pk:
         return JsonResponse({"ok": False, "error": "Нельзя подписаться на собственный профиль."}, status=400)
 
-    follow_qs = Follow.objects.filter(follower=request.user, following=target)
-    if follow_qs.exists():
-        follow_qs.delete()
-        is_following = False
+    if settings.SUPABASE_REST_MODE:
+        is_following = api_toggle_follow(request.user.pk, target.pk)
+        followers_count = count_rows(
+            "accounts_follow",
+            filters=(("following_id", "eq", target.pk),),
+        )
     else:
-        Follow.objects.create(follower=request.user, following=target)
-        is_following = True
+        follow_qs = Follow.objects.filter(follower=request.user, following=target)
+        if follow_qs.exists():
+            follow_qs.delete()
+            is_following = False
+        else:
+            Follow.objects.create(follower=request.user, following=target)
+            is_following = True
+        followers_count = target.followers.count()
     return JsonResponse({
         "ok": True,
         "is_following": is_following,
-        "followers_count": target.followers.count(),
+        "followers_count": followers_count,
     })
 
 
 @login_required
 @require_POST
 def remove_follower(request, username, follower_username):
-    profile_user = get_object_or_404(User, username=username)
-    follower = get_object_or_404(User, username=follower_username)
+    profile_user = _user_by_username(username)
+    follower = _user_by_username(follower_username)
     if profile_user.pk != request.user.pk:
         return JsonResponse({"ok": False, "error": "Недостаточно прав."}, status=403)
 
-    Follow.objects.filter(follower=follower, following=profile_user).delete()
+    if settings.SUPABASE_REST_MODE:
+        delete_follow(follower.pk, profile_user.pk)
+    else:
+        Follow.objects.filter(follower=follower, following=profile_user).delete()
     return JsonResponse({"ok": True})
 
 
 def connections(request, username, kind):
-    user = get_object_or_404(User, username=username)
+    user = _user_by_username(username)
     if kind not in {"followers", "following"}:
         return redirect("accounts:public-profile", username=username)
 
@@ -289,14 +404,34 @@ def connections(request, username, kind):
             people.append({"user": person, "is_following": is_following})
         return people
 
-    followers = items(
-        Follow.objects.filter(following=user).select_related("follower", "follower__profile"),
-        "follower",
-    )
-    following = items(
-        Follow.objects.filter(follower=user).select_related("following", "following__profile"),
-        "following",
-    )
+    if settings.SUPABASE_REST_MODE:
+        followers = []
+        following = []
+        for edge in get_follow_rows(following_id=user.pk):
+            person = _user_by_id(edge["follower_id"])
+            is_following = bool(
+                viewer
+                and viewer.pk != person.pk
+                and follow_exists(viewer.pk, person.pk)
+            )
+            followers.append({"user": person, "is_following": is_following})
+        for edge in get_follow_rows(follower_id=user.pk):
+            person = _user_by_id(edge["following_id"])
+            is_following = bool(
+                viewer
+                and viewer.pk != person.pk
+                and follow_exists(viewer.pk, person.pk)
+            )
+            following.append({"user": person, "is_following": is_following})
+    else:
+        followers = items(
+            Follow.objects.filter(following=user).select_related("follower", "follower__profile"),
+            "follower",
+        )
+        following = items(
+            Follow.objects.filter(follower=user).select_related("following", "following__profile"),
+            "following",
+        )
 
     for person in following:
         if is_own_profile:

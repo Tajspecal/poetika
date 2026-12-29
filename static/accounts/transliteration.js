@@ -55,7 +55,17 @@
           method: 'POST',
           headers: { 'X-CSRFToken': csrfToken() },
         });
-        const result = await response.json();
+        const body = await response.text();
+        let result;
+        try {
+          result = JSON.parse(body);
+        } catch {
+          const loginRedirect = response.redirected &&
+            /\/accounts\/login\/?$/.test(new URL(response.url).pathname);
+          throw new Error(loginRedirect
+            ? 'Сеанс завершился. Войдите заново и повторите попытку.'
+            : `Сервер вернул не JSON (HTTP ${response.status}). Проверьте маршрут и логи деплоя.`);
+        }
         if (!response.ok) throw new Error(result.error || 'Не удалось выполнить транслитерацию.');
         data = result.data;
         dataByUrl.set(url, data);

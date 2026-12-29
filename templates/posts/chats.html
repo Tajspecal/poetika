@@ -7,6 +7,8 @@
   <title>Мисра — Чаты</title>
   {% include "pwa_head.html" %}
   <script src="{% static 'accounts/i18n.js' %}?v=20261227-3" defer></script>
+  <link rel="stylesheet" href="{% static 'accounts/skeleton.css' %}?v=20261229-12" />
+  <script src="{% static 'accounts/skeleton.js' %}?v=20261229-8" defer></script>
 
   <!-- Google Fonts: Inter + Playfair Display + Cyrillic literary fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -991,7 +993,9 @@
        ============================================================ */
     .bottom-nav {
       flex-shrink: 0;
+      width: 100%;
       height: 70px;
+      box-sizing: border-box;
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
@@ -1348,14 +1352,13 @@
   {% csrf_token %}
   <div class="desktop-stage">
     <div class="app-shell">
+      {% include "posts/shared_chrome.html" with chrome_part="header" %}
 
       <!-- ============================================================
            ЭКРАН 1: СПИСОК ДИАЛОГОВ
            ============================================================ -->
       <section class="screen active" id="screenList" aria-label="Список диалогов">
         <main class="chats-viewport">
-          <h1 class="screen-heading">Чаты</h1>
-
           <div class="search-bar-wrap">
             <span class="search-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
@@ -1404,30 +1407,7 @@
         </div>
       </div>
 
-      <!-- ============================================================
-           НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (5 кнопок)
-           ============================================================ -->
-      <nav class="bottom-nav" id="bottomNav" aria-label="Основная навигация">
-        <button type="button" class="nav-item" data-nav="feed" aria-label="Лента">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path></svg>
-          <span>Лента</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="search" aria-label="Поиск">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-          <span>Поиск</span>
-        </button>
-        <button type="button" class="nav-create-btn" id="navCreateBtn" aria-label="Создать публикацию">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
-        </button>
-        <button type="button" class="nav-item active" data-nav="chats" aria-label="Чаты">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"></path></svg>
-          <span>Чаты</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="profile" aria-label="Профиль">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
-          <span>Профиль</span>
-        </button>
-      </nav>
+      {% include "posts/shared_chrome.html" with chrome_part="navigation" chrome_variant="standalone" chrome_active="chats" %}
 
       <!-- ШТОРКА: ОПЦИИ ЧАТА (из списка или из заголовка) -->
       <div class="sheet-backdrop" id="chatOptionsSheet" role="dialog" aria-modal="true" aria-label="Опции чата">
@@ -1543,7 +1523,7 @@
     const esc = (s) => String(s ?? '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const avatarContent = (author) => author?.avatarUrl
-      ? `<img class="avatar-image" src="${esc(author.avatarUrl)}" alt="">`
+      ? `<span class="avatar-image-wrap"><span class="skeleton skeleton-avatar" aria-hidden="true"></span><img class="avatar-image" src="${esc(author.avatarUrl)}" alt=""></span>`
       : esc(author?.initials || '');
     function getCookie(name) {
       const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'));
@@ -1987,6 +1967,7 @@
       document.getElementById('screenList').classList.remove('active');
       document.getElementById('screenThread').classList.add('active');
       document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('app-shared-header').classList.add('hidden');
       document.getElementById('composerInput').value = '';
 
       renderThread(dialog);
@@ -2009,6 +1990,7 @@
       document.getElementById('screenThread').classList.remove('active');
       document.getElementById('screenList').classList.add('active');
       document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById('app-shared-header').classList.remove('hidden');
       renderDialogsList();
     }
 
@@ -2598,24 +2580,6 @@
         input.value = '';
       });
 
-      document.getElementById('navCreateBtn').addEventListener('click', () => {
-        window.location.href = "{% url 'posts:create' %}";
-      });
-      document.querySelectorAll('.nav-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const nav = btn.dataset.nav;
-          if (nav === 'chats') {
-            if (state.activeChatId) closeChat();
-            return;
-          }
-          const urls = {
-            feed: "{% url 'posts:feed' %}",
-            search: "{% url 'posts:search' %}",
-            profile: "{% url 'accounts:my-profile' %}"
-          };
-          if (urls[nav]) window.location.href = urls[nav];
-        });
-      });
     });
   </script>
 </body>

@@ -8,6 +8,7 @@ app_name = "posts"
 urlpatterns = [
     path("feed/", views.feed, name="feed"),
     path("search/", views.search, name="search"),
+    path("api/search/page/", views.search_page, name="search-page"),
     path("api/search/", views.search_api, name="search-api"),
     path("api/feed/", views.feed_page, name="feed-api"),
     path("chats/", RedirectView.as_view(pattern_name="chat:chats"), name="chats"),

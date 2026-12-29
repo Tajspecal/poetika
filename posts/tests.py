@@ -220,6 +220,21 @@ class PostProfileFlowTests(TestCase):
         self.assertContains(response, "data-report-post")
         self.assertContains(response, "Пожаловаться")
 
+    def test_feed_includes_skeletons_and_tajik_empty_state_copy(self):
+        self.client.force_login(self.user)
+        session = self.client.session
+        session["interface_language"] = "tg"
+        session.save()
+
+        response = self.client.get(reverse("posts:feed"))
+
+        self.assertContains(response, 'lang="tg"')
+        self.assertContains(response, 'id="feedList" aria-busy="true"')
+        self.assertContains(response, 'class="skeleton skeleton-avatar"')
+        self.assertContains(response, "accounts/skeleton.js")
+        self.assertContains(response, "Кӯшиш кунед, ки филтри формат ё барчаспро тоза кунед.")
+        self.assertContains(response, "Ҳамаро нишон додан")
+
     def test_feed_and_feed_api_return_newest_posts_first(self):
         older_post = Post.objects.create(author=self.user, text="Старая публикация")
         newer_post = Post.objects.create(author=self.user, text="Новая публикация")
@@ -245,6 +260,42 @@ class PostProfileFlowTests(TestCase):
             [post["id"] for post in api_response.json()["posts"]],
             expected_ids,
         )
+
+    def test_search_loads_six_items_then_returns_next_page(self):
+        for index in range(7):
+            author = User.objects.create_user(
+                username=f"search-author-{index}",
+                password="test-password",
+            )
+            Post.objects.create(author=author, text=f"Публикация {index}")
+        self.client.force_login(self.user)
+
+        first_page = self.client.get(reverse("posts:search"))
+        next_page = self.client.get(reverse("posts:search-page"), {"page": 2})
+
+        self.assertEqual(len(json.loads(first_page.context["db_authors_json"])), 6)
+        self.assertEqual(len(json.loads(first_page.context["db_posts_json"])), 6)
+        self.assertTrue(first_page.context["search_has_next"])
+        self.assertEqual(len(next_page.json()["authors"]), 2)
+        self.assertEqual(len(next_page.json()["posts"]), 1)
+        self.assertFalse(next_page.json()["has_next"])
+        self.assertIsNone(next_page.json()["next_page"])
+
+    def test_search_pagination_continues_after_author_pages_end(self):
+        for index in range(13):
+            Post.objects.create(author=self.user, text=f"Публикация {index}")
+        self.client.force_login(self.user)
+
+        second_page = self.client.get(reverse("posts:search-page"), {"page": 2}).json()
+        third_page = self.client.get(reverse("posts:search-page"), {"page": 3}).json()
+
+        self.assertEqual(second_page["authors"], [])
+        self.assertEqual(len(second_page["posts"]), 6)
+        self.assertTrue(second_page["has_next"])
+        self.assertEqual(second_page["next_page"], 3)
+        self.assertEqual(third_page["authors"], [])
+        self.assertEqual(len(third_page["posts"]), 1)
+        self.assertFalse(third_page["has_next"])
 
     def test_profile_renders_format_filters_and_post_detail_link(self):
         post = Post.objects.create(

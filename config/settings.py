@@ -1,13 +1,14 @@
 import os
 import sys
 from pathlib import Path
+import dj_database_url
 from dotenv import load_dotenv
 from botocore.config import Config
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env.local")
 load_dotenv(BASE_DIR / ".env")
-load_dotenv(BASE_DIR / ".env.local", override=True)
 
 SECRET_KEY = 'django-insecure-70&5sc*cpp8snyumh*#+gb%o-5qfvw)*fcljw6#pq*k8*x-@pe'
 DEBUG = True
@@ -59,12 +60,17 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
+SUPABASE_DB_URL = os.environ.get("SUPABASE_DB_URL", "")
+if not SUPABASE_DB_URL:
+    raise ImproperlyConfigured(
+        "Set SUPABASE_DB_URL to the Supabase PostgreSQL connection string."
+    )
+
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    "default": dj_database_url.parse(SUPABASE_DB_URL, conn_max_age=600),
 }
+if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+    raise ImproperlyConfigured("SUPABASE_DB_URL must use PostgreSQL.")
 
 AUTH_PASSWORD_VALIDATORS = [
     {

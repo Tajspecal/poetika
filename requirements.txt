@@ -5,3 +5,5 @@ whitenoise
 python-dotenv
 django-storages[s3]
 supabase
+dj-database-url
+psycopg[binary]

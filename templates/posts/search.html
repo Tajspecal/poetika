@@ -9,10 +9,13 @@
   {% include "pwa_head.html" %}
   {% include "posts/editor_fonts.html" %}
   <link rel="stylesheet" href="{% static 'accounts/post-fonts.css' %}?v=20261227-1" />
+  <link rel="stylesheet" href="{% static 'accounts/skeleton.css' %}?v=20261229-12" />
   <link rel="stylesheet" href="{% static 'accounts/transliteration.css' %}?v=20261229-1" />
   <script src="{% static 'accounts/i18n.js' %}?v=20261227-3" defer></script>
   <script src="{% static 'accounts/transliteration.js' %}?v=20261229-1" defer></script>
+  <script src="{% static 'accounts/skeleton.js' %}?v=20261229-8" defer></script>
   <script id="dbAuthorsData" type="application/json">{{ db_authors_json|safe }}</script>
+  <script id="searchAuthorIdsData" type="application/json">{{ search_author_ids_json|safe }}</script>
   <script id="dbPostsData" type="application/json">{{ db_posts_json|safe }}</script>
   <script id="dbStateData" type="application/json">{{ db_state_json|safe }}</script>
 
@@ -725,7 +728,9 @@
        ============================================================ */
     .bottom-nav {
       flex-shrink: 0;
+      width: 100%;
       height: 70px;
+      box-sizing: border-box;
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
@@ -814,6 +819,7 @@
   {% include "pwa_status.html" %}
   <div class="desktop-stage">
     <div class="app-shell">
+      {% include "posts/shared_chrome.html" with chrome_part="header" %}
 
       <!-- ОСНОВНАЯ ОБЛАСТЬ -->
       <main class="app-viewport" id="appViewport">
@@ -890,28 +896,7 @@
 
       </main>
 
-      <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (5 кнопок) -->
-      <nav class="bottom-nav" aria-label="Основная навигация">
-        <button type="button" class="nav-item" data-nav="feed" aria-label="Лента">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path></svg>
-          <span>Лента</span>
-        </button>
-        <button type="button" class="nav-item active" data-nav="search" aria-label="Поиск">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-          <span>Поиск</span>
-        </button>
-        <button type="button" class="nav-create-btn" id="navCreateBtn" aria-label="Создать публикацию">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
-        </button>
-        <button type="button" class="nav-item" data-nav="chats" aria-label="Чаты">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"></path></svg>
-          <span>Чаты</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="profile" aria-label="Профиль">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
-          <span>Профиль</span>
-        </button>
-      </nav>
+      {% include "posts/shared_chrome.html" with chrome_part="navigation" chrome_variant="standalone" chrome_active="search" %}
 
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
@@ -969,11 +954,19 @@
 
 
     const dbAuthorsElement = document.getElementById('dbAuthorsData');
+    const searchAuthorIdsElement = document.getElementById('searchAuthorIdsData');
     const dbPostsElement = document.getElementById('dbPostsData');
     const dbStateElement = document.getElementById('dbStateData');
     if (dbAuthorsElement) state.authors = JSON.parse(dbAuthorsElement.textContent || '[]');
+    const searchAuthorIds = new Set(searchAuthorIdsElement ? JSON.parse(searchAuthorIdsElement.textContent || '[]') : []);
     if (dbPostsElement) state.posts = JSON.parse(dbPostsElement.textContent || '[]');
     if (dbStateElement) { const dbState = JSON.parse(dbStateElement.textContent || '{}'); state.currentUserId=dbState.currentUserId||''; state.followingIds=new Set(dbState.followingIds||[]); state.likedPostIds=new Set(dbState.likedPostIds||[]); state.bookmarkedPostIds=new Set(dbState.bookmarkedPostIds||[]); }
+    const searchPageUrl = "{% url 'posts:search-page' %}";
+    let searchHasNext = {{ search_has_next|yesno:"true,false" }};
+    let searchNextPage = {{ search_next_page|default_if_none:"null" }};
+    let searchLoading = false;
+    let searchLoadError = false;
+    let searchObserver = null;
 
     const ui = {
       screen: 'search',
@@ -992,7 +985,7 @@
     const esc = (s) => String(s ?? '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const avatarContent = (author) => author?.avatarUrl
-      ? `<img class="avatar-image" src="${esc(author.avatarUrl)}" alt="">`
+      ? `<span class="avatar-image-wrap"><span class="skeleton skeleton-avatar" aria-hidden="true"></span><img class="avatar-image" src="${esc(author.avatarUrl)}" alt=""></span>`
       : esc(author?.initials || '');
 
     const getAuthor = (id) => state.authors.find(a => a.id === id);
@@ -1314,6 +1307,68 @@
       renderSearchContent();
     }
 
+    function searchLoadMoreMarkup() {
+      if (!searchHasNext) return '';
+      const message = searchLoading
+        ? 'Загрузка...'
+        : searchLoadError
+          ? '<button type="button" class="text-btn" data-search-retry>Не удалось загрузить. Повторить</button>'
+          : 'Прокрутите вниз, чтобы загрузить ещё';
+      return `<div id="searchLoadMore" role="status" aria-live="polite" style="padding:16px;text-align:center;color:var(--ink-muted);font-size:13px;">${message}</div>`;
+    }
+
+    function bindSearchLoadMore(content) {
+      content.querySelector('[data-search-retry]')?.addEventListener('click', loadMoreSearchResults);
+      if (searchObserver) searchObserver.disconnect();
+      const sentinel = content.querySelector('#searchLoadMore');
+      if (!sentinel || searchLoading || searchLoadError || !('IntersectionObserver' in window)) return;
+      searchObserver = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) loadMoreSearchResults();
+      }, {
+        root: document.getElementById('appViewport'),
+        rootMargin: '120px 0px'
+      });
+      searchObserver.observe(sentinel);
+    }
+
+    async function loadMoreSearchResults() {
+      if (searchLoading || searchLoadError || !searchHasNext || searchNextPage === null) return;
+      searchLoading = true;
+      renderSearchContent();
+      try {
+        const response = await fetch(`${searchPageUrl}?page=${encodeURIComponent(searchNextPage)}`, {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) throw new Error('Не удалось загрузить результаты');
+        const result = await response.json();
+        if (!Array.isArray(result.authors) || !Array.isArray(result.posts)) {
+          throw new Error('Некорректный ответ сервера');
+        }
+
+        const authorIds = new Set(state.authors.map(author => author.id));
+        result.authors.forEach(author => {
+          if (!authorIds.has(author.id)) state.authors.push(author);
+        });
+        (result.search_author_ids || []).forEach(authorId => searchAuthorIds.add(authorId));
+        const postIds = new Set(state.posts.map(post => post.id));
+        result.posts.forEach(post => {
+          if (!postIds.has(post.id)) state.posts.push(post);
+          if (post.liked) state.likedPostIds.add(post.id);
+          if (post.bookmarked) state.bookmarkedPostIds.add(post.id);
+        });
+        searchHasNext = Boolean(result.has_next);
+        searchNextPage = result.next_page;
+        searchLoadError = false;
+      } catch (error) {
+        searchLoadError = true;
+        showToast('Не удалось загрузить результаты. Проверьте соединение.');
+      } finally {
+        searchLoading = false;
+        renderSearchContent();
+      }
+    }
+
     function renderSearchContent() {
       const raw = ui.query.trim();
       const q = raw.toLowerCase().replace(/^#+/, '');
@@ -1321,7 +1376,7 @@
 
       /* Если поле поиска пустое и вкладка «Все» — показываем теги и рекомендуемых авторов */
       if (!q && ui.searchTab === 'all') {
-        const recommended = state.authors.filter(a => a.id !== state.currentUserId);
+        const recommended = state.authors.filter(a => searchAuthorIds.has(a.id) && a.id !== state.currentUserId);
         content.innerHTML = `
           <div class="section-block">
             <h2 class="section-title">Популярные теги</h2>
@@ -1335,21 +1390,22 @@
               ${recommended.map(renderAuthorRow).join('')}
             </div>
           </div>
+          ${searchLoadMoreMarkup()}
         `;
         bindInteractive(content);
+        bindSearchLoadMore(content);
         return;
       }
 
       /* Фильтрация авторов */
       const matchedAuthors = (ui.searchTab === 'all' || ui.searchTab === 'authors')
-        ? state.authors.filter(a => {
-            if (!q) return a.id !== state.currentUserId;
-            return (
-              a.name.toLowerCase().includes(q) ||
-              a.username.toLowerCase().includes(q) ||
-              a.bio.toLowerCase().includes(q)
-            );
-          })
+        ? state.authors.filter(a => searchAuthorIds.has(a.id) && (
+            !q
+              ? a.id !== state.currentUserId
+              : a.name.toLowerCase().includes(q) ||
+                a.username.toLowerCase().includes(q) ||
+                a.bio.toLowerCase().includes(q)
+          ))
         : [];
 
       /* Фильтрация публикаций */
@@ -1367,7 +1423,7 @@
             );
           });
 
-      if (matchedAuthors.length === 0 && matchedPosts.length === 0) {
+      if (matchedAuthors.length === 0 && matchedPosts.length === 0 && !searchHasNext) {
         content.innerHTML = `
           <div class="empty-box" style="margin-top:16px;">
             <div class="empty-icon" aria-hidden="true">
@@ -1383,6 +1439,18 @@
           renderSearchTabs();
           setQuery('');
         });
+        return;
+      }
+
+      if (matchedAuthors.length === 0 && matchedPosts.length === 0) {
+        content.innerHTML = `
+          <div class="empty-box" style="margin-top:16px;">
+            <h2 class="empty-title">Ищем результаты</h2>
+            <p class="empty-desc">Прокрутите вниз, чтобы загрузить следующую часть.</p>
+          </div>
+          ${searchLoadMoreMarkup()}
+        `;
+        bindSearchLoadMore(content);
         return;
       }
 
@@ -1411,9 +1479,11 @@
           </div>
         `;
       }
+      html += searchLoadMoreMarkup();
 
       content.innerHTML = html;
       bindInteractive(content);
+      bindSearchLoadMore(content);
     }
 
     /* ============================================================
@@ -1513,22 +1583,6 @@
         switchScreen('search');
       });
 
-      document.getElementById('navCreateBtn').addEventListener('click', () => {
-        window.location.href = "{% url 'posts:create' %}";
-      });
-
-      document.querySelectorAll('.nav-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const nav = btn.dataset.nav;
-          const urls = {
-            feed: "{% url 'posts:feed' %}",
-            search: "{% url 'posts:search' %}",
-            chats: "{% url 'chat:chats' %}",
-            profile: "{% url 'accounts:my-profile' %}"
-          };
-          if (urls[nav]) window.location.href = urls[nav];
-        });
-      });
     });
 
     function bindPostBackButton() {

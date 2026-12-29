@@ -20,6 +20,15 @@ from .forms import PostForm
 from .models import Post
 from .transliteration import GeminiTransliterationError, transliterate_text
 
+SEARCH_AUTHOR_GRADIENTS = {
+    1: "linear-gradient(135deg, #2D2926, #6C5A4B)",
+    2: "linear-gradient(135deg, #B56E85, #6E3E5B)",
+    3: "linear-gradient(135deg, #1D3557, #457B9D)",
+    4: "linear-gradient(135deg, #C89666, #8C5B39)",
+    5: "linear-gradient(135deg, #1B5E4B, #3C8D73)",
+    6: "linear-gradient(135deg, #6B7280, #374151)",
+}
+
 
 def serialize_post(post, liked_post_ids=None, bookmarked_post_ids=None):
     liked_post_ids = liked_post_ids or set()
@@ -48,6 +57,24 @@ def serialize_post(post, liked_post_ids=None, bookmarked_post_ids=None):
         } for comment in post.comments.all()],
         "liked": post.pk in liked_post_ids,
         "bookmarked": post.pk in bookmarked_post_ids,
+    }
+
+
+def serialize_search_author(user):
+    profile = getattr(user, "profile", None)
+    name = " ".join(part for part in (user.first_name, user.last_name) if part) or user.username
+    return {
+        "id": user.username,
+        "name": name,
+        "username": user.username,
+        "initials": "".join(part[0] for part in name.split()[:2]).upper(),
+        "bio": profile.bio if profile else "",
+        "avatarUrl": profile.avatar.url if profile and profile.avatar else "",
+        "gradient": SEARCH_AUTHOR_GRADIENTS.get(
+            profile.avatar_color if profile else 1, SEARCH_AUTHOR_GRADIENTS[1]
+        ),
+        "followers": user.followers.count(),
+        "following": user.following.count(),
     }
 
 
@@ -145,49 +172,94 @@ def feed(request):
 
 @login_required
 def search(request):
-    db_posts = []
-    db_authors = []
-    following_ids = set(Follow.objects.filter(follower=request.user).values_list("following_id", flat=True))
-    liked_post_ids = set(PostLike.objects.filter(user=request.user).values_list("post_id", flat=True))
-    bookmarked_post_ids = set(PostBookmark.objects.filter(user=request.user).values_list("post_id", flat=True))
-    for user in get_user_model().objects.select_related("profile").all():
-        profile = getattr(user, "profile", None)
-        gradients = {
-            1: "linear-gradient(135deg, #2D2926, #6C5A4B)",
-            2: "linear-gradient(135deg, #B56E85, #6E3E5B)",
-            3: "linear-gradient(135deg, #1D3557, #457B9D)",
-            4: "linear-gradient(135deg, #C89666, #8C5B39)",
-            5: "linear-gradient(135deg, #1B5E4B, #3C8D73)",
-            6: "linear-gradient(135deg, #6B7280, #374151)",
-        }
-        name = " ".join(part for part in (user.first_name, user.last_name) if part) or user.username
-        db_authors.append({
-            "id": user.username,
-            "name": name,
-            "username": user.username,
-            "initials": "".join(part[0] for part in name.split()[:2]).upper(),
-            "bio": profile.bio if profile else "",
-            "avatarUrl": profile.avatar.url if profile and profile.avatar else "",
-            "gradient": gradients.get(profile.avatar_color if profile else 1, gradients[1]),
-            "followers": user.followers.count(),
-            "following": user.following.count(),
-        })
-    page_obj = Paginator(optimized_posts(), 12).get_page(request.GET.get("page", 1))
-    for post in page_obj.object_list:
-        db_posts.append(serialize_post(post, liked_post_ids, bookmarked_post_ids))
+    user_model = get_user_model()
+    authors_page = Paginator(
+        user_model.objects.select_related("profile").order_by("username"), 6
+    ).get_page(1)
+    posts_page = Paginator(optimized_posts(), 6).get_page(1)
+    post_ids = [post.pk for post in posts_page.object_list]
+    liked_post_ids = set(
+        PostLike.objects.filter(user=request.user, post_id__in=post_ids).values_list("post_id", flat=True)
+    )
+    bookmarked_post_ids = set(
+        PostBookmark.objects.filter(user=request.user, post_id__in=post_ids).values_list("post_id", flat=True)
+    )
+    following_ids = set(
+        Follow.objects.filter(follower=request.user).values_list("following_id", flat=True)
+    )
+    search_author_ids = [user.username for user in authors_page.object_list]
+    included_author_ids = set(search_author_ids)
+    included_author_ids.update(post.author_id for post in posts_page.object_list)
+    authors = user_model.objects.select_related("profile").filter(
+        username__in=included_author_ids
+    ).order_by("username")
+    has_next = authors_page.has_next() or posts_page.has_next()
     dump = lambda value: json.dumps(value, ensure_ascii=False).replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
     return render(request, "posts/search.html", {
         "active_nav": "search",
-        "db_authors_json": dump(db_authors),
-        "db_posts_json": dump(db_posts),
-        "search_has_next": page_obj.has_next(),
-        "search_next_page": page_obj.next_page_number() if page_obj.has_next() else None,
+        "db_authors_json": dump([serialize_search_author(user) for user in authors]),
+        "search_author_ids_json": dump(search_author_ids),
+        "db_posts_json": dump([
+            serialize_post(post, liked_post_ids, bookmarked_post_ids)
+            for post in posts_page.object_list
+        ]),
+        "search_has_next": has_next,
+        "search_next_page": 2 if has_next else None,
         "db_state_json": dump({
             "currentUserId": request.user.username,
-            "followingIds": list(get_user_model().objects.filter(pk__in=following_ids).values_list("username", flat=True)),
+            "followingIds": list(user_model.objects.filter(pk__in=following_ids).values_list("username", flat=True)),
             "likedPostIds": [f"db-{pk}" for pk in liked_post_ids],
             "bookmarkedPostIds": [f"db-{pk}" for pk in bookmarked_post_ids],
         }),
+    })
+
+
+@login_required
+def search_page(request):
+    try:
+        page_number = max(int(request.GET.get("page", 2)), 1)
+    except (TypeError, ValueError):
+        page_number = 2
+    user_model = get_user_model()
+    authors_paginator = Paginator(
+        user_model.objects.select_related("profile").order_by("username"), 6
+    )
+    posts_paginator = Paginator(optimized_posts(), 6)
+    authors_page = (
+        authors_paginator.page(page_number)
+        if page_number <= authors_paginator.num_pages
+        else None
+    )
+    posts_page = (
+        posts_paginator.page(page_number)
+        if page_number <= posts_paginator.num_pages
+        else None
+    )
+    page_authors = authors_page.object_list if authors_page else []
+    page_posts = posts_page.object_list if posts_page else []
+    post_ids = [post.pk for post in page_posts]
+    liked_post_ids = set(
+        PostLike.objects.filter(user=request.user, post_id__in=post_ids).values_list("post_id", flat=True)
+    )
+    bookmarked_post_ids = set(
+        PostBookmark.objects.filter(user=request.user, post_id__in=post_ids).values_list("post_id", flat=True)
+    )
+    has_next = bool(
+        (authors_page and authors_page.has_next())
+        or (posts_page and posts_page.has_next())
+    )
+    search_author_ids = [user.username for user in page_authors]
+    included_author_ids = set(search_author_ids)
+    included_author_ids.update(post.author_id for post in page_posts)
+    authors = user_model.objects.select_related("profile").filter(
+        username__in=included_author_ids
+    ).order_by("username")
+    return JsonResponse({
+        "authors": [serialize_search_author(user) for user in authors],
+        "search_author_ids": search_author_ids,
+        "posts": [serialize_post(post, liked_post_ids, bookmarked_post_ids) for post in page_posts],
+        "has_next": has_next,
+        "next_page": page_number + 1 if has_next else None,
     })
 
 

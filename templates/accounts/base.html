@@ -8,36 +8,23 @@
   <title>{% block title %}Мисра{% endblock %}</title>
   {% include "posts/editor_fonts.html" %}
   {% block extra_head %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'accounts/accounts.css' %}?v=20261227-4">
+  <link rel="stylesheet" href="{% static 'accounts/accounts.css' %}?v=20261229-12">
+  <link rel="stylesheet" href="{% static 'accounts/skeleton.css' %}?v=20261229-12">
   <link rel="stylesheet" href="{% static 'accounts/post-fonts.css' %}?v=20261227-1">
   <script src="{% static 'accounts/i18n.js' %}?v=20261227-3" defer></script>
   <script src="{% static 'accounts/app.js' %}?v=20261227-3" defer></script>
+  <script src="{% static 'accounts/skeleton.js' %}?v=20261229-8" defer></script>
 </head>
 <body>
 {% include "pwa_status.html" %}
 <div class="app">
+  {% if active_nav == "profile" and request.resolver_match.url_name == "my-profile" or active_nav == "profile" and request.resolver_match.url_name == "public-profile" %}
+    {% include "posts/shared_chrome.html" with chrome_part="header" chrome_variant="profile" %}
+  {% endif %}
   {% block content %}{% endblock %}
 
   {% if request.user.is_authenticated and active_nav != "create" %}
-  <nav class="nav" id="bottom-nav" aria-label="Основная навигация">
-    <ul>
-      <li><a class="nav__btn" href="{% url 'posts:feed' %}"{% if active_nav == 'feed' %} aria-current="page"{% endif %}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
-        <span>Лента</span></a></li>
-      <li><a class="nav__btn" href="{% url 'posts:search' %}"{% if active_nav == 'search' %} aria-current="page"{% endif %}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <span>Поиск</span></a></li>
-      <li><a class="nav__btn" href="{% url 'posts:create' %}"{% if active_nav == 'create' %} aria-current="page"{% endif %}>
-        <span class="nav__plus"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
-        <span>Создать</span></a></li>
-      <li><a class="nav__btn" href="{% url 'chat:chats' %}"{% if active_nav == 'chats' %} aria-current="page"{% endif %}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>
-        <span>Чаты</span></a></li>
-      <li><a class="nav__btn" href="{% url 'accounts:my-profile' %}"{% if active_nav == 'profile' %} aria-current="page"{% endif %}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-        <span>Профиль</span></a></li>
-    </ul>
-  </nav>
+    {% include "posts/shared_chrome.html" with chrome_part="navigation" chrome_variant="standalone" chrome_active=active_nav %}
   {% endif %}
 
   {% if messages %}

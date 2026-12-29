@@ -4,3 +4,4 @@ gunicorn
 whitenoise
 python-dotenv
 django-storages[s3]
+supabase

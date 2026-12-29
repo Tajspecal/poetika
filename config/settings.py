@@ -7,6 +7,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
+load_dotenv(BASE_DIR / ".env.local", override=True)
 
 SECRET_KEY = 'django-insecure-70&5sc*cpp8snyumh*#+gb%o-5qfvw)*fcljw6#pq*k8*x-@pe'
 DEBUG = True
@@ -144,4 +145,8 @@ CSRF_TRUSTED_ORIGINS = ['https://misra.onrender.com']
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
+SUPABASE_URL = os.environ.get("NEXT_PUBLIC_SUPABASE_URL", "")
+SUPABASE_PUBLISHABLE_KEY = os.environ.get(
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", ""
+)
 

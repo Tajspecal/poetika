@@ -67,8 +67,9 @@ if not SUPABASE_DB_URL:
     )
 
 DATABASES = {
-    "default": dj_database_url.parse(SUPABASE_DB_URL, conn_max_age=600),
+    "default": dj_database_url.parse(SUPABASE_DB_URL, conn_max_age=0),
 }
+DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
     raise ImproperlyConfigured("SUPABASE_DB_URL must use PostgreSQL.")
 
